@@ -1,0 +1,17 @@
+{
+ "ten": "SAM 2.1-S",
+ "phien_ban": "1",
+ "nguon": "Meta SAM 2.1 hiera-small (Apache 2.0), xuat ONNX + toi uu san",
+ "files": {
+  "encoder": {
+   "file": "sam2s_encoder_v1.onnx",
+   "sha256": "a69a5ee57011d3b2b954c6e53dbf1df3e2678bb07023c417a3699fdcc725b9ef",
+   "kich_thuoc": 81466685
+  },
+  "decoder": {
+   "file": "sam2s_decoder_v1.onnx",
+   "sha256": "11f51b75c85bb9aa93640d0947ec5683c8e67dd27152486618322b48dd18e85c",
+   "kich_thuoc": 10407178
+  }
+ }
+}

@@ -1,0 +1,21 @@
+AIRLABEL CHO MACOS (bản thử nghiệm)
+
+Cần có sẵn:
+  1. Python 3.8 trở lên. Máy chưa có thì cài từ https://www.python.org/downloads/macos/ (hoặc mở Terminal, gõ: xcode-select --install).
+  2. Google Chrome hoặc Microsoft Edge (cần cho hộp thoại chọn thư mục khi xuất và nhập ảnh).
+
+Mở lần đầu:
+  1. Giải nén file AirLabel_Mac_xxx.zip.
+  2. Chuột phải vào AirLabel.command, chọn Mở, rồi bấm Mở ở hộp thoại cảnh báo (chỉ cần làm một lần).
+     Nếu macOS vẫn chặn, mở Terminal và gõ:  xattr -dr com.apple.quarantine <thư mục vừa giải nén>
+  3. Lần đầu app chép mình vào ~/Library/Application Support/AirLabel, rồi mở cửa sổ AirLabel.
+     Thư mục vừa giải nén có thể xóa sau đó. Ảnh và nhãn lưu trong ~/Library/Application Support/AirLabel/DuLieu.
+  4. Máy mở lần đầu cần Internet để tải model AI vẽ sẵn (khoảng 300 MB). Sau đó chạy được khi không có mạng.
+
+Các lần sau: mở lại AirLabel.command (hoặc kéo nó vào Dock). App tự kiểm tra cập nhật khi có mạng.
+
+Gói xuất ra: bấm Xuất, chọn một thư mục. App ghi thẳng thư mục 1_NopBai vào đó (không nén zip).
+Nếu macOS hỏi quyền truy cập thư mục Documents hoặc Desktop, bấm Cho phép.
+
+Gỡ: xóa thư mục ~/Library/Application Support/AirLabel (xóa cả dữ liệu ảnh và nhãn, hãy xuất trước).
+Gặp lỗi: gửi file ~/Library/Application Support/AirLabel/DuLieu/nhat_ky.txt và may_chu_loi.txt.

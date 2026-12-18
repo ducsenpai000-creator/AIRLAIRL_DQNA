@@ -1,0 +1,415 @@
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20 21 4"/><path d="M7 20h4M13 4h4"/><path d="M8.5 14.5l2 2M12.5 10.5l2 2"/></svg>
+      AirLabel <b class="dqna-tag">DQNA</b> <span class="chip mono" id="appVer" title="Phiên bản AirLabel DQNA">v1.0</span>
+    </div>
+    <div class="title"><b id="curName">Chưa mở ảnh</b><span id="curStatus" class="chip" hidden></span></div>
+    <div class="acts">
+      <span id="srvChip" class="chip" hidden title="Đang chạy qua máy chủ trên máy"></span>
+      <span id="saveChip" class="chip">Chưa có thay đổi</span>
+      <button class="btn" id="btnSave" type="button" title="Lưu ngay (Ctrl+S)" disabled>Lưu</button>
+      <button class="btn icon-btn ghost" id="btnTheme" type="button" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+      </button>
+      <button class="btn ghost" id="btnGuide2" type="button" title="Danh mục lớp">Danh mục lớp</button>
+      <button class="btn icon-btn ghost" id="btnHelp" type="button" title="Phím tắt (?)" aria-label="Hướng dẫn">?</button>
+    </div>
+  </header>
+
+  <div class="body">
+    <aside id="left">
+      <button class="btn icon-btn ghost tg-side" id="tgLeft" type="button" title="Ẩn/hiện cột ảnh" aria-label="Ẩn/hiện cột ảnh" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <div class="sec">
+        <h3>Ảnh</h3>
+        <div class="row">
+          <button class="btn pri grow" id="btnAddImg" type="button" title="Ảnh TIF hoặc gói .zip">Thêm ảnh</button>
+          <button class="btn" id="btnAddDir" type="button" title="Thư mục ảnh hoặc gói đã xuất">Thư mục</button>
+        </div>
+        <input type="file" id="inImg" accept=".tif,.tiff,.zip,.jpg,.jpeg,.png,.bmp,.gif,.webp,.avif,.jp2,.j2k,.ecw,.sid,.heic,.tfw,.wld,.jgw,.pgw,.prj,.xml" multiple hidden>
+        <input type="file" id="inDir" webkitdirectory multiple hidden>
+        <div class="drop" id="dropHint">Thả ảnh (tif, jpg, png…) hoặc thư mục vào</div>
+        <select id="imgLoc" aria-label="Lọc ảnh theo trạng thái"><option value="">Tất cả</option><option value="ai">AI gán</option><option value="nguoi">Người gán</option><option value="chot">Đã chốt</option></select>
+      </div>
+      <div class="selbar" id="imgSelBar" hidden>
+        <label class="selall"><input type="checkbox" id="imgSelAll"><span id="imgSelN">Chọn tất cả</span></label>
+        <select id="imgSelQuick" aria-label="Chọn nhanh theo loại" title="Chọn nhanh theo loại"><option value="">Chọn…</option><option value="empty">Chưa có nhãn</option><option value="todo">Chưa chốt</option><option value="final">Đã chốt</option></select>
+        <button class="btn danger sm" type="button" id="btnSelDel" hidden>Xóa</button>
+        <button class="btn ghost sm" type="button" id="btnSelNone" hidden title="Bỏ chọn (Esc)">Bỏ chọn</button>
+      </div>
+      <div class="scroll"><ul class="imgs" id="imgList" tabindex="0" aria-label="Danh sách ảnh"></ul></div>
+      <div class="sec" style="border-top:1px solid var(--line-2)">
+        <div class="row"><span class="hint grow" id="imgStats">0 ảnh</span>
+          <button class="btn ghost" id="btnPrev" type="button" title="Ảnh trước ([)">‹</button>
+          <button class="btn ghost" id="btnNext" type="button" title="Ảnh sau (])">›</button></div>
+      </div>
+    </aside>
+
+    <main id="center">
+      <div id="map" aria-label="Vùng vẽ nhãn"></div>
+      <button type="button" id="baoAnNhan" hidden></button>
+      <div class="tools" id="tools" role="toolbar" aria-label="Công cụ vẽ">
+        <button type="button" data-tool="select" title="Chọn và sửa (V)" aria-label="Chọn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg><span class="k">V</span></button>
+        <button type="button" data-tool="poly" title="Vùng (D)" aria-label="Vẽ vùng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l7-5 9 6-3 11H6z"/></svg><span class="k">D</span></button>
+        <button type="button" data-tool="rect" title="Chữ nhật (R)" aria-label="Hình chữ nhật"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span class="k">R</span></button>
+        <button type="button" data-tool="rbox" title="Khung xoay (B)" aria-label="Khung xoay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 3l14 6-4 10L3 13z"/></svg><span class="k">B</span></button>
+        <button type="button" data-tool="sanbay" title="Ranh giới sân bay (S)" aria-label="Ranh giới sân bay"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l8-4 10 5-2 12-14-2z"/></svg><span class="k">S</span></button>
+        <button type="button" data-tool="hole" title="Khoét lỗ (K)" aria-label="Khoét lỗ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M9 9h6v6H9z" fill="currentColor"/></svg><span class="k">K</span></button>
+        <button type="button" data-tool="sam" title="SAM (A)" aria-label="SAM" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 9V4"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor"/></svg><span class="k">A</span></button>
+        <hr>
+        <button type="button" data-act="zonelock" title="Khóa ranh giới (Z)" aria-label="Khóa ranh giới sân bay" data-khoa="true"><svg class="lk-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="lk-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.6"/></svg><span class="k">Z</span></button>
+        <button type="button" data-act="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button type="button" data-act="redo" title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        <button type="button" data-act="fit" title="Xem toàn ảnh (F)" aria-label="Xem toàn ảnh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="k">F</span></button>
+        <button type="button" data-act="names" title="Tên nhãn (N)" aria-label="Hiện tên nhãn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-14 5 14M5 14h6"/><path d="M15.5 12.5a3 3 0 1 1 0 4.5M18.5 11v8"/></svg><span class="k">N</span></button>
+      </div>
+      <div class="nhan-bar" id="nhanBar" hidden></div>
+      <section class="layers" id="layers" aria-label="Lớp hiển thị">
+        <button class="ly-head" id="lyHead" type="button" aria-expanded="true" aria-controls="lyBody">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+          <span>Lớp hiển thị</span><span class="ly-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="ly-body" id="lyBody">
+          <label class="ly-sub">Sáng <input type="range" id="imgB" min="-100" max="100" step="5" aria-label="Độ sáng"><span class="ly-val" id="imgBv"></span></label>
+          <label class="ly-sub">Tương phản <input type="range" id="imgC" min="-100" max="100" step="5" aria-label="Độ tương phản"><span class="ly-val" id="imgCv"></span></label>
+          <label class="ly-sub">Gamma <input type="range" id="imgG" min="0.3" max="3" step="0.05" aria-label="Gamma"><span class="ly-val" id="imgGv"></span></label>
+          <div class="ly-sub ly-btns"><label class="ly-chk"><input type="checkbox" id="imgS"> Tự giãn màu</label><button class="btn ghost" type="button" id="imgReset">Đặt lại</button></div>
+          <label class="ly-sub">Hiển thị <select id="lySmooth" aria-label="Cách hiển thị ảnh">
+            <option value="smooth">Mượt</option>
+            <option value="sharp">Pixel</option>
+          </select></label>
+          <label class="ly-row"><input type="checkbox" id="lyLab"><span>Nhãn</span><kbd>L</kbd></label>
+          <div class="ly-sub"><span id="lyClsInfo"></span></div>
+          <div class="ly-sub ly-btns"><button class="btn ghost" type="button" id="lyAllOn">Hiện hết</button><button class="btn ghost" type="button" id="lyAllOff">Ẩn hết</button></div>
+          <div class="ly-sub ly-btns" id="lyAnRow" hidden><button class="btn ghost" type="button" id="lyAnReset">Hiện nhãn đã ẩn</button></div>
+          <label class="ly-sub ly-chk"><input type="checkbox" id="lyTuKhoet"> Hỏi khoét cùng tầng</label>
+          <label class="ly-sub ly-chk"><input type="checkbox" id="lyBoGoc"> Hỏi khoét khác tầng</label>
+          <label class="ly-row" id="lyZoneRow"><input type="checkbox" id="lyZone"><span>Ranh giới sân bay</span></label>
+          <div class="ly-sub"><button class="btn ghost" type="button" id="lyZoneLock" aria-pressed="true"></button></div>
+          <hr>
+          <label class="ly-row"><input type="checkbox" id="lyMask"><span>Mask lớp</span><kbd>M</kbd></label>
+          <div id="lyMaskSub" hidden>
+          <label class="ly-sub">Độ đậm <input type="range" id="lyMaskOp" min="0.1" max="1" step="0.05" aria-label="Độ đậm mask"></label>
+          <label class="ly-sub">Cạnh <select id="lyMaskEdge" aria-label="Cách vẽ cạnh mask">
+            <option value="smooth">Mượt</option>
+            <option value="pixel">Đúng pixel</option>
+          </select></label>
+          <label class="ly-sub ly-chk"><input type="checkbox" id="lyMaskNen"> Tô cả vùng nền</label>
+          </div>
+          <label class="ly-row" id="lyZoneMaskRow"><input type="checkbox" id="lyZoneMask"><span>Mask sân bay</span></label>
+          <p class="ly-info" id="lyMaskInfo"></p>
+        </div>
+      </section>
+      <div class="statusbar"><div class="mode" id="modeText">Thêm ảnh để bắt đầu</div><span class="chip mono" id="cursorPos" hidden></span></div>
+      <div class="empty-map" id="emptyMap">
+        <div class="card">
+          <h2>Thả ảnh tif vào</h2>
+          <div class="row"><button class="btn pri" type="button" data-click="btnAddImg">Thêm ảnh</button><button class="btn" type="button" data-click="btnAddDir">Thư mục</button></div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="right">
+      <button class="btn icon-btn ghost tg-side" id="tgRight" type="button" title="Ẩn/hiện bảng bên phải" aria-label="Ẩn/hiện bảng bên phải" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+      <nav class="tabs" role="tablist" aria-label="Bảng điều khiển">
+        <button type="button" role="tab" data-tab="obj" aria-selected="true">Thông tin</button>
+        <button type="button" role="tab" data-tab="list" aria-selected="false">Danh sách<span class="cnt-badge" id="listBadge"></span></button>
+        <button type="button" role="tab" data-tab="cls" aria-selected="false">Lớp</button>
+        <button type="button" role="tab" data-tab="qc" aria-selected="false">Chốt ảnh<span class="badge" id="qcBadge" hidden></span></button>
+        <button type="button" role="tab" data-tab="out" aria-selected="false">Xuất</button>
+        <button type="button" role="tab" data-tab="set" aria-selected="false">Cài đặt</button>
+      </nav>
+      <div class="scroll">
+        <section class="panel on" data-panel="obj"><div id="pObj"></div>
+          <div class="sec" id="imgInfoSec"><h3>Ảnh</h3><div id="imgInfo"></div>
+            <div id="vtBox" hidden><input type="search" id="vtTim" class="vt-tim" autocomplete="off" spellcheck="false" aria-label="Tìm sân bay"><ul class="vt-kq" id="vtKq"></ul><div class="row"><button class="btn ghost" type="button" id="vtXoa" hidden>Xóa vị trí</button></div></div>
+            <div class="row"><button class="btn" type="button" id="btnGeoref">Định vị ảnh</button></div></div>
+        </section>
+
+        <section class="panel" data-panel="list" id="pList">
+          <div class="sec list-ctl">
+            <div class="row"><select id="lsCls" class="grow" aria-label="Lọc theo lớp"></select>
+              <select id="lsSort" aria-label="Sắp xếp"><option value="cls">Theo lớp</option><option value="area">Diện tích lớn trước</option><option value="small">Diện tích nhỏ trước</option><option value="new">Mới vẽ trước</option></select></div>
+            <input type="search" id="lsQ" placeholder="Tìm: #số, ghi chú, XACMINH" aria-label="Tìm đối tượng">
+            <label class="tg"><input type="checkbox" id="lsQC"><span>Chỉ đối tượng có lỗi hoặc cảnh báo QC</span></label>
+            <p class="hint" id="lsInfo"></p>
+          </div>
+          <div class="list-bulk" id="lsBulk" hidden>
+            <div class="row"><b id="lsSel"></b><span class="grow"></span><button class="btn ghost" type="button" id="lsZoom">Phóng tới</button><button class="btn ghost danger" type="button" id="lsDel">Xóa</button></div>
+            <div class="row"><select id="lsAssign" class="grow" aria-label="Gán lớp cho các đối tượng đã chọn"></select></div>
+            <div class="row"><input type="text" id="lsXm" class="grow" placeholder="XACMINH cho các đối tượng đã chọn" aria-label="XACMINH hàng loạt"><button class="btn" type="button" id="lsXmApply">Ghi</button></div>
+          </div>
+          <ul class="olist" id="lsRows"></ul>
+        </section>
+
+        <section class="panel" data-panel="cls">
+          <div class="sec" id="aicsSec">
+            <h3>AI vẽ sẵn</h3>
+            <p class="hint" id="aicsNo">Chưa có model AI</p>
+            <div id="aicsBox" hidden>
+              <label class="aics-model" id="aicsModelRow" hidden>Model <select id="aicsModel"></select></label>
+              <label class="aics-model" id="aicsAoiRow" hidden>Ranh giới <select id="aicsAoi"></select></label>
+              <p class="hint" id="aicsInfo" hidden></p>
+              <p class="hint" id="aicsTai" hidden></p>
+              <div class="aics-lop" id="aicsLop">
+                <label class="tg"><input type="checkbox" data-code="SanBay"><span>Ranh giới sân bay<small id="aicsZoneHint" hidden></small></span></label>
+                <label class="tg"><input type="checkbox" data-code="DuongBang"><span>Đường băng</span></label>
+                <label class="tg"><input type="checkbox" data-code="DuongLan"><span>Đường lăn</span></label>
+                <label class="tg"><input type="checkbox" data-code="DuongGiaoThong"><span>Đường giao thông</span></label>
+                <label class="tg"><input type="checkbox" data-code="BaiDoMayBay"><span>Bãi đỗ máy bay</span></label>
+              </div>
+              <button class="btn pri" type="button" id="btnAics">AI vẽ sẵn</button>
+            </div>
+          </div>
+          <div class="sec" id="aeroSec" hidden>
+            <h3>AI AeroField v3</h3>
+            <p class="hint" id="aeroTai" hidden></p>
+            <div class="row"><button class="btn" type="button" id="btnAeroTai" hidden>Tải AeroField</button></div>
+            <label class="tg" id="aeroGpuRow" hidden><input type="checkbox" id="aeroGpu"><span>Dùng GPU nếu có<small id="aeroGpuInfo"></small></span></label>
+            <button class="btn pri" type="button" id="btnAero" hidden>AeroField vẽ sẵn</button>
+          </div>
+          <div class="sec" id="roiSec" hidden>
+            <h3>Ranh giới, đường băng, đường lăn (ROI)</h3>
+            <p class="hint" id="roiMsg">Khoanh ranh giới sân bay, đường băng, đường lăn bằng model ROI. Chạy GPU nếu có, không thì CPU.</p>
+            <div class="row"><button class="btn" type="button" id="btnRoiTai" hidden>Tải model ROI</button></div>
+            <button class="btn pri" type="button" id="btnRoi" hidden>ROI vẽ sẵn</button>
+          </div>
+          <div class="sec">
+            <div class="row"><input type="text" id="clsFilter" class="grow" placeholder="Tìm lớp" aria-label="Tìm lớp"><select id="clsGroupBy" aria-label="Cách xếp lớp"><option value="tang">Theo tầng</option><option value="nhom">Theo nhóm</option></select></div>
+            <p class="hint" id="clsGroupHint"></p>
+            <div class="row"><button class="btn" type="button" id="btnAddCls2">+ Thêm lớp</button><button class="btn ghost" type="button" id="btnStdColors">Màu chuẩn</button></div>
+          </div>
+          <div class="sec">
+            <div class="row"><h3 class="grow">Rà soát lớp</h3><span class="mono hint" id="revCount"></span></div>
+            <div class="meter"><i id="revMeter"></i></div>
+            <button class="btn" type="button" id="btnRevEmpty">Đã rà lớp trống</button>
+          </div>
+          <div class="sec"><div class="cls-list" id="clsList"></div></div>
+        </section>
+
+        <section class="panel" data-panel="qc">
+          <div class="sec" id="zoneSec">
+            <h3>Vùng sân bay</h3>
+            <div class="seg" id="zoneSeg" role="group" aria-label="Trạng thái vùng của ảnh">
+              <button type="button" data-zone="polygon">Có ranh giới</button>
+              <button type="button" data-zone="all_inside">Toàn trong</button>
+              <button type="button" data-zone="all_outside">Toàn ngoài</button>
+            </div>
+            <div class="row"><button class="btn" type="button" id="btnDrawZone">Vẽ ranh giới <kbd>S</kbd></button><span class="hint" id="zoneInfo"></span></div>
+          </div>
+          <div class="sec">
+            <h3>Kiểm tra và chốt</h3>
+            <dl class="kv" id="qcKv"></dl>
+            <label class="tg" id="revAllRow"><input type="checkbox" id="revAll"><span>Đã rà mọi lớp</span></label>
+            <div class="row"><button class="btn" type="button" id="btnQC">Kiểm tra QC</button><button class="btn pri" type="button" id="btnFinal">Chốt ảnh</button></div>
+            <ul class="qc" id="qcList"></ul>
+          </div>
+          <div class="sec">
+            <details open><summary>Tự kiểm tra</summary>
+              <ul class="checklist">
+                <li><label class="tg"><input type="checkbox"><span>Đã khai báo SanBay hoặc toàn trong, toàn ngoài</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Đã rà đủ 26 lớp</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Polygon bám ranh giới, không mảnh vụn</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Mỗi phương tiện một hình chữ nhật xoay</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Đã điền XACMINH cho lớp bắt buộc</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Chỗ chưa rõ đã vào Ignore, có LY_DO</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Chốt ảnh không còn lỗi QC, đã xem ảnh xem trước</span></label></li>
+              </ul></details>
+          </div>
+        </section>
+
+
+        <section class="panel" data-panel="out">
+          <div class="sec">
+            <h3>Định dạng đầu ra</h3>
+            <pre class="cay">1_NopBai/
+└ &lt;người gán&gt;/
+  └ &lt;lô&gt;/
+    └ &lt;mã ảnh&gt;/
+      ├ manifest.json
+      ├ image/
+      │ └ &lt;ID&gt;.tif
+      ├ layers/
+      │ └ &lt;lớp&gt;.shp .shx .dbf .prj .cpg
+      ├ label/
+      │ └ &lt;ID&gt;_label.shp
+      ├ mask/
+      │ ├ &lt;ID&gt;_mask.tif
+      │ └ &lt;ID&gt;_zone.tif
+      ├ meta/
+      │ ├ &lt;ID&gt;.json
+      │ └ &lt;ID&gt;_qc.json
+      ├ preview/
+      │ └ &lt;ID&gt;_overlay.png
+      └ qgis/
+        └ &lt;ID&gt;.qgz</pre>
+          </div>
+          <div class="sec">
+            <h3>Xuất</h3>
+            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đã chốt</option><option value="cur">Ảnh đang mở</option></select></label>
+            <label class="f"><span>Mã người gán</span><input type="text" id="outNV" placeholder="Trống: dùng mã ảnh" maxlength="30"></label>
+            <button class="btn pri" type="button" id="btnExport">Xuất…</button>
+            <pre class="log" id="outLog" hidden></pre>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="set">
+          <div class="sec">
+            <h3>Bộ lớp nhãn</h3>
+            <label class="f"><span>Loại bài toán</span><select id="presetSel">
+              <option value="v2">Sân bay V2.1</option>
+              <option value="custom">Tự tạo</option>
+            </select></label>
+            <label class="tg"><input type="checkbox" id="optZone"><span>Dùng ranh giới sân bay</span></label>
+            <div class="row"><button class="btn pri" type="button" id="btnAddCls">Thêm lớp mới</button></div>
+            <details><summary>Sửa hoặc xóa lớp</summary><table class="map-tbl" id="clsTbl" style="margin-top:8px"></table></details>
+          </div>
+          <div class="sec">
+            <h3>Tọa độ</h3>
+            <label class="f"><span>Hệ tọa độ xuất</span><select id="optOutCrs"></select></label>
+          </div>
+          <div class="sec">
+            <h3>Lưu nhãn</h3>
+            <label class="f"><span>Cách lưu</span><select id="optSaveMode">
+              <option value="auto">Tự lưu</option>
+              <option value="manual">Thủ công (Ctrl+S)</option>
+            </select></label>
+            <label class="f" id="optSaveEveryWrap"><span>Tự lưu sau mỗi</span><select id="optSaveEvery">
+              <option value="10">10 giây</option><option value="30">30 giây</option><option value="60">1 phút</option>
+              <option value="120">2 phút</option><option value="300">5 phút</option><option value="600">10 phút</option>
+            </select></label>
+            <label class="f" id="optSaveCustomWrap"><span>Số giây</span><input type="number" id="optSaveCustom" min="5" max="3600" step="5"></label>
+          </div>
+          <div class="sec">
+            <h3>Vẽ và sửa</h3>
+            <label class="tg"><input type="checkbox" id="optNodes"><span>Hiện nút khi chọn vùng (E)</span></label>
+            <label class="f"><span>Tự dính nút</span><select id="optSnap"><option value="0">Tắt</option><option value="2">2 px</option><option value="4">4 px</option><option value="6">6 px</option><option value="10">10 px</option></select></label>
+            <label class="f"><span>Độ đậm tô <b id="optFillVal"></b></span><input type="range" id="optFill" min="0" max="0.8" step="0.05"></label>
+          </div>
+          <div class="sec">
+            <h3>Giao diện</h3>
+            <label class="f"><span>Màu</span><select id="optTheme"><option value="auto">Theo hệ thống</option><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
+            <label class="tg"><input type="checkbox" id="optAnim"><span>Hiệu ứng</span></label>
+          </div>
+          <div class="sec">
+            <h3 id="wipeTitle">Dữ liệu trong trình duyệt</h3>
+            <p class="hint" id="wipeHint" hidden></p>
+            <p class="hint" id="appDataTxt"></p>
+            <div class="row" id="wipeRow"><button class="btn danger" type="button" id="btnWipe">Xóa mọi ảnh và nhãn</button></div>
+          </div>
+          <div class="sec" id="appSec" hidden>
+            <h3>Cập nhật</h3>
+            <p class="hint" id="appVerTxt"></p>
+            <div class="row"><button class="btn" type="button" id="btnCheckUpd">Kiểm tra cập nhật</button><button class="btn ghost" type="button" id="btnOpenData">Thư mục dữ liệu</button></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlgCls" aria-labelledby="dlgClsT">
+  <form id="formCls" method="dialog">
+    <div class="hd"><h2 id="dlgClsT">Thêm lớp mới</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
+    <div class="bd">
+      <div class="grid2">
+        <label class="f"><span><b>Tên</b></span><input type="text" id="cName" required maxlength="60" placeholder="Ví dụ: Bãi cát"></label>
+        <label class="f"><span><b>Mã lớp</b></span><input type="text" id="cCode" required maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]*" placeholder="BaiCat"></label>
+        <label class="f"><span><b>Số lớp</b></span><input type="number" id="cNum" required min="1" max="254"></label>
+        <label class="f"><span><b>Màu</b></span><input type="color" id="cColor" value="#0d9488"></label>
+        <label class="f"><span><b>Hình học</b></span><select id="cGeom"><option value="polygon">Vùng</option><option value="bbox">Khung xoay</option></select></label>
+        <label class="f"><span><b>XACMINH</b></span><select id="cEv"><option value="khong">Không</option><option value="neu_co">Nếu có</option><option value="bat_buoc">Bắt buộc</option></select></label>
+        <label class="f"><span><b>Tầng vẽ</b></span><select id="cTier"><option value="1">1 – Lớp phủ</option><option value="2">2 – Bề mặt</option><option value="3">3 – Công trình</option><option value="4">4 – Đối tượng</option></select></label>
+        <label class="f"><span><b>Diện tích tối thiểu (m²)</b></span><input type="number" id="cMin" min="0" value="20"></label>
+      </div>
+      <label class="tg"><input type="checkbox" id="cAir"><span>Chỉ thuộc sân bay</span></label>
+      <p class="hint" id="cErr" role="alert"></p>
+    </div>
+    <div class="ft"><span class="hint grow" id="cStd"></span><button class="btn ghost danger" type="button" id="cDelete" hidden>Xóa lớp</button><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="submit" id="cSubmit">Thêm lớp</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgHelp" aria-labelledby="dlgHelpT">
+  <div class="hd"><h2 id="dlgHelpT">Phím tắt và cách làm</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
+  <div class="bd">
+    <div class="keys">
+      <kbd>V</kbd><span>Chọn; Shift + bấm để chọn nhiều</span>
+      <kbd>D</kbd><span>Vẽ vùng: bấm từng đỉnh, bấm đỉnh đầu hoặc Enter để khép</span>
+      <kbd>R</kbd><span>Hình chữ nhật thẳng</span>
+      <kbd>B</kbd><span>Khung xoay: bấm hai đầu một cạnh, rê chuột lấy bề rộng, bấm lần ba</span>
+      <kbd>S</kbd><span>Vẽ ranh giới sân bay</span>
+      <kbd>K</kbd><span>Khoét lỗ vùng đang chọn; khoét đứt thì tách thành vùng riêng</span>
+      <kbd>Enter</kbd><span>Kết thúc polygon đang vẽ</span>
+      <kbd>A</kbd><span>SAM: bấm hai góc khung quanh đối tượng (như vẽ polygon), tự tạo vùng; giữa hai lần bấm vẫn kéo bản đồ được</span>
+      <kbd>E</kbd><span>Hiện nút khi chọn vùng</span>
+      <kbd>Z</kbd><span>Khóa / mở khóa ranh giới sân bay (mở khóa để chỉnh nút)</span>
+      <kbd>Alt + bấm cạnh</kbd><span>Thêm nút</span>
+      <kbd>Giữ chuột phải</kbd><span>Rê qua nút để xóa nhanh</span>
+      <kbd>J</kbd><span>Gộp các vùng đang chọn</span>
+      <kbd>T</kbd><span>Tách vùng nhiều phần rời</span>
+      <kbd>H</kbd><span>Lấp lỗ trong vùng</span>
+      <kbd>1–9, 0</kbd><span>Chọn lớp vẽ (gán luôn cho vùng đang chọn)</span>
+      <kbd>Delete</kbd><span>Xóa vùng đang chọn</span>
+      <kbd>Ctrl + Z</kbd><span>Hoàn tác</span>
+      <kbd>Ctrl + Y</kbd><span>Làm lại (trả về bước vừa hoàn tác; cũng là Ctrl + Shift + Z)</span>
+      <kbd>[ ]</kbd><span>Ảnh trước, ảnh sau</span>
+      <kbd>Ctrl/Shift + bấm ảnh</kbd><span>Chọn nhiều ảnh ở cột trái; <kbd>Delete</kbd> xóa ảnh đã chọn, <kbd>Ctrl+A</kbd> chọn tất cả (bấm ✕ cũng xóa ngay, có Hoàn tác)</span>
+      <kbd>F</kbd><span>Xem toàn ảnh</span>
+      <kbd>N</kbd><span>Hiện/ẩn tên nhãn trên từng vùng (nút Aa trên thanh công cụ)</span>
+      <kbd>Esc</kbd><span>Thoát công cụ đang vẽ</span>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgGeo" aria-labelledby="geoTitle" class="geo-dlg">
+  <div class="hd"><h2 id="geoTitle">Định vị ảnh</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
+  <div class="geo-body">
+    <div class="geo-map"><div class="geo-cap">Ảnh: bấm vào điểm dễ nhận (góc nhà, giao lộ, đầu đường băng)</div><div id="geoImg"></div></div>
+    <div class="geo-map"><div class="geo-cap">Bản đồ nền: bấm đúng điểm đó · kéo số để chỉnh</div><div id="geoBase"></div>
+      <p class="geo-warn" id="geoTileWarn" hidden>Không tải được bản đồ nền (cần Internet). Có thể gõ tọa độ từng điểm vào bảng bên phải.</p></div>
+    <div class="geo-side">
+      <label class="f"><span>Bản đồ nền</span><select id="geoBasemap"></select></label>
+      <div class="row"><input class="grow mono" id="geoSearch" placeholder="Đến tọa độ: vĩ độ, kinh độ" aria-label="Đến tọa độ"><button class="btn" type="button" id="geoGo">Đến</button></div>
+      <label class="f"><span>Kiểu biến đổi</span><select id="geoMode"><option value="north">Thẳng hướng bắc: dịch + tỷ lệ (≥2 điểm)</option><option value="affine">Affine: có xoay, nghiêng (≥3 điểm)</option></select></label>
+      <label class="f"><span>Hệ tọa độ gán cho ảnh</span><select id="geoCrs"></select></label>
+      <div class="geo-tbl"><table class="map-tbl"><thead><tr><th>#</th><th>Pixel x, y</th><th>Vĩ độ, kinh độ</th><th>Lệch</th><th></th></tr></thead><tbody id="geoPts"></tbody></table></div>
+      <p class="geo-fit" id="geoFit"></p>
+      <label class="f"><span>Độ rõ ảnh xem trước trên bản đồ nền</span><input type="range" id="geoOp" min="0" max="1" step="0.05" value="0.7"></label>
+      <label class="tg"><input type="checkbox" id="geoLab" checked><span>Vẽ cả nhãn lên bản đồ nền</span></label>
+      <div class="row"><button class="btn pri grow" type="button" id="geoApply" disabled>Áp dụng định vị cho ảnh</button><button class="btn ghost" type="button" id="geoClear">Xóa điểm</button></div>
+      <button class="btn danger" type="button" id="geoReset" hidden>Bỏ định vị, về tọa độ gốc</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgKhoet" class="khoet-dlg" aria-labelledby="khoetT">
+  <form method="dialog">
+    <div class="hd"><h2 id="khoetT">Hai nhãn cùng tầng đang đè nhau</h2></div>
+    <div class="bd"><p class="hint" id="khoetMsg"></p><label class="ly-chk" id="khoetHetDong"><input type="checkbox" id="khoetHet"> <span id="khoetHetChu"></span></label></div>
+    <div class="ft" style="flex-wrap:wrap"><button class="btn" value="truoc" id="khoetTruoc"></button><button class="btn pri" value="sau" id="khoetSau"></button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgUpd" aria-labelledby="updTitle">
+  <div class="hd"><h2 id="updTitle">Có bản AirLabel DQNA mới</h2></div>
+  <div class="bd">
+    <p class="hint" id="updCur"></p>
+    <div><b>Có gì mới</b><ul id="updNotes" style="margin:6px 0 0 18px;padding:0"></ul></div>
+    <progress id="updBar" max="1" value="0" hidden style="width:100%"></progress>
+    <p class="hint" id="updMsg" role="status"></p>
+  </div>
+  <div class="ft"><button class="btn ghost" type="button" id="updSkip">Bỏ qua bản này</button><button class="btn" type="button" id="updLater">Để sau</button><button class="btn pri" type="button" id="updNow">Cập nhật ngay</button></div>
+</dialog>
+
+<dialog id="dlgZoom" class="zoom-dlg" aria-label="Ảnh mẫu phóng to">
+  <figure><img id="zoomImg" alt=""><figcaption id="zoomCap"></figcaption></figure>
+  <p class="hint zoom-close">Bấm bất kỳ đâu hoặc Esc để đóng</p>
+</dialog>
+
+<dialog id="dlgGuide" aria-labelledby="dlgGuideT" class="wide">
+  <div class="hd"><h2 id="dlgGuideT">Hướng dẫn nhanh: 26 đối tượng và 10 quy tắc</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
+  <div class="bd" id="guideBody"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="busy" id="busy" hidden><div class="card"><b id="busyT">Đang xử lý…</b><div class="meter"><i id="busyM"></i></div><span class="hint" id="busyS"></span></div></div>

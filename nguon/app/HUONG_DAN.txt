@@ -1,0 +1,24 @@
+AIRLABEL - APP DESKTOP GÁN NHÃN ẢNH
+==================================
+
+CÀI ĐẶT (một lần)
+  1. Giải nén AirLabel_<phiên bản>_CaiDat.zip ra một thư mục bất kỳ.
+  2. Bấm đúp CaiDat.bat. App được chép vào %LOCALAPPDATA%\AirLabel, có lối tắt "AirLabel" trên Desktop và Start Menu.
+  3. Mở AirLabel bằng lối tắt. App mở trong cửa sổ riêng (dùng Edge, Chrome hoặc Brave có sẵn trên máy).
+  Không cần cài Python hay thư viện gì thêm.
+
+DỮ LIỆU
+  - Ảnh và nhãn tự lưu thẳng xuống máy: %LOCALAPPDATA%\AirLabel\DuLieu (Cài đặt > Mở thư mục dữ liệu).
+  - Gói xuất (V2, COCO, YOLO) lưu vào Tài liệu\AirLabel_XuatRa.
+  - Cài lại hay cập nhật KHÔNG xóa dữ liệu.
+
+CẬP NHẬT
+  - Mỗi lần mở app, nếu có bản mới AirLabel hỏi: Cập nhật ngay / Để sau / Bỏ qua bản này.
+  - Cập nhật tải qua Internet, tự kiểm tra file và khởi động lại. Không cập nhật thì vẫn dùng bản cũ bình thường.
+  - Muốn kiểm tra thủ công: Cài đặt > Cập nhật app > Kiểm tra cập nhật.
+
+AI VẼ SẴN (tùy chọn, máy có GPU NVIDIA)
+  Gói AI cài riêng (goi_ai). App desktop bản này chưa kèm AI.
+
+GỠ CÀI ĐẶT
+  Xóa lối tắt AirLabel và thư mục %LOCALAPPDATA%\AirLabel (nhớ chép DuLieu ra trước nếu cần giữ).

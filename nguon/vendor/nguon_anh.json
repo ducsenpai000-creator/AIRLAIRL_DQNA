@@ -1,0 +1,113 @@
+{
+ "nguon": "tai_lieu/nguon_anh.csv",
+ "ds": [
+  {
+   "ma": "NAIP",
+   "ten": "USDA NAIP (qua Microsoft Planetary Computer)",
+   "to_chuc": "USDA Farm Service Agency",
+   "quoc_gia": "US",
+   "giay_phep": "Public domain",
+   "yeu_cau_ghi_nguon": "khong_bat_buoc",
+   "cau_ghi_nguon": "Nguồn: USDA FSA, chương trình NAIP",
+   "ten_goi_khac": [
+    "NAIP_My",
+    "NAIP My",
+    "USDA NAIP"
+   ],
+   "han_che": "",
+   "tham_chieu": "",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt (ngày tải 2026-12-07). Đọc lại trang giấy phép trước khi công bố."
+  },
+  {
+   "ma": "IGN",
+   "ten": "IGN France – BD ORTHO / ortho HR (Géoplateforme WMS-R)",
+   "to_chuc": "Institut national de l'information géographique et forestière",
+   "quoc_gia": "FR",
+   "giay_phep": "Licence Ouverte Etalab 2.0",
+   "yeu_cau_ghi_nguon": "bat_buoc",
+   "cau_ghi_nguon": "Nguồn: IGN (Géoplateforme), Licence Ouverte Etalab 2.0",
+   "ten_goi_khac": [
+    "IGN_Phap",
+    "IGN Phap",
+    "IGN France"
+   ],
+   "han_che": "Căn cứ quân sự bị làm mờ/làm khối trong ảnh gốc; bộ ảnh đã loại LFMI, LFBM",
+   "tham_chieu": "cartes.gouv.fr/cgu",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt và tai_chau_au.py. Đọc lại điều khoản trước khi công bố."
+  },
+  {
+   "ma": "PNOA",
+   "ten": "IGN España – PNOA máxima actualidad (WMS INSPIRE)",
+   "to_chuc": "Instituto Geográfico Nacional / CNIG",
+   "quoc_gia": "ES",
+   "giay_phep": "CC BY 4.0",
+   "yeu_cau_ghi_nguon": "bat_buoc",
+   "cau_ghi_nguon": "Nguồn: Instituto Geográfico Nacional de España (PNOA), CC BY 4.0",
+   "ten_goi_khac": [
+    "PNOA_TayBanNha",
+    "PNOA Tay Ban Nha",
+    "IGN Espana"
+   ],
+   "han_che": "Căn cứ quân sự bị làm mờ/làm khối trong ảnh gốc",
+   "tham_chieu": "scne.es",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt và tai_chau_au.py. Đọc lại điều khoản trước khi công bố."
+  },
+  {
+   "ma": "PDOK",
+   "ten": "Beeldmateriaal Nederland – Luchtfoto 2024 orthoHR (PDOK WMS)",
+   "to_chuc": "Beeldmateriaal Nederland / PDOK",
+   "quoc_gia": "NL",
+   "giay_phep": "CC BY 4.0",
+   "yeu_cau_ghi_nguon": "bat_buoc",
+   "cau_ghi_nguon": "Nguồn: Beeldmateriaal.nl (PDOK), CC BY 4.0",
+   "ten_goi_khac": [
+    "PDOK_HaLan",
+    "PDOK Ha Lan",
+    "Beeldmateriaal"
+   ],
+   "han_che": "",
+   "tham_chieu": "Beeldmateriaal.nl",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt và tai_chau_au.py. Đọc lại điều khoản trước khi công bố."
+  },
+  {
+   "ma": "NRW",
+   "ten": "Geobasis NRW – Digitale Orthophotos DOP (WMS)",
+   "to_chuc": "Geobasis NRW (Land Nordrhein-Westfalen)",
+   "quoc_gia": "DE",
+   "giay_phep": "Datenlizenz Deutschland – Zero 2.0 (dl-de/zero-2-0)",
+   "yeu_cau_ghi_nguon": "khong_bat_buoc",
+   "cau_ghi_nguon": "Nguồn: Geobasis NRW",
+   "ten_goi_khac": [
+    "NRW_Duc",
+    "NRW Duc",
+    "Geobasis NRW"
+   ],
+   "han_che": "",
+   "tham_chieu": "",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt và tai_chau_au.py. Đọc lại điều khoản trước khi công bố."
+  },
+  {
+   "ma": "SWISSTOPO",
+   "ten": "swisstopo – SWISSIMAGE 10 cm (COG, STAC)",
+   "to_chuc": "Bundesamt für Landestopografie swisstopo",
+   "quoc_gia": "CH",
+   "giay_phep": "Open Government Data swisstopo",
+   "yeu_cau_ghi_nguon": "bat_buoc",
+   "cau_ghi_nguon": "© swisstopo",
+   "ten_goi_khac": [
+    "SwissTopo_ThuySi",
+    "SwissTopo",
+    "swisstopo"
+   ],
+   "han_che": "",
+   "tham_chieu": "",
+   "da_xac_minh": "chua",
+   "ghi_chu": "Ghi theo DOC_TRUOC.txt (ghi nguồn © swisstopo). Đọc lại điều khoản trước khi công bố."
+  }
+ ]
+}

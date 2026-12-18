@@ -1,0 +1,8 @@
+{
+ "1.1.0": [
+  "AirLabel DQNA 1.1.0: sổ nhận ảnh có mức tin cậy tọa độ A–E (muc_toa_do, sai_so_m, nguon_gsd, thieu); mã bất thường T01–T08 khi nhận ảnh (ảnh trống, mờ, GSD ≥ 1 m, xa sân bay, tọa độ giả, nén mất dữ liệu, gần giống ảnh đã nhận, tên sân bay gợi ý quân sự), ảnh lớn đọc theo cửa sổ giữa ảnh; chọn sân bay khi thiếu tọa độ; định vị tay tự cập nhật sổ; giữ file gốc; lưu mỗi ảnh một thư mục (goc/image/label/meta); tab Thống kê bộ dữ liệu kèm bản đồ, nhãn theo lớp, thời gian gán có/không AI, độ khớp AI–người; công cụ đo GSD bằng đường băng; bảng nguồn ảnh và giấy phép, đánh dấu khu vực nhạy cảm (han_che/, CSV công khai); sửa thông báo tắt quá nhanh, dòng lặp của ảnh không đọc được, file rỗng."
+ ],
+ "1.0.0": [
+  "AirLabel DQNA 1.0.0: bản riêng cho bên kiểm duyệt, tách từ AirLabel 2.0.3 (giữ nguyên mọi chức năng). Thêm: nhận ảnh mọi định dạng (tự chuyển sang .tif, giữ metadata đủ, bổ sung khi thiếu) và form CSV riêng."
+ ]
+}
