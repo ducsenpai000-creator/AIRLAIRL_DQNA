@@ -17,7 +17,15 @@ CDN = [
     "https://cdn.jsdelivr.net/npm/d3-contour@4.0.2/dist/d3-contour.min.js",
     "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js",
 ]
-css = "\n".join([(VENDOR / "leaflet.css").read_text(encoding="utf-8"),
+def nhung_font():
+    """Nhúng IBM Plex (SIL OFL) dạng base64 vào trang: chạy được khi offline, mở file trực tiếp cũng hiện đúng chữ."""
+    import base64, re
+    fd = VENDOR / "fonts"
+    css_f = (fd / "fonts.css").read_text(encoding="utf-8")
+    def thay(m):
+        return 'url("data:font/woff2;base64,' + base64.b64encode((fd / m.group(1)).read_bytes()).decode() + '")'
+    return re.sub(r'url\("fonts/([^"]+)"\)', thay, css_f)
+css = "\n".join([nhung_font(),(VENDOR / "leaflet.css").read_text(encoding="utf-8"),
                  (VENDOR / "leaflet-geoman.css").read_text(encoding="utf-8"),
                  (SRC / "style.css").read_text(encoding="utf-8")])
 MODULES = ["0_crs_vn.js", "1_core.js", "2_geom.js", "3_export.js", "9_geo.js", "4_model.js", "11_ai_sanbay.js", "8_guide.js", "10_app.js", "12_ten_nhan.js", "13_sam_local.js", "14_goi_y_gop.js", "16_toa_do_nhan.js", "15_anh_lon.js", "17_khoa_nhan.js", "18_thu_muc_goc.js", "5_ui.js", "19_aerofield.js", "20_kenh_anh.js", "23_roi.js", "24_doc_nhanh.js", "22_zip_nhanh.js", "25_dqna_nhan_anh.js"]
@@ -29,9 +37,6 @@ js = js.replace("</script", "<\\/script")
 assert "</style" not in css and "</script" not in js
 html = f"""<title>AirLabel DQNA</title>
 <meta name="description" content="Bàn gán nhãn ảnh viễn thám theo Quy trình V2: vẽ polygon và khung xoay, QC khi chốt ảnh, xuất gói V2, COCO, YOLO.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 {css}
 </style>

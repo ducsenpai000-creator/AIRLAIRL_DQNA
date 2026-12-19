@@ -1,0 +1,30 @@
+== ĐƠN LẺ (đóng băng + đầu Ridge); "tay" = 20 đặc trưng thủ công + MLP 16 nút
+tay                                                  |    0.0M |     3ms | toàn bộ: sai số  47.5% ±30%  32% ±50%  51% ρ 0.39 | gốc k=1: sai số  53.7% ±30%  37% ±50%  44% ρ 0.29
+dinov2-small                                         |   22.1M |    49ms | toàn bộ: sai số  20.7% ±30%  64% ±50%  81% ρ 0.88 | gốc k=1: sai số  33.0% ±30%  44% ±50%  61% ρ 0.62
+dinov2-base                                          |   86.6M |   151ms | toàn bộ: sai số  16.3% ±30%  72% ±50%  85% ρ 0.90 | gốc k=1: sai số  25.0% ±30%  56% ±50%  65% ρ 0.68
+dinov2-large                                         |  304.4M |   396ms | toàn bộ: sai số  17.9% ±30%  72% ±50%  88% ρ 0.92 | gốc k=1: sai số  21.9% ±30%  56% ±50%  67% ρ 0.78
+clip-vit-b16                                         |   85.8M |    89ms | toàn bộ: sai số  15.8% ±30%  74% ±50%  89% ρ 0.95 | gốc k=1: sai số  30.3% ±30%  50% ±50%  73% ρ 0.73
+vit-base-in21k                                       |   86.4M |    84ms | toàn bộ: sai số  22.3% ±30%  63% ±50%  81% ρ 0.89 | gốc k=1: sai số  29.0% ±30%  54% ±50%  65% ρ 0.69
+swin-tiny                                            |   27.5M |    35ms | toàn bộ: sai số  20.2% ±30%  62% ±50%  79% ρ 0.88 | gốc k=1: sai số  44.9% ±30%  39% ±50%  50% ρ 0.45
+resnet-50                                            |   23.5M |    25ms | toàn bộ: sai số  24.9% ±30%  58% ±50%  76% ρ 0.86 | gốc k=1: sai số  46.9% ±30%  41% ±50%  50% ρ 0.51
+convnext-tiny                                        |   27.8M |    30ms | toàn bộ: sai số  25.1% ±30%  57% ±50%  77% ρ 0.86 | gốc k=1: sai số  44.7% ±30%  39% ±50%  52% ρ 0.52
+efficientnet-b0                                      |    4.0M |    10ms | toàn bộ: sai số  25.3% ±30%  57% ±50%  77% ρ 0.85 | gốc k=1: sai số  35.6% ±30%  48% ±50%  63% ρ 0.43
+mobilenet-v2                                         |    2.2M |    10ms | toàn bộ: sai số  26.8% ±30%  53% ±50%  72% ρ 0.78 | gốc k=1: sai số  40.5% ±30%  35% ±50%  55% ρ 0.48
+convnext-base                                        |   87.6M |    92ms | toàn bộ: sai số  18.9% ±30%  67% ±50%  86% ρ 0.93 | gốc k=1: sai số  26.8% ±30%  52% ±50%  66% ρ 0.65
+dinov2-with-registers-base                           |   86.6M |   113ms | toàn bộ: sai số  16.9% ±30%  73% ±50%  87% ρ 0.93 | gốc k=1: sai số  26.0% ±30%  55% ±50%  66% ρ 0.72
+top 4 theo sai số trung vị toàn bộ: ['clip-vit-b16', 'dinov2-base', 'dinov2-with-registers-base', 'dinov2-large']
+== LAI A: GHÉP vector đặc trưng (mỗi khối chuẩn hóa, chia căn bậc hai số chiều) + Ridge
+clip-vit-b16+dinov2-base                             |  172.4M |   240ms | toàn bộ: sai số  14.3% ±30%  77% ±50%  91% ρ 0.96 | gốc k=1: sai số  22.5% ±30%  57% ±50%  78% ρ 0.76
+clip-vit-b16+dinov2-base+dinov2-with-registers-base  |  259.0M |   353ms | toàn bộ: sai số  12.6% ±30%  77% ±50%  91% ρ 0.96 | gốc k=1: sai số  21.8% ±30%  62% ±50%  74% ρ 0.77
+clip-vit-b16+tay                                     |   85.8M |    92ms | toàn bộ: sai số  15.6% ±30%  74% ±50%  89% ρ 0.95 | gốc k=1: sai số  23.9% ±30%  55% ±50%  73% ρ 0.73
+clip-vit-b16+dinov2-base+tay                         |  172.4M |   243ms | toàn bộ: sai số  15.1% ±30%  76% ±50%  91% ρ 0.95 | gốc k=1: sai số  22.0% ±30%  57% ±50%  77% ρ 0.75
+clip-vit-b16+dinov2-base+dinov2-with-registers-base+dinov2-large+tay |  563.3M |   752ms | toàn bộ: sai số  12.8% ±30%  79% ±50%  91% ρ 0.95 | gốc k=1: sai số  20.5% ±30%  65% ±50%  80% ρ 0.79
+clip-vit-b16+dinov2-large                            |  390.2M |   485ms | toàn bộ: sai số  15.2% ±30%  79% ±50%  90% ρ 0.95 | gốc k=1: sai số  21.9% ±30%  63% ±50%  74% ρ 0.79
+clip-vit-b16+dinov2-large+tay                        |  390.2M |   488ms | toàn bộ: sai số  14.8% ±30%  77% ±50%  91% ρ 0.95 | gốc k=1: sai số  20.3% ±30%  62% ±50%  78% ρ 0.79
+== LAI B: TRUNG BÌNH dự đoán (late fusion) của các mô hình đơn lẻ
+TB(clip-vit-b16,dinov2-base)                         |  172.4M |   240ms | toàn bộ: sai số  14.6% ±30%  76% ±50%  87% ρ 0.95 | gốc k=1: sai số  25.7% ±30%  57% ±50%  63% ρ 0.73
+TB(clip-vit-b16,dinov2-base,dinov2-with-registers-base) |  259.0M |   353ms | toàn bộ: sai số  14.0% ±30%  77% ±50%  88% ρ 0.95 | gốc k=1: sai số  20.0% ±30%  59% ±50%  71% ρ 0.75
+TB(clip-vit-b16,dinov2-base,dinov2-with-registers-base,dinov2-large) |  563.3M |   749ms | toàn bộ: sai số  14.1% ±30%  76% ±50%  89% ρ 0.95 | gốc k=1: sai số  20.6% ±30%  56% ±50%  73% ρ 0.78
+TB(clip-vit-b16,dinov2-base,tay)                     |  172.4M |   243ms | toàn bộ: sai số  23.3% ±30%  63% ±50%  81% ρ 0.91 | gốc k=1: sai số  37.1% ±30%  45% ±50%  62% ρ 0.64
+TB(clip-vit-b16,dinov2-base,dinov2-with-registers-base,dinov2-large,tay) |  563.3M |   752ms | toàn bộ: sai số  17.7% ±30%  70% ±50%  84% ρ 0.94 | gốc k=1: sai số  26.4% ±30%  51% ±50%  62% ρ 0.69
+TB(clip-vit-b16,dinov2-base,dinov2-large)            |  476.7M |   636ms | toàn bộ: sai số  14.5% ±30%  77% ±50%  88% ρ 0.95 | gốc k=1: sai số  24.3% ±30%  56% ±50%  71% ρ 0.78

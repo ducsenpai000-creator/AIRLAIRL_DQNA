@@ -360,6 +360,83 @@ class AiModel:
 
 
 AI = AiModel()
+
+
+class GsdLon:
+    """Mô hình ước lượng GSD (vendor\\gsd_lai.json): tải theo phần từ nhánh tải về của kho GitHub, ghép lại vào thư mục ai\\ dùng chung, kiểm mã băm."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.info = {"dang_tai": False, "phan_tram": 0, "loi": None}
+
+    def meta(self):
+        try:
+            return json.loads((APP_DIR / "vendor" / "gsd_lai.json").read_text(encoding="utf-8-sig"))
+        except Exception:
+            return None
+
+    def trang_thai(self):
+        m = self.meta()
+        if not m:
+            return {"ho_tro": False}
+        f = AI.path(m["file"])
+        return {"ho_tro": True, "co": bool(f and f.stat().st_size == m["kich_thuoc"]), "kich_thuoc": m["kich_thuoc"], **self.info}
+
+    def tai(self):
+        if not self.lock.acquire(blocking=False):
+            return
+        tmp = None
+        try:
+            m = self.meta()
+            if not m or not AI_FILE_RE.match(m["file"]):
+                raise RuntimeError("thiếu file mô tả mô hình")
+            self.info.update(dang_tai=True, phan_tram=0, loi=None)
+            AI_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = AI_DIR / (m["file"] + ".tai"); h = hashlib.sha256(); xong = 0
+            nguon = os.environ.get("AIRLABEL_GSD_NGUON")                # chỉ dùng để thử: thư mục giả lập kho
+            with open(tmp, "wb") as f:
+                for p in m["phan"]:
+                    for lan in range(3):
+                        try:
+                            if nguon:
+                                b = (Path(nguon) / p["ten"]).read_bytes()
+                            else:
+                                url = f"https://raw.githubusercontent.com/{m['repo']}/{m['nhanh']}/{p['ten']}"
+                                khoi = []; da = 0
+                                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "AirLabel-DQNA"}), timeout=60) as r:
+                                    while True:
+                                        c = r.read(1 << 20)
+                                        if not c:
+                                            break
+                                        khoi.append(c); da += len(c)
+                                        self.info["phan_tram"] = min(99, int((xong + da) * 100 / m["kich_thuoc"]))
+                                b = b"".join(khoi)
+                            if hashlib.sha256(b).hexdigest() != p["sha256"]:
+                                raise RuntimeError("mã băm của một phần không khớp")
+                            break
+                        except Exception:
+                            if lan == 2:
+                                raise
+                            time.sleep(3)
+                    f.write(b); h.update(b); xong += len(b)
+                    self.info["phan_tram"] = min(99, int(xong * 100 / m["kich_thuoc"]))
+            if h.hexdigest() != m["sha256"]:
+                raise RuntimeError("mã băm không khớp, file tải về bị hỏng")
+            os.replace(tmp, AI_DIR / m["file"])
+            self.info.update(phan_tram=100)
+            log("da tai mo hinh GSD", m["file"])
+        except Exception as e:
+            self.info.update(loi=f"Chưa tải được mô hình ({type(e).__name__}). Kiểm tra Internet và dung lượng ổ đĩa rồi bấm Thử lại.")
+            log("tai mo hinh GSD loi:", repr(e))
+            try:
+                tmp and tmp.unlink(missing_ok=True)
+            except Exception:
+                pass
+        finally:
+            self.info["dang_tai"] = False
+            self.lock.release()
+
+
+GSD = GsdLon()
 EXIT_CODE = {"code": 0}
 
 
@@ -759,6 +836,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {**AI.info, "meta": AI.meta(), "metas": AI.metas()})
         if p == "/api/app/aerofield":
             return self.send_json(200, AERO.info())
+        if p == "/api/dqna/gsd":
+            return self.send_json(200, GSD.trang_thai())
         if p == "/api/app/roi":
             sys.path.insert(0, str(APP_DIR)) if str(APP_DIR) not in sys.path else None
             import roi_model
@@ -880,6 +959,10 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path); p = unquote(u.path); q = parse_qs(u.query)
         if not self.guard():
             return
+        if p == "/api/dqna/gsd/tai":
+            self.read_body(1024)
+            threading.Thread(target=GSD.tai, daemon=True).start()
+            return self.send_json(200, {"ok": True})
         if p == "/api/al/huy_viec":                                  # trang sắp đóng hoặc tải lại: dừng việc nền (model ROI, AeroField), không để chạy ngầm
             self.read_body(1024 * 1024)
             return self.send_json(200, {"da_dung": giet_viec_nen()})

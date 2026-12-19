@@ -15,7 +15,7 @@ Khung:
 
 | Ý của đề | Sản phẩm trong thư mục này |
 |---|---|
-| Làm sạch và tích hợp dữ liệu | Sổ CSV 45 cột nối được với `anh_gsd_duoi_1m.csv` (9 cột đầu trùng); khôi phục metadata có kiểm soát sai số (mức tọa độ A–E) |
+| Làm sạch và tích hợp dữ liệu | Sổ CSV 48 cột nối được với `anh_gsd_duoi_1m.csv` (9 cột đầu trùng); khôi phục metadata có kiểm soát sai số (mức tọa độ A–E) |
 | Phát hiện bất thường | Mã T01–T08 khi nhận ảnh; Isolation Forest đối chiếu chéo trong notebook; hiệu chuẩn ngưỡng ở `thi_nghiem/KET_QUA_THI_NGHIEM.md` |
 | Trực quan hóa | Hộp thoại Thống kê (mức tọa độ, bất thường, GSD, nguồn, bản đồ, nhãn, tiến độ) và biểu đồ của notebook |
 | Hỗ trợ ra quyết định | Danh sách ảnh cần xem (bộ lọc bất thường), so sánh thời gian gán có/không AI, độ khớp AI–người (IoU) |

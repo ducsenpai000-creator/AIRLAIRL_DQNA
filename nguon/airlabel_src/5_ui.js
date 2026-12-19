@@ -19,6 +19,7 @@ async function addFiles(fileList){
   for (const z of all.filter(f => /\.zip$/i.test(f.name))) await importPackage(z);
   let files = all.filter(f => IMG_RE.test(f.name));
   if (typeof DQNA !== 'undefined') { const kq = await DQNA.nhan(all, files); if (kq === null) return; files = kq; }      // AirLabel DQNA: nhận mọi định dạng, chuyển sang .tif, ghi sổ CSV
+  if (!files.length && files.dqnaXong) return;                 // DQNA đã xử lý và báo kết quả (trùng, đang chờ bổ sung, không đọc được): không hiện cảnh báo của bản gốc
   if (!files.length) { if (!all.some(f => /\.zip$/i.test(f.name))) toast('Chỉ nhận ảnh TIF có tọa độ (.tif, .tiff) hoặc gói nộp V2 (.zip). PNG, JPG và các định dạng khác không dùng trong Quy trình V2.', 'warn', 8000); return; }
   let first = null, n = 0;
   for (let k = 0; k < files.length; k++) {
@@ -230,8 +231,12 @@ async function deleteImages(ids){
   }
   ids.forEach(dropImageLocal);
   await Promise.all(ids.map(id => Promise.all([IDB.del('blob', id), IDB.del('lab', id), IDB.del('blob', preKey(id))])));
-  lastTrash = keep ? {trash, order} : null;
+  // AirLabel DQNA: bỏ ảnh thì xóa luôn metadata của ảnh đó trong sổ; còn hoàn tác được thì giữ file gốc thêm 13 giây
+  let meta = [];
+  try { if (typeof DQNA !== 'undefined') { meta = await DQNA.boDong(ids); if (keep) setTimeout(() => DQNA.donGoc(meta), 13000); else await DQNA.donGoc(meta); } } catch (e) { console.warn('Không xóa được metadata của ảnh đã bỏ', e); }
+  lastTrash = keep ? {trash, order, meta} : null;
   renderAll();
+  try { if (typeof DQNA !== 'undefined') DQNA.veSoInline(); } catch {}
   const name = ids.length === 1 ? `ảnh ${ids[0]}` : `${ids.length} ảnh`;
   if (keep) toastAction(`Đã xóa ${name} và nhãn.`, 'Hoàn tác', undoDelete, 12000);
   else toast(`Đã xóa ${name} và nhãn.`, 'ok');
@@ -245,6 +250,7 @@ async function undoDelete(){
     if (images.has(img.id) || !blob) continue;
     if (await IDB.put('blob', img.id, blob) && await persistState(img) !== false) { img.blob = undefined; images.set(img.id, img); ok++; }
   }
+  try { if (typeof DQNA !== 'undefined') await DQNA.khoiPhucDong(t.meta); } catch (e) { console.warn('Không khôi phục được metadata', e); }
   sapXepAnh();                                                 // ảnh khôi phục về đúng vị trí theo mã ảnh
   busy(null); renderAll();
   toast(ok === t.trash.length ? `Đã khôi phục ${ok} ảnh.` : `Khôi phục ${ok}/${t.trash.length} ảnh (số còn lại không ghi được vào kho).`, ok === t.trash.length ? 'ok' : 'warn');
@@ -303,7 +309,9 @@ async function openImage(id){
 const fitImage = () => { if (cur) map.fitBounds([[-cur.h, 0], [0, cur.w]], {padding: [30, 30]}); };
 /* Lọc ảnh ở cột trái: AI gán / Người gán (đang gán, cần sửa) / Đã chốt */
 const LOC_ANH = {ai: s => s === 'AI_gan', nguoi: s => s === 'Dang_gan' || s === 'Can_sua', chot: s => s === 'Cho_KD1'};
-const hopLoc = img => !LOC_ANH[prefs.imgLoc] || LOC_ANH[prefs.imgLoc](statusShown(img));
+/* AirLabel DQNA: lọc thêm theo hạng GSD (ô #imgGsd do module DQNA tạo); kết hợp với bộ lọc trạng thái ở trên */
+const hopGsd = img => { if (!prefs.imgGsd) return true; try { return DQNA.hangAnh(img) === prefs.imgGsd; } catch { return true; } };
+const hopLoc = img => (!LOC_ANH[prefs.imgLoc] || LOC_ANH[prefs.imgLoc](statusShown(img))) && hopGsd(img);
 function stepImage(d){
   const ids = [...images.values()].filter(hopLoc).map(i => i.id); if (!ids.length) return;
   const i = cur ? ids.indexOf(cur.id) : -1;
@@ -352,6 +360,7 @@ function renderImages(){
   const loc = $('#imgLoc');
   if (loc) { loc.hidden = !images.size; loc.value = prefs.imgLoc || '';
     [...loc.options].forEach(o => { o.textContent = (o.dataset.t ||= o.textContent) + ` (${o.value ? dem[o.value] : images.size})`; }); }
+  try { DQNA.capNhatLocGsd(); } catch {}
   const fin = [...images.values()].filter(i => i.status === 'Cho_KD1').length;
   $('#imgStats').textContent = `${images.size} ảnh · ${fin} đã chốt`;
   ul.classList.toggle('picking', imgSel.size > 0);
@@ -625,6 +634,7 @@ function renderModelInfo(){
     cur.prelabel ? ['AI vẽ sẵn', esc(cur.prelabel.model || '')] : null,
   ].filter(Boolean);
   el.innerHTML = ban + `<dl class="kv">${dong.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${thongSoAnhHTML(cur)}</dl>`;
+  try { if (typeof DQNA !== 'undefined') el.insertAdjacentHTML('afterbegin', DQNA.thongTinAnh(cur.id)); } catch {}   // AirLabel DQNA: hồ sơ dữ liệu (có sẵn / chưa có)
 }
 function renderModel(){
   renderModelInfo();
@@ -1043,6 +1053,7 @@ let wipeArmed = false;
 $('#btnWipe').addEventListener('click', async () => {
   if (!wipeArmed) { wipeArmed = true; $('#btnWipe').textContent = 'Bấm lần nữa để xóa hẳn'; setTimeout(() => { wipeArmed = false; $('#btnWipe').textContent = 'Xóa mọi ảnh và nhãn đã lưu'; }, 5000); return; }
   await IDB.clear('blob'); await IDB.clear('lab');
+  try { if (typeof DQNA !== 'undefined') await DQNA.xoaSach(); } catch {}                  // AirLabel DQNA: xóa cả sổ metadata
   images.clear(); cur = null; curSan = false; curPixels = null; feats.clear(); group.clearLayers();
   if (overlay) { map.removeLayer(overlay); overlay = null; }
   clearMasks();

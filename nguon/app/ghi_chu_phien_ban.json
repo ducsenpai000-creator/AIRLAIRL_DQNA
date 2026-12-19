@@ -1,4 +1,79 @@
 {
+ "1.17.0": [
+  "AirLabel DQNA 1.17.0: mở app mà máy chạy được mô hình ước lượng GSD nhưng chưa có file thì hỏi tải ngay (515 MB, có thanh tiến độ, kiểm mã băm); nút tải lại trong Công cụ dữ liệu khi còn thiếu. Tab Gán nhãn: danh sách ảnh chuyển thành cột dọc bên trái (mỗi ảnh một dòng), bản đồ cao hơn."
+ ],
+ "1.16.0": [
+  "AirLabel DQNA 1.16.0: tab Gán nhãn chỉ hiển thị thông tin sẵn có của ảnh (bỏ ô bổ sung, ước lượng GSD, đo GSD đường băng, Định vị ảnh, chọn sân bay); các việc đó làm ở tab Chuẩn bị dữ liệu. Ảnh không phải TIF thêm ở tab Gán nhãn được đưa sang tab Chuẩn bị dữ liệu cho đến khi đủ thông tin."
+ ],
+ "1.15.0": [
+  "AirLabel DQNA 1.15.0: bỏ nút Tải mẫu CSV (tab Chuẩn bị dữ liệu và hộp Sổ nhận ảnh)."
+ ],
+ "1.14.0": [
+  "AirLabel DQNA 1.14.0: nút Ước lượng GSD nổi bật hơn (đầu mục Công cụ dữ liệu, rộng hết hàng, có biểu tượng thước; nút trong Hồ sơ dữ liệu cũng tô đậm)."
+ ],
+ "1.13.0": [
+  "AirLabel DQNA 1.13.0: cột phải của tab Chuẩn bị dữ liệu có mục \"Thông tin sẵn có\" của ảnh đang chọn (tên file, định dạng, dung lượng, kích thước, màu, tọa độ, GSD và GSD ước lượng, chất lượng, cảnh báo, ngày nhận, mã băm…), trên ô bổ sung."
+ ],
+ "1.12.0": [
+  "AirLabel DQNA 1.12.0: tab Chuẩn bị dữ liệu bố trí như tab Gán nhãn (danh sách ảnh bên trái, ảnh ở giữa, công cụ dữ liệu và ô bổ sung bên phải; bảng Sổ CSV mở bằng nút trên khung ảnh); số liệu tình trạng metadata chuyển lên thanh trên; bỏ giấy phép khỏi ô nhập và khỏi điều kiện chuyển sang Gán nhãn. Bỏ ảnh (nút ✕ ở danh sách của cả hai tab) thì xóa luôn dòng sổ CSV, file gốc và ảnh xem trước của ảnh đó; Hoàn tác khôi phục lại."
+ ],
+ "1.11.0": [
+  "AirLabel DQNA 1.11.0: tab Chuẩn bị dữ liệu khi đã có ảnh chia hai cột: ảnh lớn bên trái (phóng bằng con lăn, kéo để dời, bấm đúp để vừa khung), bên phải là danh sách ảnh, ô bổ sung thông tin (thay hộp thoại) và công cụ dữ liệu; bảng Sổ ở bên dưới."
+ ],
+ "1.10.0": [
+  "AirLabel DQNA 1.10.0: xem trước ảnh ở tab Chuẩn bị dữ liệu: ảnh nhỏ trong hộp Nhận ảnh, danh sách Chờ bổ sung, hộp Bổ sung thông tin và bảng Sổ; bấm vào để xem lớn."
+ ],
+ "1.9.1": [
+  "AirLabel DQNA 1.9.1: sửa thêm lại ảnh đã xóa bị báo trùng (chỉ coi là trùng khi ảnh còn trong tool); bỏ cảnh báo \"chỉ nhận ảnh TIF\" hiện nhầm khi mọi ảnh thêm vào đều trùng hoặc không đọc được; thông báo trùng ghi rõ ảnh đó đang ở đâu."
+ ],
+ "1.9.0": [
+  "AirLabel DQNA 1.9.0: ảnh thêm ở tab Chuẩn bị dữ liệu chỉ nằm ở tab đó cho đến khi đủ thông tin (tọa độ, ngày chụp, cảm biến, nhà cung cấp, giấy phép), rồi tự chuyển sang tab Gán nhãn; danh sách \"Chờ bổ sung thông tin\" và hộp bổ sung (nhập tọa độ hoặc mã ICAO, điền chung cho mọi ảnh đang chờ). Ảnh thêm ở tab Gán nhãn và ảnh đã nhập trước đó không đổi."
+ ],
+ "1.8.1": [
+  "AirLabel DQNA 1.8.1: thiết kế lại dải ảnh dưới bản đồ: một hàng công cụ (thêm ảnh, lọc, chọn, đếm, ảnh trước/sau, thu gọn) và lưới thẻ ảnh trải hết bề ngang, tự xuống hàng, hiện đủ tên; kéo mép trên để đổi chiều cao (bấm đúp: mặc định); ảnh đang mở tự cuộn vào tầm nhìn."
+ ],
+ "1.8.0": [
+  "AirLabel DQNA 1.8.0: ước lượng GSD bằng mô hình lớn (lai CLIP ViT-B/16 + DINOv2-base + DINOv2-base-registers, ONNX fp16 515 MB, WebGPU), sai số trung vị khi đánh giá chéo khoảng 13% (ảnh gốc khoảng 22%); không có file model hoặc GPU thì dùng mô hình nhẹ. Cột mới gsd_uoc_mo_hinh (CSV 48 cột), nút \"Ước lượng GSD mọi ảnh\" và \"Ước lượng GSD lại\". File model không nằm trong bộ cài."
+ ],
+ "1.7.1": [
+  "AirLabel DQNA 1.7.1: sửa ước lượng GSD thô cho ra giá trị vô lý (tới hàng triệu m/pixel) với ảnh có vùng phẳng (đồng ruộng, mặt nước): loại mảnh bất thường (lệch hơn 8 độ lệch chuẩn), để trống nếu không còn mảnh nào, chặn kết quả trong 0,1–20 m. Kèm thử bộ dự đoán GSD của LEVIRDet (24,3 triệu tham số) ngoài tool: chưa tốt hơn mô hình nhẹ trên ảnh của dự án (xem tai_lieu/uoc_luong_gsd/SO_SANH_LEVIRDET.md)."
+ ],
+ "1.7.0": [
+  "AirLabel DQNA 1.7.0: thêm ước lượng GSD thô bằng mô hình nhẹ (đặc trưng FFT + biên, MLP 353 tham số, file nguon/vendor/gsd_nhe.json 8,5 KB, chạy ngay trong trình duyệt khoảng 80 ms/ảnh) khi nhận ảnh: cột mới gsd_uoc_luong_m trong CSV (nay 47 cột), cột \"GSD ước lượng\" trong bảng Sổ, dòng \"GSD ước lượng\" kèm hạng trong Hồ sơ dữ liệu. Chỉ tham khảo, không thay gsd_m: sai số trung vị khoảng 40% khi đánh giá chéo, khoảng 55% trên ảnh gốc thật, chỉ phân biệt thô mịn (0,2–0,3 m) và thô (0,6 m). Tài liệu và mã huấn luyện trong tai_lieu/uoc_luong_gsd/."
+ ],
+ "1.6.0": [
+  "AirLabel DQNA 1.6.0: đổi mốc hạng GSD theo yêu cầu: siêu nét 0,2–1 m, nét 1–1,5 m, trung bình 1,5–2,5 m, out nét từ 2,5 m trở lên (cận dưới tính vào hạng). Áp dụng cho cột hang_gsd trong CSV, bảng Sổ, Hồ sơ dữ liệu, Thống kê và bộ lọc ảnh theo hạng GSD."
+ ],
+ "1.5.1": [
+  "AirLabel DQNA 1.5.1: thêm bộ lọc ảnh theo hạng GSD ở danh sách ảnh (ô cạnh bộ lọc trạng thái): mọi hạng, siêu nét, nét, trung bình, out nét, chưa có GSD, mỗi lựa chọn kèm số ảnh. Kết hợp \"và\" với bộ lọc trạng thái; nút Ảnh trước/sau chỉ đi trong các ảnh đã lọc; bộ lọc được nhớ qua lần mở sau."
+ ],
+ "1.5.0": [
+  "AirLabel DQNA 1.5.0: thêm hạng GSD do người dùng chốt: siêu nét 0,2–0,6 m, nét 0,6–1 m, trung bình 1–2 m, out nét từ 2 m (cận dưới tính vào hạng, GSD nhỏ hơn 0,2 m vẫn là siêu nét). Cột mới hang_gsd trong sổ CSV (nay 46 cột), cột Hạng GSD trong bảng Sổ nhận ảnh, hạng hiện cạnh GSD trong Hồ sơ dữ liệu, mục Hạng GSD trong Thống kê (thay các mốc GSD cũ, đếm mọi ảnh có GSD)."
+ ],
+ "1.4.0": [
+  "AirLabel DQNA 1.4.0: tab Thông tin (bảng phải) thêm khối \"Hồ sơ dữ liệu\" của ảnh đang mở: mục \"Đã có\" (định dạng gốc và việc đã chuyển .tif, màu, mức tin cậy tọa độ và nguồn, GSD, hệ tọa độ, sân bay gần nhất, ngày chụp, cảm biến, nguồn, giấy phép, chất lượng, ngày nhận) và mục \"Chưa có\" kèm ô điền ngay (ngày chụp, cảm biến, nhà cung cấp, giấy phép; nút Định vị ảnh cho tọa độ). Nhập nhà cung cấp trùng bảng nguồn thì giấy phép tự điền. Các cảnh báo T01–T08 của ảnh hiển thị ngay trong khối."
+ ],
+ "1.3.3": [
+  "AirLabel DQNA 1.3.3: đổi sang bảng màu đơn sắc \"Đơn sắc\": một tông chủ đạo, trắng với chữ và nhấn đen ở chế độ sáng, đen với nhấn trắng ở chế độ tối; tab đang chọn, nút chính, ô tích chọn và thanh trượt đều theo tông này. Màu chỉ còn dùng cho trạng thái (xanh lục tốt, vàng cảnh báo, đỏ lỗi) và màu lớp nhãn trên bản đồ. Màn hình khởi động của app đổi theo."
+ ],
+ "1.3.2": [
+  "AirLabel DQNA 1.3.2: đổi tên tab \"Tự làm data\" thành \"Chuẩn bị dữ liệu\" (tab lớn bên trái thanh trên và tiêu đề trang). Chức năng không đổi."
+ ],
+ "1.3.1": [
+  "AirLabel DQNA 1.3.1: sửa lỗi đọc EXIF: chuỗi máy chụp của ảnh DJI (và các máy đệm chuỗi bằng NUL) không còn kéo ký tự NUL vào cột cam_bien của sổ CSV, khiến file CSV bị các phần mềm đọc CSV từ chối; khoảng trắng thừa được gộp lại (ví dụ \"DJI FC7503\")."
+ ],
+ "1.3.0": [
+  "AirLabel DQNA 1.3.0: thanh trên chỉ còn hai tab lớn, \"Tự làm data\" (trên cùng bên trái) và \"Gán nhãn\" (AirLabel gốc); bỏ chữ tên tool và phiên bản khỏi thanh trên. Tab Tự làm data gom nhận ảnh (thả/chọn ảnh, thư mục, zip), thẻ số liệu và bảng sổ CSV hiển thị ngay trên trang (đánh dấu nhạy cảm tại chỗ), thống kê bộ dữ liệu, lưu thư mục từng ảnh + CSV, xuất CSV, tải mẫu CSV. Phím tắt vẽ không chạy ngầm khi đang ở tab dữ liệu. App nhớ tab đã chọn lần trước. Đổi bảng màu sang \"Hổ phách\" (cam hổ phách trên nền than ấm hoặc giấy ấm). Hộp thoại nhận ảnh bỏ 8 ô Thông tin lô (mã ảnh luôn theo tên file). Sửa nút đổi sáng/tối bị co thành chấm."
+ ],
+ "1.2.2": [
+  "AirLabel DQNA 1.2.2: hộp Sổ nhận ảnh thay đoạn chữ dài đầu hộp bằng các thẻ số liệu (tình trạng metadata, mức tin cậy tọa độ A–E, mã bất thường T01–T08; thẻ nào bằng 0 thì mờ đi, di chuột để xem ý nghĩa); phần giải thích mức, mã và form CSV gói vào mục \"Giải thích\" có thể mở ra."
+ ],
+ "1.2.1": [
+  "AirLabel DQNA 1.2.1: đổi hẳn bố cục giao diện, chức năng giữ nguyên. Thanh công cụ vẽ thành cột dọc sát mép trái; danh sách ảnh thành dải ngang dưới bản đồ (cùng các nút Thêm ảnh, Thư mục, Sổ nhận ảnh, Thống kê, bộ lọc); bản đồ rộng hơn; tên ảnh nằm giữa thanh trên; tab bảng phải xếp hai hàng không còn phải cuộn. Đổi font sang Manrope (giao diện), Space Grotesk (tiêu đề) và IBM Plex Mono (số liệu), nhúng sẵn trong trang. Sửa biểu tượng ẩn/hiện hai thanh bên bị co thành chấm."
+ ],
+ "1.2.0": [
+  "AirLabel DQNA 1.2.0: giao diện làm mới hoàn toàn, mọi chức năng giữ nguyên. Bảng màu \"Xanh hải đồ\" (nền xanh than khi tối, xám lam khi sáng, nhấn cobalt); font IBM Plex Sans và IBM Plex Mono nhúng sẵn trong trang (chạy offline, không còn tải Google Fonts); thanh trên có vạch nhấn, tab dạng viên thuốc, nút và ô nhập bo tròn có viền sáng khi chọn, hộp thoại bo lớn có đầu và chân tách lớp; bản đồ thống kê và màn hình khởi động đổi theo bảng màu mới."
+ ],
  "1.1.0": [
   "AirLabel DQNA 1.1.0: sổ nhận ảnh có mức tin cậy tọa độ A–E (muc_toa_do, sai_so_m, nguon_gsd, thieu); mã bất thường T01–T08 khi nhận ảnh (ảnh trống, mờ, GSD ≥ 1 m, xa sân bay, tọa độ giả, nén mất dữ liệu, gần giống ảnh đã nhận, tên sân bay gợi ý quân sự), ảnh lớn đọc theo cửa sổ giữa ảnh; chọn sân bay khi thiếu tọa độ; định vị tay tự cập nhật sổ; giữ file gốc; lưu mỗi ảnh một thư mục (goc/image/label/meta); tab Thống kê bộ dữ liệu kèm bản đồ, nhãn theo lớp, thời gian gán có/không AI, độ khớp AI–người; công cụ đo GSD bằng đường băng; bảng nguồn ảnh và giấy phép, đánh dấu khu vực nhạy cảm (han_che/, CSV công khai); sửa thông báo tắt quá nhanh, dòng lặp của ảnh không đọc được, file rỗng."
  ],

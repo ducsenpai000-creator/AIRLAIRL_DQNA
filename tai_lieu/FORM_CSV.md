@@ -1,6 +1,6 @@
 # Form CSV của AirLabel DQNA (`dqna_anh.csv`)
 
-Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được). Mã hóa UTF-8 có BOM, ngăn cách bằng dấu phẩy, ô có dấu phẩy hoặc ngoặc kép được đặt trong ngoặc kép. **9 cột đầu trùng `anh_gsd_duoi_1m.csv`** của bộ ảnh mở để nối chung hai bảng. Từ bản 1.1.0 có **45 cột**; cột `ghi_chu` luôn ở cuối.
+Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được). Mã hóa UTF-8 có BOM, ngăn cách bằng dấu phẩy, ô có dấu phẩy hoặc ngoặc kép được đặt trong ngoặc kép. **9 cột đầu trùng `anh_gsd_duoi_1m.csv`** của bộ ảnh mở để nối chung hai bảng. Từ bản 1.1.0 có **48 cột**; cột `ghi_chu` luôn ở cuối.
 
 | # | Cột | Ý nghĩa | Giá trị / định dạng |
 |---|---|---|---|
@@ -37,16 +37,19 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 33 | `muc_toa_do` | **Mức tin cậy của tọa độ** (bảng dưới) | `A` `B` `C` `D` `E`; trống nếu không đọc được |
 | 34 | `sai_so_m` | Sai số tọa độ, mét | B: RMSE đo được; `san_bay`: 500 (hiệu chuẩn, xem `thi_nghiem/KET_QUA_THI_NGHIEM.md`); C: 100 (ước lượng, không đo); A và D nhập tay: trống |
 | 35 | `nguon_gsd` | Nơi lấy GSD | `file` · `georef` · `nhap_tay` |
-| 36 | `bat_thuong` | **Mã bất thường**, ngăn cách bằng `;` (bảng dưới) | VD `T01;T08`; trống nếu không có |
-| 37 | `do_lech_chuan` | Độ lệch chuẩn mức xám (bản thu nhỏ 512 px) | 0–255; trống nếu không tính được |
-| 38 | `do_net` | Độ nét = phương sai Laplacian (bản thu nhỏ 512 px) | số càng thấp càng mờ |
-| 39 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
-| 40 | `phash` | Băm cảm nhận dHash 64 bit (16 ký tự hex) để tìm ảnh gần giống | tiền tố `v` = tính trên vùng giữa ảnh (ảnh trên 64 triệu pixel) |
-| 41 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
-| 42 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
-| 43 | `nhay_cam` | Khu vực nhạy cảm do người duyệt đánh dấu | `quan_su` · `han_che` · trống |
-| 44 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
-| 45 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
+| 36 | `hang_gsd` | **Hạng GSD**, tính từ `gsd_m` lúc xuất (cận dưới tính vào hạng) | `sieu_net` 0,2–1 m · `net` 1–1,5 m · `trung_binh` 1,5–2,5 m · `out_net` từ 2,5 m; trống nếu chưa có GSD |
+| 37 | `gsd_uoc_luong_m` | **GSD ước lượng** bằng mô hình (tối đa 5 mảnh ở độ phân giải gốc), m/pixel. **Chỉ tham khảo, không thay `gsd_m`**; trống nếu ảnh quá nhỏ, gần như phẳng hoặc không đọc được |
+| 38 | `gsd_uoc_mo_hinh` | Mô hình đã đưa ra con số ở cột trước | `lai` = mô hình lớn (sai số trung vị khoảng 13%, ảnh gốc khoảng 22%) · `nhe` = mô hình nhẹ (khoảng 40%) |
+| 39 | `bat_thuong` | **Mã bất thường**, ngăn cách bằng `;` (bảng dưới) | VD `T01;T08`; trống nếu không có |
+| 40 | `do_lech_chuan` | Độ lệch chuẩn mức xám (bản thu nhỏ 512 px) | 0–255; trống nếu không tính được |
+| 41 | `do_net` | Độ nét = phương sai Laplacian (bản thu nhỏ 512 px) | số càng thấp càng mờ |
+| 42 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
+| 43 | `phash` | Băm cảm nhận dHash 64 bit (16 ký tự hex) để tìm ảnh gần giống | tiền tố `v` = tính trên vùng giữa ảnh (ảnh trên 64 triệu pixel) |
+| 44 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
+| 45 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
+| 46 | `nhay_cam` | Khu vực nhạy cảm do người duyệt đánh dấu | `quan_su` · `han_che` · trống |
+| 47 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
+| 48 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
 
 ## Mức tin cậy của tọa độ (`muc_toa_do`)
 
@@ -99,3 +102,18 @@ Thống kê không gian chỉ nên dùng ảnh mức A–B; thống kê về nh�
 └ han_che/<mã ảnh>/…          cùng cấu trúc, dành riêng cho ảnh đánh dấu nhạy cảm
 ```
 Ảnh không đọc được chỉ có trong CSV, không có thư mục riêng.
+
+## Hạng GSD (`hang_gsd`)
+Tính từ `gsd_m` lúc xuất CSV (không lưu cố định trong sổ), nên đổi GSD (định vị tay, nhập lại) thì hạng đổi theo. Mốc do người dùng chốt (lần 2, thay mốc 0,6 / 1 / 2 m); cận dưới tính vào hạng, cận trên thì không.
+
+| Giá trị | Tên hiển thị | GSD (m/pixel) |
+|---|---|---|
+| `sieu_net` | Siêu nét | từ 0,2 đến dưới 1 (nhỏ hơn 0,2 vẫn là siêu nét) |
+| `net` | Nét | từ 1 đến dưới 1,5 |
+| `trung_binh` | Trung bình | từ 1,5 đến dưới 2,5 |
+| `out_net` | Out nét | từ 2,5 trở lên |
+
+Trống nếu ảnh chưa có GSD. Hạng đo độ phân giải mặt đất, không phải độ mờ do lấy nét (độ mờ xem mã T02 và cột `do_net`). Mã T03 (GSD từ 1 m trở lên, ngoài chuẩn bộ ảnh) vẫn tính riêng.
+
+
+Từ bản 1.12.0, `giay_phep` không còn là trường bắt buộc: không nằm trong `thieu`, không có ô nhập; chỉ tự điền khi nhà cung cấp khớp bảng nguồn.

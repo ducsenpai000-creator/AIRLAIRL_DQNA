@@ -139,7 +139,7 @@ class MainForm : Form
     public MainForm(EventWaitHandle ev)
     {
         showEv = ev;
-        Color bg = dark ? Color.FromArgb(0x0e, 0x15, 0x13) : Color.FromArgb(0xee, 0xf2, 0xf0);
+        Color bg = dark ? Color.FromArgb(0x07, 0x07, 0x07) : Color.FromArgb(0xf4, 0xf4, 0xf4);
         Text = "AirLabel DQNA";
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         BackColor = bg;
@@ -149,7 +149,7 @@ class MainForm : Form
         splash = new Label
         {
             Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "Đang mở AirLabel DQNA…",
-            Font = new Font("Segoe UI", 15f), ForeColor = dark ? Color.FromArgb(0xb8, 0xc7, 0xc1) : Color.FromArgb(0x3c, 0x4b, 0x46)
+            Font = new Font("Segoe UI", 15f), ForeColor = dark ? Color.FromArgb(0xa6, 0xa6, 0xa6) : Color.FromArgb(0x5a, 0x5a, 0x5a)
         };
         web = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = bg };
         Controls.Add(web);

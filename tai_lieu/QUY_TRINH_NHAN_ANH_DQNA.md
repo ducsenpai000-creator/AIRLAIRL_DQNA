@@ -14,7 +14,7 @@ Nguyên văn yêu cầu (áp dụng riêng cho bên kiểm duyệt):
 | Tự bổ sung metadata | Đã làm | Tự lấy từ `.tfw/.wld/.jgw/.pgw…`, `.prj`, `.aux.xml`, EXIF GPS; còn thiếu thì hỏi (tâm + GSD, hoặc góc + EPSG), hoặc nhận không tọa độ để Định vị ảnh sau |
 | Mã ảnh | Đã làm | Giữ tên file, hoặc tiền tố + số tăng dần; tự tránh trùng mã |
 | Phát hiện trùng | Đã làm | SHA-256 file gốc (file ≤ 256 MB) |
-| Lấy metadata lưu CSV | Đã làm | `dqna_anh.csv`, 45 cột (xem `FORM_CSV.md`); tự tra ICAO, tên sân bay, quốc gia, GSD, tâm ảnh |
+| Lấy metadata lưu CSV | Đã làm | `dqna_anh.csv`, 48 cột (xem `FORM_CSV.md`); tự tra ICAO, tên sân bay, quốc gia, GSD, tâm ảnh |
 | Mức tin cậy tọa độ | Đã làm (1.1.0) | Cột `muc_toa_do` A–E, `sai_so_m`, `nguon_gsd`, `thieu` (xem `FORM_CSV.md`) |
 | Chọn sân bay khi thiếu tọa độ | Đã làm (1.1.0) | Ô tìm ICAO/IATA/tên trong hộp thoại nhận ảnh, mức D |
 | Định vị tay cập nhật sổ | Đã làm (1.1.0) | Định vị ảnh xong dòng lên mức B kèm RMSE; bỏ định vị thì về như lúc nhận |

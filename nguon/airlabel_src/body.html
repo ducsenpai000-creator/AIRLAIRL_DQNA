@@ -1,9 +1,15 @@
 <div id="app">
   <header class="top">
-    <div class="brand">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20 21 4"/><path d="M7 20h4M13 4h4"/><path d="M8.5 14.5l2 2M12.5 10.5l2 2"/></svg>
-      AirLabel <b class="dqna-tag">DQNA</b> <span class="chip mono" id="appVer" title="Phiên bản AirLabel DQNA">v1.0</span>
-    </div>
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Chế độ làm việc">
+      <button type="button" role="tab" id="tabData" data-mode="data" aria-selected="false" title="Nhận ảnh, bổ sung metadata, sổ CSV, thư mục từng ảnh, thống kê">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+        <span>Chuẩn bị dữ liệu</span></button>
+      <button type="button" role="tab" id="tabLabel" data-mode="nhan" aria-selected="true" title="Vẽ nhãn trên ảnh, QC, xuất gói nhãn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+        <span>Gán nhãn</span></button>
+      <span id="appVer" hidden></span>
+    </nav>
+    <div id="vdMeta" class="vd-meta" aria-label="Tình trạng metadata"></div>
     <div class="title"><b id="curName">Chưa mở ảnh</b><span id="curStatus" class="chip" hidden></span></div>
     <div class="acts">
       <span id="srvChip" class="chip" hidden title="Đang chạy qua máy chủ trên máy"></span>
@@ -16,6 +22,41 @@
       <button class="btn icon-btn ghost" id="btnHelp" type="button" title="Phím tắt (?)" aria-label="Hướng dẫn">?</button>
     </div>
   </header>
+
+  <section id="viewData" class="vd" aria-label="Chuẩn bị dữ liệu" hidden>
+    <div id="vdWs" class="vd-ws">
+      <aside class="ws-trai">
+        <div class="row"><button class="btn pri grow" type="button" data-click="btnAddImg">Thêm ảnh</button><button class="btn" type="button" data-click="btnAddDir">Thư mục</button></div>
+        <div id="vdCho" class="vd-cho"></div>
+      </aside>
+      <section class="ws-anh">
+        <div class="ws-dau"><button class="btn ws-chi-anh" type="button" id="wsTruoc" title="Ảnh trước" aria-label="Ảnh trước">‹</button><button class="btn ws-chi-anh" type="button" id="wsSau" title="Ảnh sau" aria-label="Ảnh sau">›</button><span class="mono" id="wsTen"></span>
+          <button class="btn ws-chi-anh" type="button" id="wsNho" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><span class="mono ws-chi-anh" id="wsPt">100%</span><button class="btn ws-chi-anh" type="button" id="wsTo" title="Phóng to" aria-label="Phóng to">+</button><button class="btn ws-chi-anh" type="button" id="wsVua">Vừa khung</button>
+          <button class="btn" type="button" id="wsSoBtn" aria-pressed="false" title="Xem bảng sổ nhận ảnh (CSV)">Bảng Sổ CSV</button></div>
+        <div class="ws-khung" id="wsKhung"><img id="wsImg" alt="Ảnh đang chọn" draggable="false"><p class="hint" id="wsCho"></p></div>
+        <div class="vd-trong">
+          <div class="vd-drop" id="vdDrop">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <strong>Thả ảnh, thư mục hoặc gói .zip vào đây</strong>
+            <span>tif, jpg, png, bmp, gif, webp, avif · kèm .tfw, .prj nếu có</span>
+            <div class="row"><button class="btn pri" type="button" data-click="btnAddImg">Thêm ảnh</button><button class="btn" type="button" data-click="btnAddDir">Thư mục</button></div>
+          </div>
+        </div>
+        <div id="vdSo" class="vd-so"></div>
+      </section>
+      <aside class="ws-phai">
+        <div class="vd-cong">
+          <h3>Công cụ dữ liệu</h3>
+          <button class="btn pri nut-gsd" type="button" id="vdUoc" title="Ước lượng lại GSD cho mọi ảnh đã nhận (mô hình lớn nếu có)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg>Ước lượng GSD mọi ảnh</button>
+          <button class="btn mh-nut" type="button" id="vdTaiMh" hidden>Tải mô hình ước lượng chính xác…</button>
+          <button class="btn" type="button" id="vdTk">Thống kê bộ dữ liệu</button>
+          <button class="btn" type="button" id="vdDir" title="Mỗi ảnh một thư mục: goc/, image/, label/, meta/; kèm dqna_anh.csv">Lưu thư mục + CSV…</button>
+          <button class="btn" type="button" id="vdCsv">Xuất CSV</button>
+        </div>
+        <div id="wsForm" class="dqna-dlg ws-form"></div>
+      </aside>
+    </div>
+  </section>
 
   <div class="body">
     <aside id="left">
