@@ -8,13 +8,13 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 |---|---|---|---|
 | 1 | `image_id` | Mã ảnh, cũng là tên file `.tif` | Chữ, số, `_`, `-` (mặc định lấy từ tên file; hoặc `TIỀN_TỐ_0001`) |
 | 2 | `loai` | Loại sân bay | 1, 2, 3 hoặc trống |
-| 3 | `ma_icao` | Mã ICAO sân bay gần tâm ảnh (tra ngoại tuyến từ OurAirports) | VD `LFAB`, trống nếu sân bay không có mã |
+| 3 | `ma_icao` | Mã ICAO sân bay gần tâm ảnh (tra ngoại tuyến từ OurAirports) | VD `LFAB`, trống nếu sân bay không có mã · `NaN` khi chưa có |
 | 4 | `ten_goc` | Tên file gốc khi nhận | |
 | 5 | `x_px` | Chiều rộng ảnh | pixel |
 | 6 | `y_px` | Chiều cao ảnh | pixel |
 | 7 | `bands` | Số kênh của file `.tif` cuối | |
 | 8 | `gsd_m` | Độ phân giải mặt đất trung bình | m/pixel (4 chữ số thập phân) |
-| 9 | `epsg` | Mã hệ tọa độ | số EPSG, hoặc `TUY:…` nếu hệ tự định nghĩa trong file |
+| 9 | `epsg` | Mã hệ tọa độ | số EPSG, hoặc `TUY:…` nếu hệ tự định nghĩa trong file · `NaN` khi chưa có |
 | 10 | `dinh_dang_goc` | Đuôi file gốc | `tif`, `jpg`, `png`, `jp2`… |
 | 11 | `kich_thuoc_goc_byte` | Kích thước file gốc | byte |
 | 12 | `sha256_goc` | Mã băm SHA-256 của file gốc (bỏ qua nếu file lớn hơn 256 MB) | dùng phát hiện trùng |
@@ -25,7 +25,7 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 17 | `he_toa_do` | Tên hệ tọa độ | VD `WGS 84 / UTM 31N` |
 | 18–19 | `goc_trai_tren_x`, `goc_trai_tren_y` | Tọa độ góc trên-trái | đơn vị của hệ |
 | 20–21 | `tam_lat`, `tam_lon` | Tâm ảnh theo WGS84 | độ thập phân; ảnh chưa có tọa độ: số ngẫu nhiên kèm chữ `(giả)` ngay sau số, `nguon_metadata` = `ngau_nhien` |
-| 22 | `ten_san_bay` | Sân bay gần tâm ảnh nhất | |
+| 22 | `ten_san_bay` | Sân bay gần tâm ảnh nhất | · `NaN` khi chưa có |
 | 23 | `quoc_gia` | Mã quốc gia ISO | VD `FR` |
 | 24 | `nha_cung_cap` | Nguồn ảnh | mặc định `NaN`; chỉ ghi tên khi có nguồn |
 | 25 | `ngay_chup` | Ngày chụp | `YYYY`, `YYYY-MM` hoặc `YYYY-MM-DD` (lấy từ EXIF nếu có); mặc định `NaN` khi chưa rõ |
@@ -40,12 +40,13 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 34 | `hang_gsd` | **Hạng GSD**, tính từ `gsd_m` lúc xuất (cận dưới tính vào hạng) | `sieu_net` 0,2–1 m · `net` 1–1,5 m · `trung_binh` 1,5–2,5 m · `out_net` từ 2,5 m; trống nếu chưa có GSD |
 | 35 | `gsd_uoc_luong_m` | **GSD ước lượng** bằng mô hình (tối đa 5 mảnh ở độ phân giải gốc), m/pixel. **Chỉ tham khảo, không thay `gsd_m`**; trống nếu ảnh quá nhỏ, gần như phẳng hoặc không đọc được |
 | 36 | `gsd_uoc_mo_hinh` | Mô hình đã đưa ra con số ở cột trước | `lai` = mô hình lớn (sai số trung vị khoảng 13%, ảnh gốc khoảng 22%) · `nhe` = mô hình nhẹ (khoảng 40%) |
-| 37 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
-| 38 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
-| 39 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
-| 40 | `nhay_cam` | Loại khu vực | `dan_su` (mặc định) · `quan_su` · `NaN` |
-| 41 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
-| 42 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
+| 37 | `gsd_uoc_sai_so_m` | Sai số dự kiến của GSD ước lượng (± m/pixel) | Mức lớn hơn giữa sai số trung vị của mô hình trên ảnh gốc (22% với `lai`, 55% với `nhe`) và độ lệch giữa các mảnh của ảnh; không phải sai số đo được so với GSD thật |
+| 38 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
+| 39 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
+| 40 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
+| 41 | `nhay_cam` | Loại khu vực | `dan_su` (mặc định) · `quan_su` · `NaN` |
+| 42 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
+| 43 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
 
 ## Quy tắc đang áp dụng
 - Ảnh trùng SHA-256 với ảnh đã nhận thì bỏ qua, không thêm dòng.

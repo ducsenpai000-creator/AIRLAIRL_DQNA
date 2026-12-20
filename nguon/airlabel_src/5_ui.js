@@ -43,6 +43,7 @@ async function addFiles(fileList){
   busy(null);
   sapXepAnh(); renderImages();
   if (n) toast(`Đã thêm ${n} ảnh.`, 'ok');
+  if (n && typeof DQNA !== 'undefined') DQNA.ghiCsvSau();                     // AirLabel DQNA: ảnh đã vào tab Gán nhãn thì CSV có trạng thái gán
   if (first && (!cur || n)) openImage(first);
 }
 /* Nhập lại gói nộp V2 (.zip có <mã ảnh>/label/<mã ảnh>_label.shp), ví dụ gói trả về cần sửa (trạng thái Can_sua). */
@@ -1428,6 +1429,7 @@ $('#lsXmApply').addEventListener('click', () => {
   const missing = Object.entries({vẽ: LIBS.pm, 'cắt vùng': LIBS.clip, GeoTIFF: LIBS.tiff, zip: LIBS.zip}).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) toast(`Chưa tải được thư viện: ${missing.join(', ')}. Kiểm tra kết nối Internet rồi tải lại trang.`, 'bad', 10000);
   await restore();
+  if (typeof DQNA !== 'undefined') await DQNA.dayHetSangNhan().catch(e => console.warn('Không đẩy được ảnh chờ sang Gán nhãn', e));
   aicsLoadMeta();
   server = await detectServer();
   if (server) {

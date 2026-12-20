@@ -1,4 +1,7 @@
 {
+ "1.27.0": [
+  "AirLabel DQNA 1.27.0: mọi ảnh thêm vào đều sang ngay tab Gán nhãn; hộp Nhận ảnh cho chọn thư mục lưu dqna_anh.csv; bảng bỏ cột Tình trạng và Metadata, bấm thẻ số liệu trên cùng để lọc; GSD ước lượng kèm sai số dự kiến; EPSG, ICAO, tên sân bay chưa có thì ghi NaN; tích chọn nhiều ảnh rồi bấm Xóa ảnh; bỏ dòng đường dẫn thư mục CSV; ảnh xem lớn ở tab Chuẩn bị dữ liệu hiện đúng từng pixel, không làm mượt."
+ ],
  "1.26.0": [
   "AirLabel DQNA 1.26.0: app tự báo khi có bản mới và cập nhật ngay trong app."
  ],

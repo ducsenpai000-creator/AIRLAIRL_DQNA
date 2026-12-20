@@ -31,8 +31,47 @@ def thu_muc_tai_lieu():
     return Path.home() / "Documents"
 
 
-CSV_THU_MUC = Path(os.environ.get("AIRLABEL_CSV_DIR") or thu_muc_tai_lieu() / "AirLabel DQNA")
-CSV_FILE = CSV_THU_MUC / "dqna_anh.csv"
+CSV_MAC_DINH = Path(os.environ.get("AIRLABEL_CSV_DIR") or thu_muc_tai_lieu() / "AirLabel DQNA")
+CSV_CAU_HINH = DATA / "dqna_csv.json"                             # thư mục lưu CSV người dùng chọn trong hộp Nhận ảnh
+
+
+def csv_thu_muc():
+    try:
+        d = Path(json.loads(CSV_CAU_HINH.read_text(encoding="utf-8"))["thu_muc"])
+        if d.is_absolute():
+            return d
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return CSV_MAC_DINH
+
+
+def dat_csv_thu_muc(duong):
+    d = Path(str(duong or "").strip().strip('"'))
+    if not d.is_absolute():
+        raise ValueError("cần đường dẫn đầy đủ, ví dụ D:\\DuLieuAnh")
+    d.mkdir(parents=True, exist_ok=True)
+    thu = d / ".dqna_thu_ghi"                                     # thư mục chỉ đọc thì báo ngay
+    thu.write_bytes(b"")
+    thu.unlink()
+    DATA.mkdir(parents=True, exist_ok=True)
+    CSV_CAU_HINH.write_text(json.dumps({"thu_muc": str(d)}, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def chon_thu_muc(dau):
+    """Mở hộp chọn thư mục của hệ điều hành; trả về '' nếu người dùng bấm Hủy."""
+    env = dict(os.environ, DQNA_DAU=str(dau))
+    if sys.platform == "win32":
+        ma = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; "
+              "$f=New-Object System.Windows.Forms.Form; $f.TopMost=$true; $d=New-Object System.Windows.Forms.FolderBrowserDialog; "
+              "$d.Description='Chọn thư mục lưu dữ liệu (dqna_anh.csv)'; $d.SelectedPath=$env:DQNA_DAU; "
+              "if($d.ShowDialog($f) -eq 'OK'){[Console]::Write($d.SelectedPath)}")
+        lenh, them = ["powershell.exe", "-NoProfile", "-STA", "-Command", ma], {"creationflags": 0x08000000}
+    else:
+        lenh, them = ["osascript", "-e", 'POSIX path of (choose folder with prompt "Chọn thư mục lưu dữ liệu")'], {}
+    r = subprocess.run(lenh, env=env, capture_output=True, timeout=900, **them)
+    return r.stdout.decode("utf-8", "replace").strip()
+
 CSV_KHOA = threading.Lock()
 NEN_TANG = os.environ.get("AIRLABEL_NEN_TANG") or ("mac" if sys.platform == "darwin" else "win")      # kho phát hành tách hai lựa chọn: phat_hanh/ (Windows) và phat_hanh/mac/ (macOS)
 LATEST = "phat_hanh/mac/latest.json" if NEN_TANG == "mac" else "phat_hanh/latest.json"
@@ -855,6 +894,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {**AI.info, "meta": AI.meta(), "metas": AI.metas()})
         if "aerofield" in p:                                         # AirLabel DQNA: đã gỡ AeroField
             return self.send_json(404, {"loi": "AirLabel DQNA không có AeroField"})
+        if p == "/api/dqna/csv/thu_muc":
+            return self.send_json(200, {"duong": str(csv_thu_muc()), "chon": sys.platform in ("win32", "darwin")})
         if p == "/api/dqna/gsd":
             return self.send_json(200, GSD.trang_thai())
         if p == "/api/app/roi":
@@ -982,24 +1023,34 @@ class Handler(SimpleHTTPRequestHandler):
             data = self.read_body(64 * 1024 * 1024)
             if not data:
                 return self.send_json(413, {"loi": "Nội dung CSV rỗng hoặc quá lớn"})
-            tam = CSV_FILE.with_suffix(".csv.tmp")
+            tep = csv_thu_muc() / "dqna_anh.csv"
+            tam = tep.with_suffix(".csv.tmp")
             try:
                 with CSV_KHOA:
-                    CSV_THU_MUC.mkdir(parents=True, exist_ok=True)
+                    tep.parent.mkdir(parents=True, exist_ok=True)
                     tam.write_bytes(data)
-                    os.replace(tam, CSV_FILE)
+                    os.replace(tam, tep)
             except PermissionError:
-                return self.send_json(423, {"loi": f"{CSV_FILE.name} đang mở ở chương trình khác (vd Excel). Đóng file đó, app sẽ tự ghi lại."})
+                return self.send_json(423, {"loi": f"{tep.name} đang mở ở chương trình khác (vd Excel). Đóng file đó, app sẽ tự ghi lại."})
             except OSError as e:
                 return self.send_json(500, {"loi": str(e)})
-            return self.send_json(200, {"duong": str(CSV_FILE)})
+            return self.send_json(200, {"duong": str(tep)})
+        if p in ("/api/dqna/csv/thu_muc", "/api/dqna/csv/chon"):
+            try:
+                duong = json.loads(self.read_body(8192) or b"{}").get("duong", "")
+                if p.endswith("chon"):
+                    return self.send_json(200, {"duong": chon_thu_muc(duong or csv_thu_muc())})
+                return self.send_json(200, {"duong": str(dat_csv_thu_muc(duong))})
+            except (OSError, ValueError, AttributeError, subprocess.SubprocessError) as e:
+                return self.send_json(400, {"loi": str(e)})
         if p == "/api/dqna/csv/mo":
             self.read_body(1024)
-            CSV_THU_MUC.mkdir(parents=True, exist_ok=True)
+            thu_muc = csv_thu_muc()
+            thu_muc.mkdir(parents=True, exist_ok=True)
             if sys.platform == "win32":
-                subprocess.Popen(["explorer.exe", str(CSV_THU_MUC)])
+                subprocess.Popen(["explorer.exe", str(thu_muc)])
             else:
-                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(CSV_THU_MUC)])
+                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(thu_muc)])
             return self.send_json(200, {"ok": True})
         if p == "/api/dqna/gsd/tai":
             self.read_body(1024)

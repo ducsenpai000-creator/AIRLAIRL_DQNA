@@ -15,7 +15,7 @@ Mã băm SHA-256 của các file tải về: [SHA256.txt](https://github.com/duc
 
 ## Hai tab
 
-- **Chuẩn bị dữ liệu:** nhận tif, jpg, png, bmp, gif, webp, avif (kèm .tfw, .prj) và chuyển về `.tif`. Màn hình chính là bảng số CSV; bấm một dòng để mở ảnh (trái) và thông tin, ô bổ sung (phải). CSV tự ghi đè vào `Documents\AirLabel DQNA\dqna_anh.csv`. Ảnh chưa rõ ngày chụp, cảm biến, nhà cung cấp ghi `NaN`.
+- **Chuẩn bị dữ liệu:** nhận tif, jpg, png, bmp, gif, webp, avif (kèm .tfw, .prj) và chuyển về `.tif`; mọi ảnh thêm vào đều sang ngay tab Gán nhãn. Màn hình chính là bảng số CSV: bấm thẻ số liệu trên cùng để lọc, tích chọn nhiều ảnh để xóa, bấm một dòng để mở ảnh (xem đúng pixel) và bổ sung thông tin. File `dqna_anh.csv` tự ghi đè vào thư mục bạn chọn khi nhận ảnh (mặc định `Documents\AirLabel DQNA`). Ảnh chưa rõ ngày chụp, cảm biến, nhà cung cấp, EPSG, ICAO ghi `NaN`. GSD ước lượng hiện kèm sai số dự kiến (±).
 - **Gán nhãn:** vẽ vùng và khung xoay, hỗ trợ bằng SAM 2.1, QC khi chốt ảnh, xuất gói V2, COCO, YOLO.
 
 ## Lưu ý: tọa độ giả
