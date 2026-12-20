@@ -28,7 +28,7 @@ def nhung_font():
 css = "\n".join([nhung_font(),(VENDOR / "leaflet.css").read_text(encoding="utf-8"),
                  (VENDOR / "leaflet-geoman.css").read_text(encoding="utf-8"),
                  (SRC / "style.css").read_text(encoding="utf-8")])
-MODULES = ["0_crs_vn.js", "1_core.js", "2_geom.js", "3_export.js", "9_geo.js", "4_model.js", "11_ai_sanbay.js", "8_guide.js", "10_app.js", "12_ten_nhan.js", "13_sam_local.js", "14_goi_y_gop.js", "16_toa_do_nhan.js", "15_anh_lon.js", "17_khoa_nhan.js", "18_thu_muc_goc.js", "5_ui.js", "19_aerofield.js", "20_kenh_anh.js", "23_roi.js", "24_doc_nhanh.js", "22_zip_nhanh.js", "25_dqna_nhan_anh.js"]
+MODULES = ["0_crs_vn.js", "1_core.js", "2_geom.js", "3_export.js", "9_geo.js", "4_model.js", "11_ai_sanbay.js", "8_guide.js", "10_app.js", "12_ten_nhan.js", "13_sam_local.js", "14_goi_y_gop.js", "16_toa_do_nhan.js", "15_anh_lon.js", "17_khoa_nhan.js", "18_thu_muc_goc.js", "5_ui.js", "20_kenh_anh.js", "23_roi.js", "24_doc_nhanh.js", "22_zip_nhanh.js", "25_dqna_nhan_anh.js"]
 js = "\n".join((SRC / f).read_text(encoding="utf-8") for f in MODULES)
 body = (SRC / "body.html").read_text(encoding="utf-8")
 # CSS của Geoman có SVG chứa thẻ </style>: thoát để thẻ <style> của trang không bị đóng sớm (CSS hiểu "\/" là "/").

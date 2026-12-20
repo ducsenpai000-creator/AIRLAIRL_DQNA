@@ -1,4 +1,7 @@
 {
+ "1.18.0": [
+  "AirLabel DQNA 1.18.0: gỡ hẳn AI AeroField (khung, mã giao diện, đường dẫn máy chủ, trình khởi động trong bộ cài). Khung model ROI chỉ hiện khi máy có Python chạy được model."
+ ],
  "1.17.0": [
   "AirLabel DQNA 1.17.0: mở app mà máy chạy được mô hình ước lượng GSD nhưng chưa có file thì hỏi tải ngay (515 MB, có thanh tiến độ, kiểm mã băm); nút tải lại trong Công cụ dữ liệu khi còn thiếu. Tab Gán nhãn: danh sách ảnh chuyển thành cột dọc bên trái (mỗi ảnh một dòng), bản đồ cao hơn."
  ],

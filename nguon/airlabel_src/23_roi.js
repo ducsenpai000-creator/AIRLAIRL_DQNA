@@ -12,7 +12,7 @@ async function roiTai(){
 }
 function renderRoi(){
   const s = document.getElementById('roiSec'), i = ROI.info; if (!s) return;
-  if (!i || i.trang_thai === 'khong_ho_tro') { s.hidden = true; return; }
+  if (!i || i.trang_thai === 'khong_ho_tro' || !i.co_python) { s.hidden = true; return; }      // không có Python chạy model thì không hiện khung ROI
   s.hidden = false;
   const msg = document.getElementById('roiMsg'), bt = document.getElementById('btnRoi'), tai = document.getElementById('btnRoiTai');
   const co = !!i.co_model;
@@ -21,7 +21,6 @@ function renderRoi(){
   if (i.trang_thai === 'dang_tai') msg.textContent = `Đang tải model ROI… ${i.phan_tram || 0}%`;
   else if (i.trang_thai === 'loi') { msg.textContent = i.loi || 'Chưa tải được model ROI.'; tai.textContent = 'Thử lại'; }
   else if (!co) { msg.textContent = `Cần tải model ROI một lần (~${i.dung_luong_mb || 460} MB).`; tai.textContent = 'Tải model ROI'; }
-  else if (!i.co_python) msg.textContent = 'Model ROI đã có, nhưng cần AeroField (tab Model) để có Python chạy model.';
   else msg.textContent = 'Khoanh ranh giới sân bay, đường băng, đường lăn. Chạy GPU nếu có, không thì CPU.';
 }
 async function roiBatDauTai(){

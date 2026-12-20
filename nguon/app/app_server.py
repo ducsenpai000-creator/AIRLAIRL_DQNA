@@ -834,8 +834,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.thu_muc_doc(p, parse_qs(u.query))
         if p == "/api/app/ai":
             return self.send_json(200, {**AI.info, "meta": AI.meta(), "metas": AI.metas()})
-        if p == "/api/app/aerofield":
-            return self.send_json(200, AERO.info())
+        if "aerofield" in p:                                         # AirLabel DQNA: đã gỡ AeroField
+            return self.send_json(404, {"loi": "AirLabel DQNA không có AeroField"})
         if p == "/api/dqna/gsd":
             return self.send_json(200, GSD.trang_thai())
         if p == "/api/app/roi":
@@ -1009,6 +1009,8 @@ class Handler(SimpleHTTPRequestHandler):
         if p == "/api/app/ai/tai":
             threading.Thread(target=AI.ensure, daemon=True).start()
             return self.send_json(200, {"ok": True})
+        if "aerofield" in p:                                         # AirLabel DQNA: đã gỡ AeroField
+            return self.send_json(404, {"loi": "AirLabel DQNA không có AeroField"})
         if p == "/api/app/aerofield/tai":
             threading.Thread(target=AERO.tai, daemon=True).start()
             return self.send_json(200, {"ok": True})

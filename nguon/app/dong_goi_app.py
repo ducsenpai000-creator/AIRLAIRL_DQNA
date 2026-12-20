@@ -98,7 +98,6 @@ def app_files(dst, ver):
     subprocess.run([sys.executable, str(TOOL / "airlabel_src" / "build.py")], check=True)
     shutil.copy2(TOOL / "airlabel.html", dst / "airlabel.html")
     shutil.copy2(HERE / "app_server.py", dst / "app_server.py")
-    shutil.copy2(TOOL / "aerofield" / "aero_lanh.py", dst / "aero_lanh.py")    # trình khởi động AeroField (GPU, tự quay về CPU)
     shutil.copy2(HERE / "AirLabel.pyw", dst / "AirLabel.pyw")          # bản cập nhật mang theo trình khởi động mới
     for f in ("roi_model.py", "roi_chay.py"):                           # model ROI sân bay: mã chạy + thư viện airport_roi (model tải riêng từ phat_hanh/roi/)
         shutil.copy2(HERE / f, dst / f)
