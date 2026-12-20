@@ -27,6 +27,9 @@ const DQNA_COT_BO = ['muc_toa_do', 'sai_so_m', 'bat_thuong', 'do_lech_chuan', 'd
 /* Nhà cung cấp, ngày chụp, cảm biến mặc định khi ảnh chưa rõ; chỉ thay khi có nguồn chính thức */
 const DQNA_MAC_DINH = 'NaN', DQNA_COT_MAC_DINH = ['nha_cung_cap', 'ngay_chup', 'cam_bien'];
 const chuaRo = v => { v = String(v ?? '').trim(); return !v || v === DQNA_MAC_DINH; };
+/* Cột nhay_cam: ba loại, mặc định dân sự */
+const DQNA_NHAY = {NaN: 'NaN', dan_su: 'Dân sự', quan_su: 'Quân sự'}, DQNA_NHAY_MAC_DINH = 'dan_su';
+const laQuanSu = r => r.nhay_cam === 'quan_su';
 const DQNA_GHI_CHU_BO = /^(GSD từ 1 m trở lên|gần giống ảnh |chỉ số chất lượng tính|dòng từ sổ bản 1\.0\.0)/;
 /* Các cột thuộc về tọa độ: lưu lại bản cũ khi định vị tay để bỏ định vị thì trả về đúng như lúc nhận */
 const DQNA_COT_XOA = ['epsg', 'he_toa_do', 'gsd_m', 'goc_trai_tren_x', 'goc_trai_tren_y', 'tam_lat', 'tam_lon', 'ma_icao', 'ten_san_bay', 'quoc_gia', 'khoang_cach_san_bay_km'];   // dienGeo xóa rồi tính lại
@@ -73,6 +76,7 @@ const DQNA = (() => {
       r.ghi_chu = String(r.ghi_chu || '').split('; ').filter(x => x && !DQNA_GHI_CHU_BO.test(x)).join('; ');
       if (!r.nguon_gsd && r.gsd_m && r.nguon_metadata) datNguonGsd(r, r.nguon_metadata, false);
       boUocKhiCoGsd(r);
+      if (!r.nhay_cam) r.nhay_cam = DQNA_NHAY_MAC_DINH; else if (!DQNA_NHAY[r.nhay_cam]) r.nhay_cam = 'NaN';
       DQNA_COT_MAC_DINH.forEach(c => { const v = String(r[c]).trim(); if (!v || v === 'NAH') r[c] = DQNA_MAC_DINH; });
       if (r.tep_tif && r.trang_thai_metadata === 'thieu_toa_do' && !r.epsg && !String(r.tam_lat).trim()) { toaDoSan(r); them = true; }
     });
@@ -675,7 +679,7 @@ const DQNA = (() => {
       const dong = Object.fromEntries(DQNA_COT.map(c => [c, '']));
       Object.assign(dong, {ten_goc: it.ten, dinh_dang_goc: it.ext, kich_thuoc_goc_byte: it.f.size, nguoi_nhan: kq.lo.nguoi_nhan, ngay_nhan: new Date().toLocaleDateString('sv'),
         nha_cung_cap: kq.lo.nha_cung_cap || DQNA_MAC_DINH, giay_phep: kq.lo.giay_phep, loai: kq.lo.loai, cam_bien: kq.lo.cam_bien || [r.exif?.hang, r.exif?.may].filter(Boolean).join(' ') || DQNA_MAC_DINH,
-        ngay_chup: kq.lo.ngay_chup || r.exif?.ngay || DQNA_MAC_DINH, nhay_cam: kq.lo.nhay_cam || ''});
+        ngay_chup: kq.lo.ngay_chup || r.exif?.ngay || DQNA_MAC_DINH, nhay_cam: kq.lo.nhay_cam || DQNA_NHAY_MAC_DINH});
       const hong = !!(it.khong || r.loi), hash = it.hash;
       if (!hong && (it.trung || (hash && hashDa.has(hash)))) { trung++; continue; }                // ảnh y hệt đã nhận: bỏ qua, không tốn số thứ tự mã ảnh
       /* ảnh không đọc được nhận lại lần nữa: dùng lại đúng dòng cũ (cùng tên và cỡ file) thay vì thêm dòng mới */
@@ -795,14 +799,14 @@ const DQNA = (() => {
     const cot = ['Mã ảnh', 'Tên gốc', 'Tình trạng', 'Metadata', 'GSD', 'Hạng GSD', 'Vĩ độ', 'Kinh độ', 'EPSG', 'ICAO', 'Ngày chụp', 'Cảm biến', 'Nhà cung cấp', 'Nhạy cảm', ''];
     const cuon = g.scrollTop;
     g.innerHTML = `<table class="dqna-bang"><thead><tr>${cot.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${REG.rows.map(r => `<tr data-id="${esc(r.image_id)}" tabindex="0"><td class="mono"><span class="xt-o">${r.tep_tif ? theXt(r.image_id) : ''}${esc(r.image_id)}</span></td><td>${esc(r.ten_goc)}</td><td>${tinhTrang(r)}</td><td>${esc(r.trang_thai_metadata)}</td><td>${r.gsd_m ? esc(r.gsd_m) : r.gsd_uoc_luong_m ? `${esc(r.gsd_uoc_luong_m)} <span class="muted">(ước lượng)</span>` : ''}</td><td>${esc(hangGsd(r.gsd_m || r.gsd_uoc_luong_m)?.[1] || '')}</td>${[r.tam_lat, r.tam_lon].map(x => r.nguon_metadata === 'ngau_nhien' ? `<td class="muted" title="Số ngẫu nhiên, không phải vị trí thật">${esc(x)} (giả)</td>` : `<td>${esc(x)}</td>`).join('')}<td>${esc(r.epsg)}</td><td>${esc(r.ma_icao)}</td><td>${esc(r.ngay_chup)}</td><td>${esc(r.cam_bien)}</td><td>${esc(r.nha_cung_cap)}</td>
-      <td><select class="soNhay" data-id="${esc(r.image_id)}" aria-label="Nhạy cảm của ${esc(r.image_id)}"><option value="">—</option><option value="quan_su"${r.nhay_cam === 'quan_su' ? ' selected' : ''}>Quân sự</option><option value="han_che"${r.nhay_cam === 'han_che' ? ' selected' : ''}>Hạn chế</option></select></td>
+      <td><select class="soNhay" data-id="${esc(r.image_id)}" aria-label="Nhạy cảm của ${esc(r.image_id)}">${Object.entries(DQNA_NHAY).map(([k, t]) => `<option value="${k}"${r.nhay_cam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><button class="ws-xoa" type="button" title="Bỏ ảnh này (xóa luôn thông tin)" aria-label="Bỏ ảnh ${esc(r.image_id)}">✕</button></td></tr>`).join('')}</tbody></table>`;
     napXt(g); g.scrollTop = cuon;
   }
   async function datNhayCam(sl){                                               // người duyệt đánh dấu hoặc bỏ đánh dấu khu vực nhạy cảm cho từng ảnh
     const r = dongCua(sl.dataset.id); if (!r) return;
     r.nhay_cam = sl.value; await luuSo();
-    tb(sl.value ? `Đã đánh dấu ${r.image_id} là nhạy cảm (${sl.value === 'quan_su' ? 'quân sự' : 'hạn chế'}).` : `Đã bỏ đánh dấu nhạy cảm của ${r.image_id}.`, sl.value ? 'warn' : 'ok', 5000);
+    tb(`Đã đặt ${r.image_id} là: ${DQNA_NHAY[sl.value]}.`, laQuanSu(r) ? 'warn' : 'ok', 4000);
   }
   /* ============================== Đo GSD bằng đường băng (đợt 4) ==============================
      Kiểm tra chéo GSD: chọn sân bay + đường băng (chiều dài thật lấy từ OurAirports, vendor/dia_ly/duong_bang.json), bấm hai đầu đường băng trên ảnh,
@@ -901,13 +905,13 @@ const DQNA = (() => {
   function tinhThongKe(){
     const tat = REG.rows, ok = tat.filter(r => r.trang_thai_metadata !== 'khong_doc_duoc');
     const T = {};
-    T.tong = [['Ảnh trong sổ', tat.length], ['Đọc được', ok.length], ['Không đọc được', tat.length - ok.length], ['Đánh dấu nhạy cảm', ok.filter(r => r.nhay_cam).length]];
+    T.tong = [['Ảnh trong sổ', tat.length], ['Đọc được', ok.length], ['Không đọc được', tat.length - ok.length], ['Ảnh quân sự', ok.filter(laQuanSu).length]];
     T.gsd = DQNA_HANG_GSD.map(h => [`${h[1]} (${h[3]})`, ok.filter(r => hangGsd(r.gsd_m)?.[0] === h[0]).length]);
     const nam = new Map(); ok.forEach(r => { const k = /^\d{4}/.test(r.ngay_chup) ? r.ngay_chup.slice(0, 4) : 'chưa rõ'; nam.set(k, (nam.get(k) || 0) + 1); });
     T.nam = [...nam.entries()].sort((a, b) => a[0] === 'chưa rõ' ? 1 : b[0] === 'chưa rõ' ? -1 : a[0].localeCompare(b[0]));
     T.mp = MP_BIN.map(([a, b, t]) => [t, ok.filter(r => { const mp = +r.x_px * +r.y_px / 1e6; return mp >= a && mp < b; }).length]);
     const ng = new Map(); ok.forEach(r => { const k = r.nha_cung_cap || '(chưa ghi)'; (ng.get(k) || ng.set(k, []).get(k)).push(r); });
-    T.nguon = [...ng.entries()].sort((a, b) => b[1].length - a[1].length).map(([k, ds]) => ({ten: k, n: ds.length, gsd: trungVi(ds.map(r => +r.gsd_m).filter(v => v > 0)), nhay_cam: ds.filter(r => r.nhay_cam).length}));
+    T.nguon = [...ng.entries()].sort((a, b) => b[1].length - a[1].length).map(([k, ds]) => ({ten: k, n: ds.length, gsd: trungVi(ds.map(r => +r.gsd_m).filter(v => v > 0)), nhay_cam: ds.filter(laQuanSu).length}));
     T.diem = ok.filter(r => r.tam_lat !== '' && r.tam_lon !== '' && r.nguon_metadata !== 'ngau_nhien').map(r => ({id: r.image_id, lat: +r.tam_lat, lon: +r.tam_lon}));
     // nhãn theo lớp (lấy từ các ảnh đang có trong app)
     const lop = new Map(cfg.classes.map(c => [c.num, {c, n: 0, anh: new Set(), m2: 0}])); let anhCoNhan = 0;
@@ -990,7 +994,7 @@ const DQNA = (() => {
         <section><h3>Hạng GSD</h3>${barHTML(T.gsd)}<p class="hint">Siêu nét 0,2–1 m · nét 1–1,5 m · trung bình 1,5–2,5 m · out nét từ 2,5 m (cận dưới tính vào hạng). Chuẩn bộ ảnh: dưới 1 m. Đếm mọi ảnh đọc được có GSD.</p></section>
         <section><h3>Năm chụp</h3>${barHTML(T.nam)}</section>
         <section><h3>Kích thước ảnh</h3>${barHTML(T.mp)}</section>
-        <section class="tk-rong"><h3>Theo nguồn ảnh</h3><table class="dqna-bang"><thead><tr><th>Nguồn</th><th>Số ảnh</th><th>GSD trung vị (m)</th><th>Nhạy cảm</th></tr></thead><tbody>${
+        <section class="tk-rong"><h3>Theo nguồn ảnh</h3><table class="dqna-bang"><thead><tr><th>Nguồn</th><th>Số ảnh</th><th>GSD trung vị (m)</th><th>Quân sự</th></tr></thead><tbody>${
           T.nguon.map(n => `<tr><td>${esc(n.ten)}</td><td>${n.n}</td><td>${n.gsd == null ? '—' : soVN(n.gsd, 3)}</td><td>${n.nhay_cam}</td></tr>`).join('') || '<tr><td colspan="4" class="hint">Chưa có ảnh.</td></tr>'}</tbody></table></section>
         <section class="tk-rong"><h3>Vị trí ảnh (${T.diem.length} ảnh)</h3><canvas id="tkBanDo" width="900" height="380" style="width:100%;border-radius:8px"></canvas></section>
         <section class="tk-rong"><h3>Nhãn theo lớp (${T.anhCoNhan} ảnh có nhãn)</h3><table class="dqna-bang"><thead><tr><th>Lớp</th><th>Đối tượng</th><th>Số ảnh chứa</th><th>Diện tích (m²)</th><th></th></tr></thead><tbody>${
@@ -1161,7 +1165,7 @@ const DQNA = (() => {
   function capNhatMeta(){                                                       // "Tình trạng metadata" trên thanh trên (tab Chuẩn bị dữ liệu)
     const g = document.getElementById('vdMeta'); if (!g) return;
     const dem = t => REG.rows.filter(r => r.trang_thai_metadata === t).length;
-    g.innerHTML = [['to', 'Ảnh trong sổ', REG.rows.length], ['ok', 'Đủ metadata', dem('day_du')], ['acc', 'Đã bổ sung', dem('da_bo_sung')], ['warn', 'Thiếu tọa độ', dem('thieu_toa_do')], ['bad', 'Không đọc được', dem('khong_doc_duoc')], ['nhay', 'Nhạy cảm', REG.rows.filter(r => r.nhay_cam).length]]
+    g.innerHTML = [['to', 'Ảnh trong sổ', REG.rows.length], ['ok', 'Đủ metadata', dem('day_du')], ['acc', 'Đã bổ sung', dem('da_bo_sung')], ['warn', 'Thiếu tọa độ', dem('thieu_toa_do')], ['bad', 'Không đọc được', dem('khong_doc_duoc')], ['nhay', 'Quân sự', REG.rows.filter(laQuanSu).length]]
       .map(([c, t, n]) => `<span class="meta-o ${c}${n ? '' : ' zero'}"><b>${n}</b>${t}</span>`).join('');
   }
   function chonWs(id){

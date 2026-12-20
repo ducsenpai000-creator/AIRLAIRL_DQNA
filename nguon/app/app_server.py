@@ -220,15 +220,19 @@ class Updater:
                 raise
 
     def _get(self, path, raw=True, timeout=10):
+        """Đọc file phát hành của AirLabel DQNA (latest.json, gói cập nhật)."""
         local = os.environ.get("AIRLABEL_NGUON_CAPNHAT")
         if local:
             return (Path(local) / path).read_bytes()
-        with self._open(path, raw, timeout) as r:
+        k = self.cfg["cap_nhat"]
+        url = f"https://raw.githubusercontent.com/{k['repo']}/{k['nhanh']}/{path}"
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "AirLabelDQNA-capnhat"}), timeout=timeout) as r:
             return r.read()
 
     def check(self):
-        # AirLabel DQNA là bản riêng cho bên kiểm duyệt: KHÔNG tự cập nhật (tránh bị ghi đè bằng bản AirLabel gốc). Nhận bản mới từ người phát hành.
-        self.info.update(dang_kiem=False, loi=None, moi=None); log("DQNA: khong tu cap nhat"); return
+        # Chỉ bản công khai (có cấu hình "cap_nhat") mới hỏi bản mới. Bản dựng riêng trên máy không hỏi, để không bị bản công khai ghi đè.
+        if not self.cfg.get("cap_nhat"):
+            self.info.update(dang_kiem=False, loi=None, moi=None); return self.info
         self.info.update(dang_kiem=True, loi=None)
         try:
             latest = json.loads(self._get(LATEST, timeout=4).decode("utf-8-sig"))   # chịu được file có BOM

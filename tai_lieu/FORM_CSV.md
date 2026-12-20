@@ -43,7 +43,7 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 37 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
 | 38 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
 | 39 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
-| 40 | `nhay_cam` | Khu vực nhạy cảm do người duyệt đánh dấu | `quan_su` · `han_che` · trống |
+| 40 | `nhay_cam` | Loại khu vực | `dan_su` (mặc định) · `quan_su` · `NaN` |
 | 41 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
 | 42 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
 

@@ -9,6 +9,8 @@ Công cụ chuẩn bị và gán nhãn bộ ảnh sân bay (viễn thám): nhậ
 1. Chạy file vừa tải, không cần quyền quản trị. Bộ cài chưa được ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
 2. Mở app. Nếu máy có GPU chạy được mô hình ước lượng GSD, app **yêu cầu tải mô hình** (khoảng 490 MB, tải một lần, cần Internet) rồi mới dùng được. Máy không chạy được thì app dùng mô hình nhẹ.
 
+Từ bản 1.26.0, mỗi khi có bản mới, app hiện thông báo lúc mở: bấm **Cập nhật ngay** là xong, dữ liệu giữ nguyên. Ai đang dùng bản cũ hơn 1.26.0 cần tải bộ cài và cài đè **một lần**.
+
 Mã băm SHA-256 của các file tải về: [SHA256.txt](https://github.com/ducsenpai000-creator/AIRLAIRL_DQNA/blob/tai-ve/SHA256.txt).
 
 ## Hai tab

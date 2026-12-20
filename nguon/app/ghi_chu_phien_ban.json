@@ -1,4 +1,10 @@
 {
+ "1.26.0": [
+  "AirLabel DQNA 1.26.0: app tự báo khi có bản mới và cập nhật ngay trong app."
+ ],
+ "1.25.0": [
+  "AirLabel DQNA 1.25.0: cột Nhạy cảm có ba loại NaN, Dân sự, Quân sự; mặc định Dân sự."
+ ],
  "1.24.0": [
   "AirLabel DQNA 1.24.0: hộp Nhận ảnh bỏ ô Cách nhập (luôn nhập theo tâm ảnh)."
  ],

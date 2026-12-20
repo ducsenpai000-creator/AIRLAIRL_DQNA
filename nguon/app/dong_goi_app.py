@@ -106,6 +106,8 @@ def app_files(dst, ver):
     shutil.copytree(TOOL / "mau", dst / "mau")
     (dst / "phien_ban.json").write_text(json.dumps({"phien_ban": ver}), encoding="utf-8")
     cfg = {"repo": REPO}                                   # kho công khai: không nhúng mã đăng nhập vào bộ cài (mã trong kho công khai bị GitHub thu hồi)
+    if (HERE / "cap_nhat.json").is_file():                  # chỉ cây công khai có file này: bản đó tự báo khi có bản mới
+        cfg["cap_nhat"] = json.loads((HERE / "cap_nhat.json").read_text(encoding="utf-8"))
     (dst / "cau_hinh_capnhat.json").write_text(json.dumps(cfg), encoding="utf-8")
 
 
