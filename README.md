@@ -1,21 +1,24 @@
 # AirLabel DQNA
 
-Công cụ chuẩn bị và gán nhãn bộ ảnh sân bay (viễn thám): nhận ảnh nhiều định dạng, chuyển về `.tif`, bổ sung metadata, phát hiện bất thường, ước lượng GSD, gán nhãn và xuất dữ liệu. Phát triển từ AirLabel 2.0.3.
+Công cụ chuẩn bị và gán nhãn bộ ảnh sân bay (viễn thám): nhận ảnh nhiều định dạng, chuyển về `.tif`, bổ sung metadata, ước lượng GSD, gán nhãn và xuất dữ liệu. Phát triển từ AirLabel 2.0.3.
 
 ## Tải nhanh (Windows 10/11, 64 bit)
 
 ### ➜ [Tải bộ cài AirLabel_DQNA_Windows.exe](https://raw.githubusercontent.com/ducsenpai000-creator/AIRLAIRL_DQNA/tai-ve/AirLabel_DQNA_Windows.exe) (khoảng 100 MB)
 
 1. Chạy file vừa tải, không cần quyền quản trị. Bộ cài chưa được ký số nên Windows SmartScreen có thể cảnh báo: chọn **More info → Run anyway**.
-2. Mở app. Nếu máy có GPU chạy được, app **hỏi ngay** có tải mô hình ước lượng GSD (khoảng 490 MB, tải một lần) hay không. Bấm **Tải ngay** và chờ thanh tiến độ.
-3. Bấm **Để sau** vẫn dùng được: app ước lượng bằng mô hình nhẹ, và có nút **Tải mô hình** trong tab Chuẩn bị dữ liệu.
+2. Mở app. Nếu máy có GPU chạy được mô hình ước lượng GSD, app **yêu cầu tải mô hình** (khoảng 490 MB, tải một lần, cần Internet) rồi mới dùng được. Máy không chạy được thì app dùng mô hình nhẹ.
 
 Mã băm SHA-256 của các file tải về: [SHA256.txt](https://github.com/ducsenpai000-creator/AIRLAIRL_DQNA/blob/tai-ve/SHA256.txt).
 
 ## Hai tab
 
-- **Chuẩn bị dữ liệu:** nhận tif, jpg, png, bmp, gif, webp, avif (kèm .tfw, .prj); chuyển về `.tif`; ảnh còn thiếu thông tin chờ ở đây cho đến khi đủ (tọa độ, ngày chụp, cảm biến, nhà cung cấp); cảnh báo T01–T08; sổ CSV; thư mục riêng cho từng ảnh; thống kê.
+- **Chuẩn bị dữ liệu:** nhận tif, jpg, png, bmp, gif, webp, avif (kèm .tfw, .prj) và chuyển về `.tif`. Màn hình chính là bảng số CSV; bấm một dòng để mở ảnh (trái) và thông tin, ô bổ sung (phải). CSV tự ghi đè vào `Documents\AirLabel DQNA\dqna_anh.csv`. Ảnh chưa rõ ngày chụp, cảm biến, nhà cung cấp ghi `NaN`.
 - **Gán nhãn:** vẽ vùng và khung xoay, hỗ trợ bằng SAM 2.1, QC khi chốt ảnh, xuất gói V2, COCO, YOLO.
+
+## Lưu ý: tọa độ giả
+
+Ảnh chưa có tọa độ (và không có GPS trong EXIF) được tool **tự điền vĩ độ, kinh độ ngẫu nhiên**, có chữ `(giả)` ngay sau số và `nguon_metadata` = `ngau_nhien` trong CSV. Đây không phải vị trí thật: hãy lọc bỏ các dòng này trước khi phân tích theo vị trí.
 
 ## Ước lượng GSD
 
@@ -24,7 +27,7 @@ Mã băm SHA-256 của các file tải về: [SHA256.txt](https://github.com/duc
 | Lớn (WebGPU, shader-f16) | CLIP ViT-B/16 + DINOv2-base + DINOv2-base-registers + đầu Ridge | 12,6% (ảnh gốc 21,8%) |
 | Nhẹ (mọi máy) | đặc trưng FFT + biên, mạng nhỏ | khoảng 40% |
 
-Kết quả **chỉ để tham khảo**, không thay GSD thật. Chi tiết và hạn chế: `tai_lieu/uoc_luong_gsd/`.
+Chỉ chạy khi ảnh không có GSD thật, hiển thị là **GSD (ước lượng)**. Kết quả **chỉ để tham khảo**. Chi tiết và hạn chế: `tai_lieu/uoc_luong_gsd/`.
 
 ## Giấy phép thành phần
 

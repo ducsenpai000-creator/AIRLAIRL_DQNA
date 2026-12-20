@@ -19,6 +19,21 @@ ROOT = APP_DIR.parent.parent
 DATA = ROOT / "DuLieu"
 KHO = DATA / "kho"
 XUAT = Path.home() / "Documents" / "AirLabel_DQNA_XuatRa"
+
+
+def thu_muc_tai_lieu():
+    """Thư mục Documents thật của người dùng (Windows có thể đã chuyển sang OneDrive)."""
+    if sys.platform == "win32":
+        import ctypes
+        buf = ctypes.create_unicode_buffer(520)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:
+            return Path(buf.value)
+    return Path.home() / "Documents"
+
+
+CSV_THU_MUC = Path(os.environ.get("AIRLABEL_CSV_DIR") or thu_muc_tai_lieu() / "AirLabel DQNA")
+CSV_FILE = CSV_THU_MUC / "dqna_anh.csv"
+CSV_KHOA = threading.Lock()
 NEN_TANG = os.environ.get("AIRLABEL_NEN_TANG") or ("mac" if sys.platform == "darwin" else "win")      # kho phát hành tách hai lựa chọn: phat_hanh/ (Windows) và phat_hanh/mac/ (macOS)
 LATEST = "phat_hanh/mac/latest.json" if NEN_TANG == "mac" else "phat_hanh/latest.json"
 CAI_DAT = DATA / "cai_dat_app.json"
@@ -959,6 +974,29 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path); p = unquote(u.path); q = parse_qs(u.query)
         if not self.guard():
             return
+        if p == "/api/dqna/csv":                                     # ghi đè đúng một file CSV; ghi ra file tạm rồi đổi tên để không bao giờ dở dang
+            data = self.read_body(64 * 1024 * 1024)
+            if not data:
+                return self.send_json(413, {"loi": "Nội dung CSV rỗng hoặc quá lớn"})
+            tam = CSV_FILE.with_suffix(".csv.tmp")
+            try:
+                with CSV_KHOA:
+                    CSV_THU_MUC.mkdir(parents=True, exist_ok=True)
+                    tam.write_bytes(data)
+                    os.replace(tam, CSV_FILE)
+            except PermissionError:
+                return self.send_json(423, {"loi": f"{CSV_FILE.name} đang mở ở chương trình khác (vd Excel). Đóng file đó, app sẽ tự ghi lại."})
+            except OSError as e:
+                return self.send_json(500, {"loi": str(e)})
+            return self.send_json(200, {"duong": str(CSV_FILE)})
+        if p == "/api/dqna/csv/mo":
+            self.read_body(1024)
+            CSV_THU_MUC.mkdir(parents=True, exist_ok=True)
+            if sys.platform == "win32":
+                subprocess.Popen(["explorer.exe", str(CSV_THU_MUC)])
+            else:
+                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(CSV_THU_MUC)])
+            return self.send_json(200, {"ok": True})
         if p == "/api/dqna/gsd/tai":
             self.read_body(1024)
             threading.Thread(target=GSD.tai, daemon=True).start()

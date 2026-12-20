@@ -626,7 +626,7 @@ function renderModelInfo(){
   const utm = ll ? utmFor(ll[0], ll[1]) : null;
   const dong = [
     ['Mã ảnh', `<span class="mono">${esc(cur.id)}</span>`],
-    ll ? ['Vị trí', `<span class="mono">${fmt(ll[1], 'B', 'N')}, ${fmt(ll[0], 'Đ', 'T')}</span>`] : gia ? ['Vị trí', '<span class="chip warn">Tọa độ giả</span>'] : null,
+    ll ? ['Vị trí', `<span class="mono">${[fmt(ll[1], 'B', 'N'), fmt(ll[0], 'Đ', 'T')].map(x => x + (typeof DQNA !== 'undefined' && DQNA.laToaDoGia(cur.id) ? ' (giả)' : '')).join(', ')}</span>`] : gia ? ['Vị trí', '<span class="chip warn">Tọa độ giả</span>'] : null,
     dl?.qg ? ['Quốc gia', dl.qg] : null,
     dl?.sb ? ['Sân bay', dl.sb] : null,
     utm && !gia ? ['Múi UTM', `${utm % 100}${utm < 32700 ? 'N' : 'S'} (EPSG:${utm})`] : null,

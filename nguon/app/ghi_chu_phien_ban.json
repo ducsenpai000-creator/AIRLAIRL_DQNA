@@ -1,4 +1,22 @@
 {
+ "1.24.0": [
+  "AirLabel DQNA 1.24.0: hộp Nhận ảnh bỏ ô Cách nhập (luôn nhập theo tâm ảnh)."
+ ],
+ "1.23.0": [
+  "AirLabel DQNA 1.23.0: hộp Nhận ảnh đổi ô Bỏ qua thành bỏ qua những ảnh đã đầy đủ metadata; không nhập GSD thì vẫn nhận ảnh."
+ ],
+ "1.22.0": [
+  "AirLabel DQNA 1.22.0: mọi ảnh chưa có tọa độ được điền tọa độ giả, ghi (giả) ngay sau số trên màn hình và trong CSV."
+ ],
+ "1.21.0": [
+  "AirLabel DQNA 1.21.0: nhà cung cấp, ngày chụp, cảm biến mặc định là NaN khi ảnh chưa rõ; ảnh chưa có tọa độ được điền vĩ độ, kinh độ ngẫu nhiên (nguon_metadata = ngau_nhien)."
+ ],
+ "1.20.0": [
+  "AirLabel DQNA 1.20.0: ảnh có GSD thật chỉ hiện GSD đó; ảnh không có thì mô hình ước lượng và hiện là GSD (ước lượng)."
+ ],
+ "1.19.0": [
+  "AirLabel DQNA 1.19.0: tab Chuẩn bị dữ liệu là bảng số CSV, bấm một dòng để mở ảnh (ảnh bên trái, thông tin bên phải). File CSV tự ghi đè vào Documents/AirLabel DQNA/dqna_anh.csv; bỏ nút xuất CSV và lưu thư mục. Bỏ mức tin cậy tọa độ và cảnh báo bất thường. Mô hình ước lượng GSD là bắt buộc tải và tự chạy khi mở ảnh."
+ ],
  "1.18.0": [
   "AirLabel DQNA 1.18.0: gỡ hẳn AI AeroField (khung, mã giao diện, đường dẫn máy chủ, trình khởi động trong bộ cài). Khung model ROI chỉ hiện khi máy có Python chạy được model."
  ],
