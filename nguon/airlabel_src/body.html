@@ -52,13 +52,13 @@
       <button class="btn icon-btn ghost tg-side" id="tgLeft" type="button" title="Ẩn/hiện cột ảnh" aria-label="Ẩn/hiện cột ảnh" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
       <div class="sec">
         <h3>Ảnh</h3>
-        <div class="row">
+        <div class="row" hidden>
           <button class="btn pri grow" id="btnAddImg" type="button" title="Ảnh TIF hoặc gói .zip">Thêm ảnh</button>
           <button class="btn" id="btnAddDir" type="button" title="Thư mục ảnh hoặc gói đã xuất">Thư mục</button>
         </div>
         <input type="file" id="inImg" accept=".tif,.tiff,.zip,.jpg,.jpeg,.png,.bmp,.gif,.webp,.avif,.jp2,.j2k,.ecw,.sid,.heic,.tfw,.wld,.jgw,.pgw,.prj,.xml" multiple hidden>
         <input type="file" id="inDir" webkitdirectory multiple hidden>
-        <div class="drop" id="dropHint">Thả ảnh (tif, jpg, png…) hoặc thư mục vào</div>
+        <div class="drop" id="dropHint" hidden>Thả ảnh (tif, jpg, png…) hoặc thư mục vào</div>
         <select id="imgLoc" aria-label="Lọc ảnh theo trạng thái"><option value="">Tất cả</option><option value="ai">AI gán</option><option value="nguoi">Người gán</option><option value="chot">Đã chốt</option></select>
       </div>
       <div class="selbar" id="imgSelBar" hidden>
@@ -133,8 +133,8 @@
       <div class="statusbar"><div class="mode" id="modeText">Thêm ảnh để bắt đầu</div><span class="chip mono" id="cursorPos" hidden></span></div>
       <div class="empty-map" id="emptyMap">
         <div class="card">
-          <h2>Thả ảnh tif vào</h2>
-          <div class="row"><button class="btn pri" type="button" data-click="btnAddImg">Thêm ảnh</button><button class="btn" type="button" data-click="btnAddDir">Thư mục</button></div>
+          <h2>Chưa có ảnh</h2>
+          <div class="row"><button class="btn pri" type="button" data-click="tabData">Thêm ảnh ở tab Chuẩn bị dữ liệu</button></div>
         </div>
       </div>
     </main>
@@ -145,8 +145,7 @@
         <button type="button" role="tab" data-tab="obj" aria-selected="true">Thông tin</button>
         <button type="button" role="tab" data-tab="list" aria-selected="false">Danh sách<span class="cnt-badge" id="listBadge"></span></button>
         <button type="button" role="tab" data-tab="cls" aria-selected="false">Lớp</button>
-        <button type="button" role="tab" data-tab="qc" aria-selected="false">Chốt ảnh<span class="badge" id="qcBadge" hidden></span></button>
-        <button type="button" role="tab" data-tab="out" aria-selected="false">Xuất</button>
+        <button type="button" role="tab" data-tab="qc" aria-selected="false">Kiểm tra QC<span class="badge" id="qcBadge" hidden></span></button>
         <button type="button" role="tab" data-tab="set" aria-selected="false">Cài đặt</button>
       </nav>
       <div class="scroll">
@@ -154,6 +153,7 @@
           <div class="sec" id="imgInfoSec"><h3>Ảnh</h3><div id="imgInfo"></div>
             <div id="vtBox" hidden><input type="search" id="vtTim" class="vt-tim" autocomplete="off" spellcheck="false" aria-label="Tìm sân bay"><ul class="vt-kq" id="vtKq"></ul><div class="row"><button class="btn ghost" type="button" id="vtXoa" hidden>Xóa vị trí</button></div></div>
             <div class="row"><button class="btn" type="button" id="btnGeoref">Định vị ảnh</button></div></div>
+          <div id="pTrangThai"></div>
         </section>
 
         <section class="panel" data-panel="list" id="pList">
@@ -198,7 +198,7 @@
             <button class="btn pri" type="button" id="btnRoi" hidden>ROI vẽ sẵn</button>
           </div>
           <div class="sec">
-            <div class="row"><input type="text" id="clsFilter" class="grow" placeholder="Tìm lớp" aria-label="Tìm lớp"><select id="clsGroupBy" aria-label="Cách xếp lớp"><option value="tang">Theo tầng</option><option value="nhom">Theo nhóm</option></select></div>
+            <div class="row"><input type="text" id="clsFilter" class="grow" placeholder="Tìm lớp" aria-label="Tìm lớp"><select id="clsGroupBy" aria-label="Cách xếp lớp" hidden><option value="tang">Theo tầng</option><option value="nhom">Theo nhóm</option></select></div>
             <p class="hint" id="clsGroupHint"></p>
             <div class="row"><button class="btn" type="button" id="btnAddCls2">+ Thêm lớp</button><button class="btn ghost" type="button" id="btnStdColors">Màu chuẩn</button></div>
           </div>
@@ -228,10 +228,17 @@
             <ul class="qc" id="qcList"></ul>
           </div>
           <div class="sec">
+            <h3>Xuất</h3>
+            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đã chốt</option><option value="cur">Ảnh đang mở</option></select></label>
+            <label class="f"><span>Mã người gán</span><input type="text" id="outNV" placeholder="Trống: dùng mã ảnh" maxlength="30"></label>
+            <button class="btn pri" type="button" id="btnExport">Xuất…</button>
+            <pre class="log" id="outLog" hidden></pre>
+          </div>
+          <div class="sec">
             <details open><summary>Tự kiểm tra</summary>
               <ul class="checklist">
                 <li><label class="tg"><input type="checkbox"><span>Đã khai báo SanBay hoặc toàn trong, toàn ngoài</span></label></li>
-                <li><label class="tg"><input type="checkbox"><span>Đã rà đủ 26 lớp</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Đã rà đủ 16 lớp</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Polygon bám ranh giới, không mảnh vụn</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Mỗi phương tiện một hình chữ nhật xoay</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Đã điền XACMINH cho lớp bắt buộc</span></label></li>
@@ -239,12 +246,8 @@
                 <li><label class="tg"><input type="checkbox"><span>Chốt ảnh không còn lỗi QC, đã xem ảnh xem trước</span></label></li>
               </ul></details>
           </div>
-        </section>
-
-
-        <section class="panel" data-panel="out">
           <div class="sec">
-            <h3>Định dạng đầu ra</h3>
+            <details><summary>Định dạng đầu ra</summary>
             <pre class="cay">1_NopBai/
 └ &lt;người gán&gt;/
   └ &lt;lô&gt;/
@@ -265,16 +268,10 @@
       ├ preview/
       │ └ &lt;ID&gt;_overlay.png
       └ qgis/
-        └ &lt;ID&gt;.qgz</pre>
-          </div>
-          <div class="sec">
-            <h3>Xuất</h3>
-            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đã chốt</option><option value="cur">Ảnh đang mở</option></select></label>
-            <label class="f"><span>Mã người gán</span><input type="text" id="outNV" placeholder="Trống: dùng mã ảnh" maxlength="30"></label>
-            <button class="btn pri" type="button" id="btnExport">Xuất…</button>
-            <pre class="log" id="outLog" hidden></pre>
+        └ &lt;ID&gt;.qgz</pre></details>
           </div>
         </section>
+
 
         <section class="panel" data-panel="set">
           <div class="sec">
@@ -430,7 +427,7 @@
 </dialog>
 
 <dialog id="dlgGuide" aria-labelledby="dlgGuideT" class="wide">
-  <div class="hd"><h2 id="dlgGuideT">Hướng dẫn nhanh: 26 đối tượng và 10 quy tắc</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
+  <div class="hd"><h2 id="dlgGuideT">Hướng dẫn nhanh: 16 đối tượng và 10 quy tắc</h2><button class="btn ghost icon-btn" type="button" data-close aria-label="Đóng">✕</button></div>
   <div class="bd" id="guideBody"></div>
 </dialog>
 

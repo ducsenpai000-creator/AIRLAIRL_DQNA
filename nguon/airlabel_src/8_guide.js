@@ -34,7 +34,7 @@ const sampleUrl = code => { const k = GUIDE_CODES.indexOf(code); return k < 0 ? 
 const RULES = [
   'Mỗi ảnh là một thư mục, một gói nộp; không đổi tên, không xoá riêng file nào của shapefile.',
   'Khai báo vùng sân bay trước khi chốt: vẽ polygon SanBay, hoặc chọn toàn trong, toàn ngoài.',
-  'Rà đủ 26 lớp; lớp không có đối tượng thì để trống.',
+  'Rà đủ 16 lớp; lớp không có đối tượng thì để trống.',
   'Bề mặt, công trình, lớp phủ vẽ polygon bám ranh giới nhìn thấy.',
   'Máy bay, UAV, xe vẽ hình chữ nhật xoay ôm sát, mỗi phương tiện một khung.',
   'Vẽ theo thứ tự lớp phủ, bề mặt, công trình, đối tượng; không cần cắt lỗ chừa chỗ cho lớp trên.',

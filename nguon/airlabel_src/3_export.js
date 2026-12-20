@@ -472,13 +472,13 @@ async function doExport(){
   if (lech.chan.length) {
     const el = $('#outLog'); el.hidden = false;
     el.textContent = 'Không xuất gói nộp: bộ lớp trên máy này khác chuẩn Quy trình V2, gói sẽ không giống máy khác.\n- ' + lech.chan.join('\n- ')
-      + '\nCách sửa: Danh mục lớp → chọn bộ "Sân bay V2 – 26 đối tượng" (trả cả bộ lớp và ranh giới sân bay về chuẩn), hoặc Cài đặt → bật "Dùng ranh giới sân bay và cột ZONE" nếu chỉ tắt mục đó. Rồi xuất lại.';
+      + '\nCách sửa: Danh mục lớp → chọn bộ "Sân bay V2 – 16 đối tượng" (trả cả bộ lớp và ranh giới sân bay về chuẩn), hoặc Cài đặt → bật "Dùng ranh giới sân bay và cột ZONE" nếu chỉ tắt mục đó. Rồi xuất lại.';
     toast('Bộ lớp khác chuẩn Quy trình V2 nên không xuất gói nộp. Xem chi tiết ở khung kết quả.', 'bad', 9000); return;
   }
   snapshotCur();
   let list = [...images.values()].filter(i => i.status === 'Cho_KD1');
   if (scope === 'cur') list = cur && cur.status === 'Cho_KD1' ? [cur] : [];
-  if (!list.length) { toast(scope === 'cur' ? 'Ảnh đang mở chưa chốt. Chốt ảnh (tab Chốt ảnh) rồi mới nộp được.' : 'Chưa có ảnh nào đã chốt để nộp.', 'warn'); return; }
+  if (!list.length) { toast(scope === 'cur' ? 'Ảnh đang mở chưa chốt. Chốt ảnh (tab Kiểm tra QC) rồi mới nộp được.' : 'Chưa có ảnh nào đã chốt để nộp.', 'warn'); return; }
   let dich;
   try { dich = await chonThuMucLuu(); } catch (err) { toast('Không mở được hộp thoại chọn thư mục: ' + (err.message || err), 'bad', 8000); return; }
   if (!dich) { toast('Đã hủy, chưa xuất gì.'); return; }

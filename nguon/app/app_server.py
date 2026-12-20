@@ -58,6 +58,50 @@ def dat_csv_thu_muc(duong):
     return d
 
 
+def cua_tool(tep_meta):
+    """Thư mục ảnh do tool tạo: có file <mã>.json mang dấu airlabel_dqna. Chỉ ghi đè và xóa trong thư mục như vậy."""
+    try:
+        return bool(json.loads(tep_meta.read_text(encoding="utf-8")).get("airlabel_dqna"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def dong_bo_thu_muc(hang, xoa):
+    """Cạnh dqna_anh.csv, mỗi ảnh một thư mục <mã>/ chứa <mã>.tif và <mã>.json. Chỉ xóa đúng các mã được yêu cầu và đúng hai file tool đã ghi."""
+    goc, bo_qua = csv_thu_muc(), []
+    hop_le = lambda i: isinstance(i, str) and re.fullmatch(r"[A-Za-z0-9_\-]{1,120}", i)
+    for i in filter(hop_le, xoa):
+        d = goc / i
+        if cua_tool(d / (i + ".json")):
+            (d / (i + ".tif")).unlink(missing_ok=True)
+            (d / (i + ".json")).unlink(missing_ok=True)
+            try:
+                d.rmdir()                                            # người dùng bỏ thêm file vào thì giữ lại thư mục
+            except OSError:
+                pass
+    for h in hang:
+        i = h.get("id")
+        if not hop_le(i):
+            continue
+        d = goc / i
+        tep = d / (i + ".json")
+        if d.exists() and not cua_tool(tep) and (not d.is_dir() or any(d.iterdir())):
+            bo_qua.append(i)
+            continue
+        d.mkdir(parents=True, exist_ok=True)
+        noi = json.dumps({"airlabel_dqna": True, **(h.get("meta") or {})}, ensure_ascii=False, indent=1).encode("utf-8")
+        if not tep.is_file() or tep.read_bytes() != noi:
+            tep.write_bytes(noi)
+        nguon = kho_path("blob", i)
+        if nguon and nguon.is_file():
+            dich, st = d / (i + ".tif"), nguon.stat()
+            if not dich.is_file() or dich.stat().st_size != st.st_size or int(dich.stat().st_mtime) != int(st.st_mtime):
+                shutil.copy2(nguon, dich)
+    if not hang and xoa:                                             # bỏ hết ảnh thì bỏ luôn file CSV
+        (goc / "dqna_anh.csv").unlink(missing_ok=True)
+    return bo_qua
+
+
 def chon_thu_muc(dau):
     """Mở hộp chọn thư mục của hệ điều hành; trả về '' nếu người dùng bấm Hủy."""
     env = dict(os.environ, DQNA_DAU=str(dau))
@@ -1035,6 +1079,16 @@ class Handler(SimpleHTTPRequestHandler):
             except OSError as e:
                 return self.send_json(500, {"loi": str(e)})
             return self.send_json(200, {"duong": str(tep)})
+        if p == "/api/dqna/thu_muc_anh":
+            try:
+                d = json.loads(self.read_body(64 * 1024 * 1024) or b"")
+                with CSV_KHOA:
+                    bo_qua = dong_bo_thu_muc(d.get("hang") or [], d.get("xoa") or [])
+            except PermissionError:
+                return self.send_json(423, {"loi": "Có file trong thư mục dữ liệu đang mở ở chương trình khác. Đóng file đó, app sẽ tự ghi lại."})
+            except (OSError, ValueError, AttributeError, TypeError) as e:
+                return self.send_json(500, {"loi": str(e)})
+            return self.send_json(200, {"bo_qua": bo_qua})
         if p in ("/api/dqna/csv/thu_muc", "/api/dqna/csv/chon"):
             try:
                 duong = json.loads(self.read_body(8192) or b"{}").get("duong", "")

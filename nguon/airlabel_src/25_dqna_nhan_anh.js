@@ -41,7 +41,8 @@ const hangGsd = g => { g = +g; return g > 0 ? DQNA_HANG_GSD.find(h => g < h[2]) 
 /* Sai số dự kiến của GSD ước lượng (±m/px): lấy mức lớn hơn giữa sai số trung vị của mô hình khi đánh giá trên ảnh gốc (lai 22%, nhẹ 55%) và độ lệch giữa các mảnh của chính ảnh đó.
    Không phải sai số đo được so với GSD thật (ảnh không có GSD thật để so). */
 const DQNA_SAI_CHUAN = {lai: 0.22, nhe: 0.55};
-const saiSoGsd = (gsd, mh, tan) => String(+(gsd * Math.max(DQNA_SAI_CHUAN[mh] || 0.55, tan > 1 ? Math.sqrt(tan) - 1 : 0)).toFixed(2));
+const lamTron1 = v => Math.max(0.1, +v).toFixed(1);                             // sai số hiện một chữ số thập phân, không để 0.0
+const saiSoGsd = (gsd, mh, tan) => lamTron1(gsd * Math.max(DQNA_SAI_CHUAN[mh] || 0.55, tan > 1 ? Math.sqrt(tan) - 1 : 0));
 const hoacNaN = v => String(v ?? '').trim() || 'NaN';                             // EPSG, ICAO, tên sân bay chưa có thì hiện và ghi CSV là NaN
 const DQNA_NGUONG = {tif_mp: 64e6, thu_nho: 512, cua_so: 4096};
 const DQNA = (() => {
@@ -82,6 +83,7 @@ const DQNA = (() => {
       if (!r.nguon_gsd && r.gsd_m && r.nguon_metadata) datNguonGsd(r, r.nguon_metadata, false);
       boUocKhiCoGsd(r);
       if (r.gsd_uoc_luong_m && !r.gsd_uoc_sai_so_m) r.gsd_uoc_sai_so_m = saiSoGsd(+r.gsd_uoc_luong_m, r.gsd_uoc_mo_hinh);
+      if (r.gsd_uoc_sai_so_m) r.gsd_uoc_sai_so_m = lamTron1(r.gsd_uoc_sai_so_m);
       if (!r.nhay_cam) r.nhay_cam = DQNA_NHAY_MAC_DINH; else if (!DQNA_NHAY[r.nhay_cam]) r.nhay_cam = 'NaN';
       DQNA_COT_MAC_DINH.forEach(c => { const v = String(r[c]).trim(); if (!v || v === 'NAH') r[c] = DQNA_MAC_DINH; });
       if (r.tep_tif && r.trang_thai_metadata === 'thieu_toa_do' && !r.epsg && !String(r.tam_lat).trim()) { toaDoSan(r); them = true; }
@@ -540,10 +542,8 @@ const DQNA = (() => {
           <input type="checkbox" id="dqGiuTen" checked><input id="dqTienTo" value="DQNA"></div>
         ${noiLuu ? `<h3>Nơi lưu dữ liệu</h3>
         <div class="dqna-luu"><input id="dqDuong" value="${esc(noiLuu.duong)}" spellcheck="false" autocomplete="off" aria-label="Thư mục lưu dữ liệu">${noiLuu.chon ? '<button class="btn sm" type="button" id="dqChon">Chọn thư mục…</button>' : ''}</div>
-        <p class="hint">File <b>dqna_anh.csv</b> được ghi vào thư mục này và tự ghi đè mỗi khi dữ liệu đổi.</p>` : ''}
+        <p class="hint">Thư mục này chứa <b>dqna_anh.csv</b> và mỗi ảnh một thư mục riêng (ảnh .tif và metadata), tự cập nhật khi dữ liệu đổi.</p>` : ''}
         ${thieu.length ? `<h3>Bổ sung tọa độ</h3>
-        <div class="dqna-sb"><label>Biết ảnh chụp sân bay nào? Tìm theo mã ICAO, IATA hoặc tên rồi chọn: tâm ảnh lấy theo sân bay (chỉ gần đúng)<input id="dqSb" autocomplete="off" spellcheck="false" placeholder="ví dụ LFAB, HAN, Noi Bai"></label><ul class="vt-kq" id="dqSbKq"></ul><span class="hint" id="dqSbChon"></span></div>
-        <div class="dqna-fill"><span class="hint">Điền cho tất cả ảnh còn trống:</span> <input id="fA" size="9" placeholder="vĩ độ"><input id="fB" size="9" placeholder="kinh độ"><input id="fG" size="6" placeholder="GSD"><input id="fE" size="7" placeholder="EPSG"><button class="btn sm" type="button" id="fOk">Điền</button></div>
         <p class="hint">Vĩ độ, kinh độ có chữ <b>(giả)</b> là số tool tự điền. Biết vị trí thật thì gõ đè lên; để nguyên cũng được, không cần nhập GSD.</p>
         <table class="dqna-bang"><thead><tr><th>Ảnh</th><th id="thA">Vĩ độ</th><th id="thB">Kinh độ</th><th>GSD (m/px)</th><th>EPSG</th></tr></thead><tbody>${hang}</tbody></table>
         <p class="hint">Kinh độ/vĩ độ lấy sẵn từ EXIF GPS nếu có. Nếu không nhập EPSG, app dùng múi UTM WGS84 theo kinh độ. GSD là độ phân giải mặt đất của ảnh (m/pixel).</p>` : ''}
@@ -563,32 +563,7 @@ const DQNA = (() => {
         q('#dqNguonTin').textContent = tin;
       };
       q('#dqNcc').addEventListener('input', capNguon); q('#dqGp').addEventListener('input', () => { q('#dqGp').dataset.tu = ''; }); capNguon();
-      /* chọn sân bay: điền sẵn tâm ảnh (vĩ độ, kinh độ) vào ô "Điền cho tất cả"; dòng nào được điền từ sân bay thì ghi nhận nguồn san_bay */
-      let sbChon = null;
-      const sbIn = q('#dqSb'), sbKq = q('#dqSbKq');
-      sbIn?.addEventListener('input', async () => {
-        await napDiaLy();
-        const ds = timSanBay(sbIn.value); sbKq._ds = ds;
-        sbKq.innerHTML = ds.length ? ds.map((a, i) => `<li data-i="${i}" tabindex="0"><b>${esc(a[2])}</b>${a[3] ? ` <span class="mono">${esc(a[3])}</span>` : ''}<br><span class="muted">${esc([a[5], a[8], a[4]].filter(Boolean).join(', '))}</span></li>`).join('')
-          : (sbIn.value.trim().length >= 2 ? `<li class="vt-khong">${diaLy ? 'Không thấy sân bay nào khớp' : 'Chưa nạp được bảng sân bay'}</li>` : '');
-      });
-      const chonSb = li => {
-        const a = li && sbKq._ds?.[+li.dataset.i]; if (!a) return;
-        sbChon = {ma: a[3] || a[2], lat: a[0], lon: a[1]};
-        q('#fA').value = so(a[0], 6); q('#fB').value = so(a[1], 6);
-        sbIn.value = ''; sbKq.innerHTML = '';
-        q('#dqSbChon').textContent = `Đã chọn ${a[2]}${a[3] ? ' (' + a[3] + ')' : ''}. Nhập GSD (m/px) ở ô GSD bên dưới rồi bấm "Điền".`;
-        q('#fG').focus();
-      };
-      sbKq?.addEventListener('click', e => chonSb(e.target.closest('li[data-i]')));
-      sbKq?.addEventListener('keydown', e => { if (e.key === 'Enter') chonSb(e.target.closest('li[data-i]')); });
       const boGia = i => { if (!i?.dataset.gia) return; delete i.dataset.gia; i.nextElementSibling?.remove(); };      // đã thay bằng số thật thì bỏ chữ (giả)
-      q('#fOk')?.addEventListener('click', () => dlg.querySelectorAll('tbody tr').forEach(tr => {
-        [['a', '#fA'], ['b', '#fB'], ['gsd', '#fG'], ['epsg', '#fE']].forEach(([k, s]) => {
-          const i = tr.querySelector(`[data-k="${k}"]`);
-          if (i && !i.disabled && (!i.value || i.dataset.gia) && q(s).value) { boGia(i); i.value = q(s).value; if (k === 'a' && sbChon && q('#fA').value === so(sbChon.lat, 6)) tr.dataset.sb = sbChon.ma; }
-        });
-      }));
       dlg.querySelector('tbody')?.addEventListener('input', e => { if (e.target.dataset.k === 'a' || e.target.dataset.k === 'b') { delete e.target.closest('tr').dataset.sb; boGia(e.target); } });   // sửa tay thì không còn là tọa độ sân bay
       const dong = v => { dlg.close(); dlg.remove(); done(v); };
       q('#dqChon')?.addEventListener('click', async () => {
@@ -693,7 +668,8 @@ const DQNA = (() => {
     REG.rows = REG.rows.filter(r => !(r.sha256_goc && nhanLai.has(r.sha256_goc) && !conDung(r)));
     ds.filter(x => x.can_bo_sung).forEach((x, i) => { x.nhap = kq.nhap[i]; x.soGia = kq.soGia?.[i]; });
     const dungId = new Set([...images.keys(), ...REG.rows.map(r => r.image_id)]);
-    const so_tt = REG.rows.reduce((m, r) => { const x = new RegExp('^' + kq.tt + '_(\\d+)$').exec(r.image_id); return x ? Math.max(m, +x[1]) : m; }, 0);
+    const so_tt = [...dungId].reduce((m, k) => /^\d+$/.test(k) ? Math.max(m, +k) : m, 0);                 // mã ảnh là số thứ tự, đánh tiếp số lớn nhất đang có
+    const rong = String(so_tt + ds.filter(x => !x.trung).length).length;                                     // 1–9 ảnh: 1; từ 10: 01; từ 100: 001
     let n = so_tt, ra = [], daBoSung = 0, loi = 0, trung = 0;
     for (let k = 0; k < ds.length; k++) {
       const it = ds[k], r = it.r; busy('Đang nhận ảnh', k / ds.length, it.ten); await tick();
@@ -705,7 +681,7 @@ const DQNA = (() => {
       if (!hong && (it.trung || (hash && hashDa.has(hash)))) { trung++; continue; }                // ảnh y hệt đã nhận: bỏ qua, không tốn số thứ tự mã ảnh
       /* ảnh không đọc được nhận lại lần nữa: dùng lại đúng dòng cũ (cùng tên và cỡ file) thay vì thêm dòng mới */
       const dongCu = hong ? REG.rows.find(x => x.trang_thai_metadata === 'khong_doc_duoc' && x.ten_goc === it.ten && +x.kich_thuoc_goc_byte === it.f.size) : null;
-      let id = dongCu ? dongCu.image_id : kq.giu ? safeId(it.ten) : `${kq.tt}_${pad(++n)}`;
+      let id = dongCu ? dongCu.image_id : pad(++n, rong);
       if (hong) {
         dong.image_id = id; dong.trang_thai_metadata = 'khong_doc_duoc'; dong.chuyen_doi = 'khong_chuyen_duoc';
         dong.ghi_chu = it.khong ? `định dạng ${it.khong}: chuyển sang GeoTIFF bằng QGIS/GDAL rồi nhận lại` : r.loi; loi++;
@@ -762,16 +738,31 @@ const DQNA = (() => {
     return out;
   }
   const dongSach = r => Object.fromEntries(DQNA_COT.map(c => [c, c === 'hang_gsd' ? (hangGsd(r.gsd_m)?.[0] || '') : r[c] ?? '']));          // bỏ các trường nội bộ (bắt đầu bằng _)
-  const csvTu = ds => '﻿' + [DQNA_COT.join(','), ...ds.map(r => DQNA_COT.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n';
+  const csvTu = ds => '﻿' + [DQNA_COT.map(c => c === 'nhay_cam' ? 'khu_vuc' : c).join(','), ...ds.map(r => DQNA_COT.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n';
   const csvText = () => csvTu(REG.rows.map(dongHienTai));
   /* File CSV cố định: mỗi lần sổ đổi thì ghi đè (thứ tự dòng = thứ tự nhận ảnh). Máy chủ cục bộ ghi file, không tạo file mới. */
   let CSV_HEN = 0, CSV_LOI = '', CSV_CHUOI = Promise.resolve();
+  function sauKhiThemAnh(){ ghiCsvSau(); if (CHE_DO === 'data') veBang(); }                 // gọi khi ảnh đã vào kho và tab Gán nhãn
   function ghiCsvSau(){ clearTimeout(CSV_HEN); CSV_HEN = setTimeout(() => { CSV_CHUOI = CSV_CHUOI.then(ghiCsv); }, 250); }
+  async function dongBoThuMuc(){                                                // thư mục riêng của từng ảnh, cạnh file CSV
+    const ten = c => c === 'nhay_cam' ? 'khu_vuc' : c;
+    const hang = REG.rows.map(r => { const d = dongSach(dongHienTai(r)); return {id: r.image_id, meta: Object.fromEntries(DQNA_COT.map(c => [ten(c), d[c]]))}; });
+    const xoa = [...CHO_XOA].filter(id => !dongCua(id));
+    if (!hang.length && !xoa.length) return '';
+    const r = await fetch('/api/dqna/thu_muc_anh', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({hang, xoa})});
+    const j = await r.json().catch(() => ({})); if (!r.ok) return j.loi || 'máy chủ trả mã ' + r.status;
+    xoa.forEach(id => CHO_XOA.delete(id));
+    if (j.bo_qua?.length) tb(`Không ghi được thư mục cho ảnh ${j.bo_qua.slice(0, 5).join(', ')}: đã có thư mục cùng tên không do tool tạo.`, 'warn', 9000);
+    return '';
+  }
   async function ghiCsv(){
     let loi = '';
     try {
-      const r = await fetch('/api/dqna/csv', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1', 'Content-Type': 'text/csv;charset=utf-8'}, body: csvText()});
-      const j = await r.json().catch(() => ({})); if (!r.ok) loi = j.loi || 'máy chủ trả mã ' + r.status; else veCsvTt(j.duong);
+      if (REG.rows.length) {                                                       // sổ trống thì không tạo CSV rỗng
+        const r = await fetch('/api/dqna/csv', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1', 'Content-Type': 'text/csv;charset=utf-8'}, body: csvText()});
+        const j = await r.json().catch(() => ({})); if (!r.ok) loi = j.loi || 'máy chủ trả mã ' + r.status; else veCsvTt(j.duong);
+      }
+      if (!loi) loi = await dongBoThuMuc();
     } catch (e) { loi = e.message || String(e); }
     if (loi && loi !== CSV_LOI) tb('Chưa ghi được file CSV: ' + loi, 'bad', 9000);
     CSV_LOI = loi; const tt = document.getElementById('vdCsvTt');
@@ -823,10 +814,10 @@ const DQNA = (() => {
     ws.classList.toggle('co-anh', REG.rows.length > 0); capNhatMeta();
     const hien = new Set(dsWs().map(r => r.image_id)); CHON.forEach(id => { if (!hien.has(id)) CHON.delete(id); });
     if (!REG.rows.length) { g.innerHTML = ''; capNhatXoa(); return; }
-    const cot = ['Mã ảnh', 'Tên gốc', 'GSD (m/px)', 'Hạng GSD', 'Vĩ độ', 'Kinh độ', 'EPSG', 'ICAO', 'Ngày chụp', 'Cảm biến', 'Nhà cung cấp', 'Nhạy cảm', ''];
+    const cot = ['Mã ảnh', 'Tên gốc', 'GSD (m/px)', 'Hạng GSD', 'Vĩ độ', 'Kinh độ', 'EPSG', 'ICAO', 'Ngày chụp', 'Cảm biến', 'Nhà cung cấp', 'Khu vực', ''];
     const cuon = g.scrollTop;
     g.innerHTML = `<table class="dqna-bang"><thead><tr><th class="o-chon"><input type="checkbox" id="chonHet" aria-label="Chọn tất cả ảnh đang hiện"></th>${cot.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${dsWs().map(r => `<tr data-id="${esc(r.image_id)}" tabindex="0"><td class="o-chon"><input type="checkbox" class="chonAnh"${CHON.has(r.image_id) ? ' checked' : ''} aria-label="Chọn ảnh ${esc(r.image_id)}"></td><td class="mono"><span class="xt-o">${r.tep_tif ? theXt(r.image_id) : ''}${esc(r.image_id)}${r.tep_tif ? '' : ` <span class="chip bad" title="${esc(r.ghi_chu)}">không đọc được</span>`}</span></td><td>${esc(r.ten_goc)}</td><td>${r.gsd_m ? esc(r.gsd_m) : r.gsd_uoc_luong_m ? `${esc(r.gsd_uoc_luong_m)} <span class="muted" title="GSD do mô hình ước lượng và sai số dự kiến, chỉ tham khảo">(ước lượng ±${esc(r.gsd_uoc_sai_so_m)})</span>` : ''}</td><td>${esc(hangGsd(r.gsd_m || r.gsd_uoc_luong_m)?.[1] || '')}</td>${[r.tam_lat, r.tam_lon].map(x => r.nguon_metadata === 'ngau_nhien' ? `<td class="muted" title="Số ngẫu nhiên, không phải vị trí thật">${esc(x)} (giả)</td>` : `<td>${esc(x)}</td>`).join('')}<td>${esc(hoacNaN(r.epsg))}</td><td>${esc(hoacNaN(r.ma_icao))}</td><td>${esc(r.ngay_chup)}</td><td>${esc(r.cam_bien)}</td><td>${esc(r.nha_cung_cap)}</td>
-      <td><select class="soNhay" data-id="${esc(r.image_id)}" aria-label="Nhạy cảm của ${esc(r.image_id)}">${Object.entries(DQNA_NHAY).map(([k, t]) => `<option value="${k}"${r.nhay_cam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+      <td><select class="soNhay" data-id="${esc(r.image_id)}" aria-label="Khu vực của ${esc(r.image_id)}">${Object.entries(DQNA_NHAY).map(([k, t]) => `<option value="${k}"${r.nhay_cam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
       <td><button class="ws-xoa" type="button" title="Bỏ ảnh này (xóa luôn thông tin)" aria-label="Bỏ ảnh ${esc(r.image_id)}">✕</button></td></tr>`).join('')}</tbody></table>${dsWs().length ? '' : '<p class="hint vd-khong">Không có ảnh nào thuộc nhóm này. Bấm "Ảnh trong sổ" để xem tất cả.</p>'}`;
     napXt(g); g.scrollTop = cuon; capNhatXoa();
   }
@@ -1066,13 +1057,14 @@ const DQNA = (() => {
   function thongTinAnh(id){
     const r = dongCua(id); if (!r) return '';
     const co = [], v = k => String(r[k] ?? '').trim();
+    const img = images.get(id), coGeo = !!(img?.geo && geoThongSo(img.geo, img.w, img.h)), coKenh = curPixels?.id === id && !!curPixels.kenh;      // khối trên đã hiện thì không lặp lại
     const dong = (k, val) => co.push(`<dt>${k}</dt><dd>${val}</dd>`);
     if (v('dinh_dang_goc')) dong('Định dạng gốc', `<span class="mono">${esc(v('dinh_dang_goc'))}</span>${r.chuyen_doi === 'chuyen_sang_tif' ? ' → đã chuyển .tif' : r.chuyen_doi === 'giu_nguyen' ? ' · giữ nguyên' : r.chuyen_doi === 'khong_chuyen_duoc' ? ' · <span class="chip bad">không đọc được</span>' : ''}`);
-    if (v('bands')) dong('Màu', `${esc(v('bands'))} kênh${v('bit') ? ' · ' + esc(v('bit')) + ' bit' : ''}`);
+    if (v('bands') && !coKenh) dong('Màu', `${esc(v('bands'))} kênh${v('bit') ? ' · ' + esc(v('bit')) + ' bit' : ''}`);
     if (v('nguon_metadata')) dong('Nguồn tọa độ', esc(NGUON_MD[v('nguon_metadata')] || v('nguon_metadata')));
     if (v('gsd_m')) dong('GSD', `<span class="mono">${esc(v('gsd_m'))}</span> m/pixel${hangGsd(v('gsd_m')) ? ` · <b>${hangGsd(v('gsd_m'))[1]}</b>` : ''}${v('nguon_gsd') ? ` <span class="muted">(${v('nguon_gsd') === 'file' ? 'theo file' : v('nguon_gsd') === 'nhap_tay' ? 'nhập tay' : esc(v('nguon_gsd'))})</span>` : ''}`);
     else if (v('gsd_uoc_luong_m')) dong('GSD (ước lượng)', `<span class="mono">${esc(v('gsd_uoc_luong_m'))}</span> m/pixel (±${esc(v('gsd_uoc_sai_so_m'))})${hangGsd(v('gsd_uoc_luong_m')) ? ` · <b>${hangGsd(v('gsd_uoc_luong_m'))[1]}</b>` : ''}`);
-    dong('Hệ tọa độ', v('epsg') ? `EPSG:${esc(v('epsg'))}` : 'NaN');
+    if (!coGeo) dong('Hệ tọa độ', 'NaN');
     dong('Sân bay gần nhất', `<b>${esc(hoacNaN(r.ma_icao))}</b> ${esc(hoacNaN(r.ten_san_bay))}${v('khoang_cach_san_bay_km') ? ` · ${esc(v('khoang_cach_san_bay_km'))} km` : ''}`);
     if (v('tam_lat')) dong('Tâm ảnh', `${esc(v('tam_lat'))}${duoiGia(r)}, ${esc(v('tam_lon'))}${duoiGia(r)}`);
     if (v('quoc_gia')) dong('Quốc gia', esc(v('quoc_gia')));
@@ -1133,7 +1125,7 @@ const DQNA = (() => {
   }
   function xemTruoc(khoa, layBlob, ten, max){
     const k = khoa + '|' + max;
-    if (!XT_CACHE.has(k)) XT_CACHE.set(k, XT_HANG = XT_HANG.then(async () => { const b = await layBlob(); return b ? dungXt(b, ten, max) : ''; }).catch(e => { console.warn('Không dựng được ảnh xem trước', ten, e); return ''; }));
+    if (!XT_CACHE.has(k)) XT_CACHE.set(k, XT_HANG = XT_HANG.then(async () => { const b = await layBlob(); return b ? dungXt(b, ten, max) : ''; }).catch(e => { console.warn('Không dựng được ảnh xem trước', ten, e); return ''; }).then(u => { if (!u) XT_CACHE.delete(k); return u; }));      // chưa có file thì lần sau dựng lại
     return XT_CACHE.get(k);
   }
   /* Ảnh xem lớn ở tab Chuẩn bị dữ liệu: đúng từng pixel của ảnh (không thu nhỏ, không làm mượt, PNG không mất dữ liệu; cạnh trên 8192 px mới phải thu lại).
@@ -1180,22 +1172,23 @@ const DQNA = (() => {
   /* Thẻ số liệu trên thanh trên cũng là bộ lọc của bảng: bấm để chỉ xem nhóm đó, bấm lại để xem tất cả */
   let LOC = '';
   const DQNA_NHOM = [['to', '', 'Ảnh trong sổ', () => true], ['ok', 'day_du', 'Đủ metadata', r => r.trang_thai_metadata === 'day_du'], ['acc', 'da_bo_sung', 'Đã bổ sung', r => r.trang_thai_metadata === 'da_bo_sung'],
-    ['warn', 'thieu_toa_do', 'Thiếu tọa độ', r => r.trang_thai_metadata === 'thieu_toa_do'], ['bad', 'khong_doc_duoc', 'Không đọc được', r => r.trang_thai_metadata === 'khong_doc_duoc'], ['nhay', 'quan_su', 'Quân sự', laQuanSu]];
+    ['warn', 'thieu_toa_do', 'Thiếu tọa độ', r => r.trang_thai_metadata === 'thieu_toa_do'], ['bad', 'khong_doc_duoc', 'Không đọc được', r => r.trang_thai_metadata === 'khong_doc_duoc']];
   const dsWs = () => REG.rows.filter((DQNA_NHOM.find(n => n[1] === LOC) || DQNA_NHOM[0])[3]);
   function apZ(){ const i = document.getElementById('wsImg'); if (i) i.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.k})`; const t = document.getElementById('wsPt'); if (t) t.textContent = Math.round(Z.k * 100) + '%'; }
   /* ---------- bỏ ảnh: xóa luôn metadata (dòng sổ), file gốc đi kèm và ảnh xem trước; hoàn tác xóa thì khôi phục dòng sổ ---------- */
+  const CHO_XOA = new Set();                                                    // ảnh đã bỏ, chờ xóa thư mục trên đĩa
   const VI_TRI = new WeakMap();                                                  // vị trí của dòng trước khi bỏ
   async function boDong(ids){
     await napSo();
     const bo = REG.rows.filter(r => ids.includes(r.image_id)); if (!bo.length) return [];
-    bo.forEach(r => VI_TRI.set(r, REG.rows.indexOf(r)));
+    bo.forEach(r => { VI_TRI.set(r, REG.rows.indexOf(r)); CHO_XOA.add(r.image_id); });
     REG.rows = REG.rows.filter(r => !bo.includes(r)); await luuSo();
     for (const k of [...XT_CACHE.keys()]) if (ids.some(id => k.startsWith(id + '|'))) XT_CACHE.delete(k);
     return bo;
   }
   async function khoiPhucDong(ds){
     if (!ds?.length) return;
-    [...ds].sort((a, b) => VI_TRI.get(a) - VI_TRI.get(b)).forEach(r => { if (!dongCua(r.image_id)) REG.rows.splice(VI_TRI.get(r) ?? REG.rows.length, 0, r); }); await luuSo(); capNhatNut();
+    [...ds].sort((a, b) => VI_TRI.get(a) - VI_TRI.get(b)).forEach(r => { if (!dongCua(r.image_id)) REG.rows.splice(VI_TRI.get(r) ?? REG.rows.length, 0, r); CHO_XOA.delete(r.image_id); }); await luuSo(); capNhatNut();
   }
   async function donGoc(ds){                                                     // file gốc của những dòng đã bỏ (không được khôi phục)
     for (const r of ds || []) if (!dongCua(r.image_id)) for (const g of r._goc || []) await IDB.del('blob', g.key);
@@ -1385,7 +1378,7 @@ const DQNA = (() => {
     ['dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => { if (dz && !(ev === 'dragleave' && e.relatedTarget)) dz.classList.remove('on'); }));
     chonCheDo(store.get('dqna_che_do') || 'data');
   }
-  return {ghiCsvSau, dayHetSangNhan, laToaDoGia, hoiTaiMh, boDong, khoiPhucDong, donGoc, donGocMoCoi, xoaSach, veSoInline, uocGsdBitmap, gsdDacTrung, gsdTuBitmap, napGsdMh, gsdDuDoan, nhan, khoiTao, khoiTaoTab, khoiTaoHoSo, khoiTaoLocGsd, hangAnh, capNhatLocGsd, thongTinAnh, chonCheDo, moThongKe, moDoGsd, capNhatTuGeo, get so(){ return REG.rows; }, csvText, geoNhapTay, epsgTuWkt, docWorld, docExif};
+  return {sauKhiThemAnh, dayHetSangNhan, laToaDoGia, hoiTaiMh, boDong, khoiPhucDong, donGoc, donGocMoCoi, xoaSach, veSoInline, uocGsdBitmap, gsdDacTrung, gsdTuBitmap, napGsdMh, gsdDuDoan, nhan, khoiTao, khoiTaoTab, khoiTaoHoSo, khoiTaoLocGsd, hangAnh, capNhatLocGsd, thongTinAnh, chonCheDo, moThongKe, moDoGsd, capNhatTuGeo, get so(){ return REG.rows; }, csvText, geoNhapTay, epsgTuWkt, docWorld, docExif};
 })();
 DQNA.khoiTao(); DQNA.khoiTaoTab(); DQNA.khoiTaoHoSo(); DQNA.khoiTaoLocGsd();
 setTimeout(() => DQNA.hoiTaiMh().catch(e => console.warn('Không hỏi tải mô hình', e)), 900);

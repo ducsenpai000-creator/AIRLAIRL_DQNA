@@ -43,7 +43,7 @@ async function addFiles(fileList){
   busy(null);
   sapXepAnh(); renderImages();
   if (n) toast(`Đã thêm ${n} ảnh.`, 'ok');
-  if (n && typeof DQNA !== 'undefined') DQNA.ghiCsvSau();                     // AirLabel DQNA: ảnh đã vào tab Gán nhãn thì CSV có trạng thái gán
+  if (n && typeof DQNA !== 'undefined') DQNA.sauKhiThemAnh();                     // AirLabel DQNA: ảnh đã vào tab Gán nhãn thì CSV có trạng thái gán, bảng có ảnh nhỏ
   if (first && (!cur || n)) openImage(first);
 }
 /* Nhập lại gói nộp V2 (.zip có <mã ảnh>/label/<mã ảnh>_label.shp), ví dụ gói trả về cần sửa (trạng thái Can_sua). */
@@ -377,10 +377,8 @@ function classCounts(){
 }
 function renderClasses(){
   const q = ($('#clsFilter').value || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const counts = classCounts(), groups = {}, theoTang = (prefs.clsGroup || 'tang') === 'tang';
-  const cs = theoTang ? [...cfg.classes].sort((a, b) => a.tier - b.tier || (a.ord ?? 1000 - a.num) - (b.ord ?? 1000 - b.num)) : cfg.classes;
-  cs.forEach(c => { (groups[theoTang ? 't' + c.tier : c.group] ||= []).push(c); });
-  if ($('#clsGroupBy')) $('#clsGroupBy').value = theoTang ? 'tang' : 'nhom';
+  const counts = classCounts(), theoTang = true;                                  // một danh sách theo số lớp từ trên xuống; thứ tự vẽ vẫn theo tầng
+  const groups = {ds: [...cfg.classes].sort((a, b) => a.num - b.num)};
   const rev = cur ? new Set(cur.reviewed) : new Set();
   let done = 0;
   cfg.classes.forEach(c => { if (counts.get(c.num) || rev.has(c.num)) done++; });
@@ -408,7 +406,7 @@ function renderClasses(){
         <button class="eye" type="button" data-eye="${c.num}" aria-pressed="${!hiddenCls.has(c.num)}" title="Ẩn/hiện lớp" aria-label="Ẩn hoặc hiện ${esc(c.name)}">◉</button>
         <input type="checkbox" data-rev="${c.num}" ${n || rev.has(c.num) ? 'checked' : ''} ${n ? 'disabled' : ''} ${cur ? '' : 'disabled'} title="Đã rà lớp này" aria-label="Đã rà ${esc(c.name)}"></div>`;
     }).join('');
-    return rows ? `<div class="cls-grp">${esc(GN[g] || g)}</div>${rows}` : '';
+    return rows;
   }).join('') || (zoneHTML ? '' : '<p class="hint">Không có lớp nào khớp.</p>'));
 }
 /* Mục "Ảnh này": hệ tọa độ và thông số đọc từ file (hoặc từ lần định vị tay). */
@@ -435,13 +433,15 @@ function thongSoAnhHTML(img){
 function renderObj(){
   const el = $('#pObj'), ids = [...selected];
   const is = $('#imgInfoSec'); if (is) is.hidden = !!(cur && ids.length);
+  const duoi = $('#pTrangThai'); if (duoi) duoi.innerHTML = '';
   if (!cur) { el.innerHTML = ''; return; }
   const clsOpts = sel => (cfg.zone ? `<option value="${ZONE_CLS}" ${sel === ZONE_CLS ? 'selected' : ''}>Ranh giới sân bay</option>` : '') + cfg.classes.map(c => `<option value="${c.num}" ${c.num === sel ? 'selected' : ''}>${c.num} · ${esc(c.name)}</option>`).join('');
   if (!ids.length) {
     const c = clsByNum(activeCls), counts = classCounts();
     el.innerHTML = `<div class="sec">
       <select id="objActive" aria-label="Lớp đang vẽ">${clsOpts(activeCls)}</select>
-      ${c?.ev === 'bat_buoc' ? '<p class="hint"><span class="req">Bắt buộc XACMINH</span></p>' : ''}
+      ${c?.ev === 'bat_buoc' ? '<p class="hint"><span class="req">Bắt buộc XACMINH</span></p>' : ''}</div>`;
+    if (duoi) duoi.innerHTML = `<div class="sec">
       <dl class="kv"><dt>Trạng thái</dt><dd>${esc(STATUS_NAME[statusShown(cur)] || cur.status)}</dd>
         <dt>Đối tượng</dt><dd>${[...feats.values()].filter(r => r.cls !== ZONE_CLS).length}</dd>
         <dt>Chưa gán lớp</dt><dd>${counts.get(0) || 0}</dd>
@@ -634,8 +634,12 @@ function renderModelInfo(){
     ['Kích thước', `${cur.w} × ${cur.h} px`],
     cur.prelabel ? ['AI vẽ sẵn', esc(cur.prelabel.model || '')] : null,
   ].filter(Boolean);
-  el.innerHTML = ban + `<dl class="kv">${dong.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${thongSoAnhHTML(cur)}</dl>`;
-  try { if (typeof DQNA !== 'undefined') el.insertAdjacentHTML('afterbegin', DQNA.thongTinAnh(cur.id)); } catch {}   // AirLabel DQNA: hồ sơ dữ liệu (có sẵn / chưa có)
+  let hoSo = ''; try { if (typeof DQNA !== 'undefined') hoSo = DQNA.thongTinAnh(cur.id); } catch {}
+  // AirLabel DQNA: ảnh có hồ sơ thì khối này chỉ giữ phần hồ sơ không có (mã ảnh, kích thước, kênh, hệ tọa độ, phạm vi), khỏi lặp
+  const hien = hoSo ? dong.filter(([k]) => !['Vị trí', 'Quốc gia', 'Sân bay', 'Múi UTM'].includes(k)) : dong;
+  let so = thongSoAnhHTML(cur);
+  if (hoSo) so = t ? so.replace(/<dt>(Độ phân giải|Tâm ảnh)<\/dt><dd[^>]*>[\s\S]*?<\/dd>/g, '') : '';
+  el.innerHTML = ban + `<dl class="kv">${hien.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}${so}</dl>` + hoSo;   // AirLabel DQNA: hồ sơ dữ liệu (có sẵn / chưa có)
 }
 function renderModel(){
   renderModelInfo();
@@ -671,8 +675,8 @@ function finalize(){
   if (!q.ok) { toast(`Chưa chốt được: còn ${q.errors.length} lỗi QC. Sửa các mục màu đỏ rồi chốt lại.`, 'bad', 6000); return; }
   cur.status = 'Cho_KD1'; cur.finalized = nowISO();
   cur.history.push({t: cur.finalized, su_kien: 'chot_anh', canh_bao: q.warnings.length, phut_gan: cur.minutes});
-  saveCurrent(); renderAll(); showTab('out');
-  toast(`Đã chốt ${cur.id}${q.warnings.length ? ` (${q.warnings.length} cảnh báo để KD1 xem)` : ''}. Sang tab Xuất để đóng gói.`, 'ok', 6000);
+  saveCurrent(); renderAll();
+  toast(`Đã chốt ${cur.id}${q.warnings.length ? ` (${q.warnings.length} cảnh báo để KD1 xem)` : ''}. Đóng gói ở mục Xuất bên dưới.`, 'ok', 6000);
 }
 
 /* ============================== Lớp: thêm, sửa, đổi bộ lớp ============================== */

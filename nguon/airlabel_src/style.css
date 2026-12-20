@@ -730,6 +730,7 @@ input[type=checkbox], input[type=radio], input[type=range], progress { accent-co
 /* Tab Chuẩn bị dữ liệu (1.12): cùng khung với tab Gán nhãn — danh sách ảnh bên trái | ảnh ở giữa | công cụ và thông tin bên phải; số liệu metadata trên thanh trên */
 .vd-meta { display: none; }
 body.vm-data .top .title { display: none; }
+body.vm-data #saveChip, body.vm-data #btnSave, body.vm-data #btnGuide2, body.vm-data #srvChip { display: none; }      /* không chừa chỗ: nút giao diện sát nút trợ giúp */
 body.vm-data .vd-meta { display: flex; flex: 1; min-width: 0; gap: 6px; justify-content: center; overflow: hidden; }
 .meta-o { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); font-size: 12px; color: var(--muted); white-space: nowrap; border-left: 3px solid var(--faint); }
 .meta-o b { font: 700 15px var(--f-head); color: var(--ink); }

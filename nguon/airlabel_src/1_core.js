@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.27.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.28.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -104,7 +104,7 @@ const TIER_NAME = {1: 'Lớp phủ', 2: 'Bề mặt', 3: 'Công trình', 4: 'Đ�
 const TIER_ORD = {1: '10–14', 2: '20–24', 3: '30–35', 4: '40–49', 9: ''};     // dải draw_order mỗi tầng (Quy trình V2, Hình 1)
 const Cl = (num, code, name, group, geom, ev, tier, color, air, min, ord) => ({num, code, name, group, geom, ev, tier, color, air: !!air, min, ...(ord != null ? {ord} : {})});
 const PRESETS = {
-  v2: {name: 'Sân bay V2 – 26 đối tượng', ver: 6, zone: true, ignore: 27, nen: 28, classes: [
+  v2: {name: 'Sân bay V2 – 16 đối tượng', ver: 7, zone: true, ignore: 27, nen: 28, classes: [
     // Quy trình V2.1: diện tích tối thiểu tính bằng m² (min_area_m2 trong 0_Config/classes.csv). Màu theo ô STT trong Hướng dẫn nhanh cho người gán nhãn V2 (trùng màu lớp trong QGIS và ảnh xem trước)
     Cl(1, 'DuongBang', 'Đường băng', 'A', 'polygon', 'khong', 2, '#e41a1c', 1, 20, 24),
     Cl(2, 'DuongLan', 'Đường lăn', 'A', 'polygon', 'khong', 2, '#4daf4a', 1, 10, 23),
@@ -122,16 +122,6 @@ const PRESETS = {
     Cl(14, 'KhoNhienLieu', 'Kho nhiên liệu', 'B', 'polygon', 'bat_buoc', 3, '#fb9a99', 1, 10, 33),
     Cl(15, 'MatNuoc', 'Mặt nước', 'B', 'polygon', 'khong', 1, '#1f78b4', 0, 30, 13),
     Cl(16, 'KhuDangXayDung', 'Khu vực đang xây dựng', 'B', 'polygon', 'khong', 1, '#fdbf6f', 0, 30, 14),
-    Cl(17, 'MayBayVanTai', 'Máy bay vận tải', 'B', 'bbox', 'bat_buoc', 4, '#00ffff', 1, 10, 47),
-    Cl(18, 'MayBayNemBom', 'Máy bay ném bom', 'B', 'bbox', 'bat_buoc', 4, '#ff00ff', 1, 10, 48),
-    Cl(19, 'MayBayChienDau', 'Máy bay chiến đấu', 'B', 'bbox', 'neu_co', 4, '#ffff00', 1, 5, 49),
-    Cl(20, 'MayBayTrucThang', 'Máy bay trực thăng', 'B', 'bbox', 'khong', 4, '#00ff7f', 1, 5, 46),
-    Cl(21, 'UAV', 'UAV', 'B', 'bbox', 'bat_buoc', 4, '#ff6347', 1, 1, 45),
-    Cl(22, 'XeCon', 'Xe con', 'B', 'bbox', 'khong', 4, '#ffffff', 0, 2, 40),
-    Cl(23, 'XeTai', 'Xe tải', 'B', 'bbox', 'khong', 4, '#c0c0c0', 0, 4, 41),
-    Cl(24, 'XeKhac', 'Xe khác', 'B', 'bbox', 'neu_co', 4, '#8dd3c7', 0, 2, 42),
-    Cl(25, 'XeTenLua', 'Xe tên lửa', 'C', 'bbox', 'bat_buoc', 4, '#d62728', 1, 5, 44),
-    Cl(26, 'XeTang', 'Xe tăng', 'C', 'bbox', 'khong', 4, '#7f7f00', 1, 5, 43),
     Cl(27, 'Ignore', 'Vùng chưa xác định (ignore)', 'Đặc biệt', 'polygon', 'khong', 9, '#000000', 0, 5, 1),      // Quy trình V2.1.1: lớp 27 tên Ignore (classes.csv của nhóm vẫn ghi tên cũ VungChuaXacDinh), draw_order 1, thấp nhất
   ]},
   custom: {name: 'Tự tạo', zone: false, ignore: null, nen: null, classes: [

@@ -44,7 +44,7 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 38 | `khoang_cach_san_bay_km` | Khoảng cách từ tâm ảnh tới sân bay gần nhất | km; trống nếu tọa độ giả hoặc chưa có |
 | 39 | `gsd_duong_bang_m` | GSD đo bằng đường băng (kiểm tra chéo) | m/pixel; trống nếu chưa đo |
 | 40 | `lech_gsd_pct` | Lệch của số đo trên so với `gsd_m`, % | tính lại khi `gsd_m` đổi |
-| 41 | `nhay_cam` | Loại khu vực | `dan_su` (mặc định) · `quan_su` · `NaN` |
+| 41 | `khu_vuc` | Loại khu vực | `dan_su` (mặc định) · `quan_su` · `NaN` |
 | 42 | `thieu` | Các trường còn thiếu, ngăn cách bằng `;` | `toa_do`, `ngay_chup`, `cam_bien`, `nha_cung_cap`, `giay_phep`. **Tính lại lúc xuất** |
 | 43 | `ghi_chu` | Ghi chú / lỗi | nguồn tọa độ, lý do không đọc được, ảnh gần giống ảnh nào, đo GSD đường băng nào… |
 
@@ -52,7 +52,7 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 - Ảnh trùng SHA-256 với ảnh đã nhận thì bỏ qua, không thêm dòng.
 - Ảnh không đọc được (kể cả file rỗng) vẫn có dòng (`khong_doc_duoc`). Nhận lại đúng file đó (cùng tên và cỡ) thì dùng lại dòng cũ.
 - Định vị tay hoặc bỏ định vị tự cập nhật dòng tương ứng (lên mức B, hoặc trở về đúng như lúc nhận); `lech_gsd_pct` được tính lại.
-- `nhay_cam` chọn theo từng lô khi nhận ảnh (không nhớ sang lô sau) hoặc sửa từng ảnh trong Sổ nhận ảnh.
+- `khu_vuc` chọn theo từng lô khi nhận ảnh (không nhớ sang lô sau) hoặc sửa từng ảnh trong Sổ nhận ảnh.
 - Chưa có: cập nhật ngược từ file CSV chỉnh tay; lịch sử phiên bản của sổ.
 
 ## Hạng GSD (`hang_gsd`)
