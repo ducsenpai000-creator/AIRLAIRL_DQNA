@@ -507,8 +507,6 @@ function renderQC(){
   const q = cur.qc;
   kv.innerHTML = `<dt>Trạng thái</dt><dd>${esc(STATUS_NAME[statusShown(cur)] || cur.status)}</dd><dt>Kiểm lần cuối</dt><dd>${q ? new Date(q.at).toLocaleTimeString('vi-VN') + (q.cu ? ' (đã sửa sau đó)' : '') : 'chưa kiểm'}</dd>
     ${q ? `<dt>Kết quả</dt><dd>${q.errors.length} lỗi · ${q.warnings.length} cảnh báo</dd>` : ''}`;
-  $('#btnFinal').disabled = cur.status === 'Cho_KD1';
-  $('#btnFinal').textContent = cur.status === 'Cho_KD1' ? 'Đã chốt' : 'Chốt ảnh';
   $('#qcList').innerHTML = q ? [...q.errors.map(e => ['err', 'LỖI', e]), ...q.warnings.map(e => ['wrn', 'CẢNH BÁO', e])]
     .map(([k, lv, e]) => `<li class="${k}" ${e.fid ? `data-fid="${e.fid}"` : ''}><span class="lv">${lv}</span><span>${esc(e.m)}</span></li>`).join('')
     || '<li class="hint">Không có lỗi hay cảnh báo nào.</li>' : '';
@@ -661,7 +659,7 @@ function applyTheme(){
   document.body.classList.toggle('anim', !!prefs.anim);
 }
 
-/* ============================== Chốt ảnh ============================== */
+/* ============================== Kiểm tra QC (không còn bước chốt ảnh: xuất tự kiểm tra từng ảnh) ============================== */
 function doQC(){
   if (!cur) return null;
   snapshotCur();
@@ -669,16 +667,6 @@ function doQC(){
   renderQC(); persistState(cur);
   return cur.qc;
 }
-function finalize(){
-  if (typeof chanChot === 'function' && chanChot()) return;          // còn nhãn chưa hợp lệ để chốt thì dừng
-  const q = doQC(); if (!q) return;
-  if (!q.ok) { toast(`Chưa chốt được: còn ${q.errors.length} lỗi QC. Sửa các mục màu đỏ rồi chốt lại.`, 'bad', 6000); return; }
-  cur.status = 'Cho_KD1'; cur.finalized = nowISO();
-  cur.history.push({t: cur.finalized, su_kien: 'chot_anh', canh_bao: q.warnings.length, phut_gan: cur.minutes});
-  saveCurrent(); renderAll();
-  toast(`Đã chốt ${cur.id}${q.warnings.length ? ` (${q.warnings.length} cảnh báo để KD1 xem)` : ''}. Đóng gói ở mục Xuất bên dưới.`, 'ok', 6000);
-}
-
 /* ============================== Lớp: thêm, sửa, đổi bộ lớp ============================== */
 let editingCls = null;
 /* Màu chuẩn của lớp theo bộ lớp gốc (V2: đúng màu ô STT trong Hướng dẫn nhanh cho người gán nhãn). */
@@ -975,8 +963,7 @@ $('#zoneSeg').addEventListener('click', e => {
   if (cur.zone === 'polygon' && ![...feats.values()].some(r => r.cls === ZONE_CLS)) setTool('sanbay');
 });
 $('#btnDrawZone').addEventListener('click', () => setTool('sanbay'));
-$('#btnQC').addEventListener('click', () => { const q = doQC(); if (q) toast(q.ok ? `QC đạt: ${q.warnings.length} cảnh báo.` : `QC: ${q.errors.length} lỗi, ${q.warnings.length} cảnh báo.`, q.ok ? 'ok' : 'warn'); });
-$('#btnFinal').addEventListener('click', finalize);
+$('#btnQC').addEventListener('click', () => { if (typeof chanChot === 'function' && chanChot()) return; const q = doQC(); if (q) toast(q.ok ? `QC đạt: ${q.warnings.length} cảnh báo.` : `QC: ${q.errors.length} lỗi, ${q.warnings.length} cảnh báo.`, q.ok ? 'ok' : 'warn'); });
 $('#qcList').addEventListener('click', e => {
   const li = e.target.closest('[data-fid]'); if (!li) return;
   const r = feats.get(+li.dataset.fid); if (!r) return;

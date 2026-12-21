@@ -541,7 +541,7 @@ const DQNA = (() => {
           <select id="dqNhay"><option value="">Không</option></select><p id="dqNguonTin"></p>
           <input type="checkbox" id="dqGiuTen" checked><input id="dqTienTo" value="DQNA"></div>
         ${noiLuu ? `<h3>Nơi lưu dữ liệu</h3>
-        <div class="dqna-luu"><input id="dqDuong" value="${esc(noiLuu.duong)}" spellcheck="false" autocomplete="off" aria-label="Thư mục lưu dữ liệu">${noiLuu.chon ? '<button class="btn sm" type="button" id="dqChon">Chọn thư mục…</button>' : ''}</div>
+        <div class="dqna-luu"><input id="dqDuong" value="${esc(noiLuu.duong)}" spellcheck="false" autocomplete="off" aria-label="Thư mục lưu dữ liệu"${noiLuu.chon ? ' readonly' : ''}>${noiLuu.chon ? '<button class="btn" type="button" id="dqChon">Chọn thư mục…</button>' : ''}</div>
         <p class="hint">Thư mục này chứa <b>dqna_anh.csv</b> và mỗi ảnh một thư mục riêng (ảnh .tif và metadata), tự cập nhật khi dữ liệu đổi.</p>` : ''}
         ${thieu.length ? `<h3>Bổ sung tọa độ</h3>
         <p class="hint">Vĩ độ, kinh độ có chữ <b>(giả)</b> là số tool tự điền. Biết vị trí thật thì gõ đè lên; để nguyên cũng được, không cần nhập GSD.</p>
@@ -566,14 +566,17 @@ const DQNA = (() => {
       const boGia = i => { if (!i?.dataset.gia) return; delete i.dataset.gia; i.nextElementSibling?.remove(); };      // đã thay bằng số thật thì bỏ chữ (giả)
       dlg.querySelector('tbody')?.addEventListener('input', e => { if (e.target.dataset.k === 'a' || e.target.dataset.k === 'b') { delete e.target.closest('tr').dataset.sb; boGia(e.target); } });   // sửa tay thì không còn là tọa độ sân bay
       const dong = v => { dlg.close(); dlg.remove(); done(v); };
-      q('#dqChon')?.addEventListener('click', async () => {
-        const nut = q('#dqChon'); nut.disabled = true;
+      /* Cửa sổ chọn thư mục của Windows chỉ mở khi người dùng bấm nút; Hủy thì giữ thư mục đang dùng. */
+      let dangChon = false;
+      const moChon = async () => {
+        if (dangChon) return; dangChon = true; q('#dqOk').disabled = true; q('#dqChon').disabled = true; q('#dqLoi').textContent = '';
         try {
           const r = await fetch('/api/dqna/csv/chon', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({duong: q('#dqDuong').value.trim()})});
           const j = await r.json(); if (!r.ok) throw new Error(j.loi); if (j.duong) q('#dqDuong').value = j.duong;
-        } catch (e) { q('#dqLoi').textContent = 'Không mở được hộp chọn thư mục, hãy gõ đường dẫn vào ô. ' + (e.message || ''); }
-        nut.disabled = false;
-      });
+        } catch (e) { q('#dqDuong').readOnly = false; q('#dqLoi').textContent = 'Không mở được cửa sổ chọn thư mục, hãy gõ đường dẫn vào ô. ' + (e.message || ''); }
+        dangChon = false; q('#dqOk').disabled = false; q('#dqChon').disabled = false;
+      };
+      q('#dqChon')?.addEventListener('click', moChon);
       q('#dqHuy').addEventListener('click', () => dong(null));
       dlg.addEventListener('cancel', e => { e.preventDefault(); dong(null); });
       q('#dqOk').addEventListener('click', async () => {
@@ -1065,7 +1068,7 @@ const DQNA = (() => {
     if (v('gsd_m')) dong('GSD', `<span class="mono">${esc(v('gsd_m'))}</span> m/pixel${hangGsd(v('gsd_m')) ? ` · <b>${hangGsd(v('gsd_m'))[1]}</b>` : ''}${v('nguon_gsd') ? ` <span class="muted">(${v('nguon_gsd') === 'file' ? 'theo file' : v('nguon_gsd') === 'nhap_tay' ? 'nhập tay' : esc(v('nguon_gsd'))})</span>` : ''}`);
     else if (v('gsd_uoc_luong_m')) dong('GSD (ước lượng)', `<span class="mono">${esc(v('gsd_uoc_luong_m'))}</span> m/pixel (±${esc(v('gsd_uoc_sai_so_m'))})${hangGsd(v('gsd_uoc_luong_m')) ? ` · <b>${hangGsd(v('gsd_uoc_luong_m'))[1]}</b>` : ''}`);
     if (!coGeo) dong('Hệ tọa độ', 'NaN');
-    dong('Sân bay gần nhất', `<b>${esc(hoacNaN(r.ma_icao))}</b> ${esc(hoacNaN(r.ten_san_bay))}${v('khoang_cach_san_bay_km') ? ` · ${esc(v('khoang_cach_san_bay_km'))} km` : ''}`);
+    dong('Tên sân bay', `<b>${esc(hoacNaN(r.ten_san_bay))}</b>${v('khoang_cach_san_bay_km') ? ` · ${esc(v('khoang_cach_san_bay_km'))} km` : ''}`);
     if (v('tam_lat')) dong('Tâm ảnh', `${esc(v('tam_lat'))}${duoiGia(r)}, ${esc(v('tam_lon'))}${duoiGia(r)}`);
     if (v('quoc_gia')) dong('Quốc gia', esc(v('quoc_gia')));
     NHAP_THIEU.forEach(([k, ten]) => { if (v(k)) dong(ten, esc(v(k))); });

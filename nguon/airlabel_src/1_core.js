@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.28.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.29.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -1255,7 +1255,7 @@ function chanChot(){
   for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) if (xetCapChong(ds[j], ds[i], gotSnaps, null)) n++;
   if (gotSnaps.length) { pushUndo('chừa khoảng cách giữa các nhãn', gotSnaps); changed(); renderObj(); baoCatXoa(); }
   if (!n) return false;
-  toast(`Chưa chốt được: còn ${n} cặp nhãn khác lớp chồng nhau. Chọn khoét từng cặp rồi chốt lại.`, 'bad', 6000);
+  toast(`Còn ${n} cặp nhãn khác lớp chồng nhau. Chọn khoét từng cặp rồi bấm lại.`, 'bad', 6000);
   setTimeout(hienHoiKhoet, 0);
   return true;
 }

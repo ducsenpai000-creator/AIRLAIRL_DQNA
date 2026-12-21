@@ -1655,7 +1655,8 @@ button.meta-o:hover { border-color: var(--ink); }
 .ws-so .o-chon { width: 1px; padding-right: 0; }
 .ws-so .o-chon input { width: 16px; height: 16px; cursor: pointer; }
 .dqna-luu { display: flex; gap: 8px; }
-.dqna-luu input { flex: 1; min-width: 0; }
+.dqna-luu input { flex: 1; min-width: 0; font-size: 14px; padding: 10px 12px; }
+.dqna-luu input[readonly] { cursor: default; }
 .vd { overflow: hidden; background: var(--bg); }
 .vd-ws { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
 .vd-ws.xem-anh { grid-template-columns: minmax(0, 1fr) 400px; }
@@ -1925,7 +1926,7 @@ dialog.mh-tai { width: min(480px, calc(100vw - 32px)); }
             </div>
           </div>
           <div class="sec" id="roiSec" hidden>
-            <h3>Ranh giới, đường băng, đường lăn (ROI)</h3>
+            <h3>Ranh giới, đường băng, đường lăn</h3>
             <p class="hint" id="roiMsg">Khoanh ranh giới sân bay, đường băng, đường lăn bằng model ROI. Chạy GPU nếu có, không thì CPU.</p>
             <div class="row"><button class="btn" type="button" id="btnRoiTai" hidden>Tải model ROI</button></div>
             <button class="btn pri" type="button" id="btnRoi" hidden>ROI vẽ sẵn</button>
@@ -1954,15 +1955,15 @@ dialog.mh-tai { width: min(480px, calc(100vw - 32px)); }
             <div class="row"><button class="btn" type="button" id="btnDrawZone">Vẽ ranh giới <kbd>S</kbd></button><span class="hint" id="zoneInfo"></span></div>
           </div>
           <div class="sec">
-            <h3>Kiểm tra và chốt</h3>
+            <h3>Kiểm tra chồng lấn và QC</h3>
             <dl class="kv" id="qcKv"></dl>
             <label class="tg" id="revAllRow"><input type="checkbox" id="revAll"><span>Đã rà mọi lớp</span></label>
-            <div class="row"><button class="btn" type="button" id="btnQC">Kiểm tra QC</button><button class="btn pri" type="button" id="btnFinal">Chốt ảnh</button></div>
+            <div class="row"><button class="btn pri" type="button" id="btnQC">Kiểm tra QC</button></div>
             <ul class="qc" id="qcList"></ul>
           </div>
           <div class="sec">
             <h3>Xuất</h3>
-            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đã chốt</option><option value="cur">Ảnh đang mở</option></select></label>
+            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đạt QC</option><option value="cur">Ảnh đang mở</option></select></label>
             <label class="f"><span>Mã người gán</span><input type="text" id="outNV" placeholder="Trống: dùng mã ảnh" maxlength="30"></label>
             <button class="btn pri" type="button" id="btnExport">Xuất…</button>
             <pre class="log" id="outLog" hidden></pre>
@@ -1976,7 +1977,7 @@ dialog.mh-tai { width: min(480px, calc(100vw - 32px)); }
                 <li><label class="tg"><input type="checkbox"><span>Mỗi phương tiện một hình chữ nhật xoay</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Đã điền XACMINH cho lớp bắt buộc</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Chỗ chưa rõ đã vào Ignore, có LY_DO</span></label></li>
-                <li><label class="tg"><input type="checkbox"><span>Chốt ảnh không còn lỗi QC, đã xem ảnh xem trước</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Không còn lỗi QC, không còn nhãn chồng nhau, đã xem ảnh xem trước</span></label></li>
               </ul></details>
           </div>
           <div class="sec">
@@ -2896,7 +2897,7 @@ const CRS_VN = {
 
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.28.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.29.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -4151,7 +4152,7 @@ function chanChot(){
   for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) if (xetCapChong(ds[j], ds[i], gotSnaps, null)) n++;
   if (gotSnaps.length) { pushUndo('chừa khoảng cách giữa các nhãn', gotSnaps); changed(); renderObj(); baoCatXoa(); }
   if (!n) return false;
-  toast(`Chưa chốt được: còn ${n} cặp nhãn khác lớp chồng nhau. Chọn khoét từng cặp rồi chốt lại.`, 'bad', 6000);
+  toast(`Còn ${n} cặp nhãn khác lớp chồng nhau. Chọn khoét từng cặp rồi bấm lại.`, 'bad', 6000);
   setTimeout(hienHoiKhoet, 0);
   return true;
 }
@@ -5541,20 +5542,24 @@ async function doExport(){
     toast('Bộ lớp khác chuẩn Quy trình V2 nên không xuất gói nộp. Xem chi tiết ở khung kết quả.', 'bad', 9000); return;
   }
   snapshotCur();
-  let list = [...images.values()].filter(i => i.status === 'Cho_KD1');
-  if (scope === 'cur') list = cur && cur.status === 'Cho_KD1' ? [cur] : [];
-  if (!list.length) { toast(scope === 'cur' ? 'Ảnh đang mở chưa chốt. Chốt ảnh (tab Kiểm tra QC) rồi mới nộp được.' : 'Chưa có ảnh nào đã chốt để nộp.', 'warn'); return; }
+  if (cur && typeof chanChot === 'function' && chanChot()) return;     // ảnh đang mở còn nhãn khác lớp chồng nhau: hỏi khoét trước, rồi xuất lại
+  let list = scope === 'cur' ? (cur ? [cur] : []) : [...images.values()];
+  const boQua = [];                                                      // không còn bước chốt ảnh: mỗi ảnh tự qua kiểm tra QC, ảnh còn lỗi thì không đóng gói
+  list = list.filter(i => { const q = runQC(i, i === cur ? [...feats.values()] : i.feats || []); i.qc = q; if (q.ok) return true; boQua.push(`${i.id}: còn ${q.errors.length} lỗi QC (${q.errors[0].m.slice(0, 80)})`); return false; });
+  if (!list.length) { toast(boQua.length ? 'Chưa xuất được: ảnh còn lỗi QC. Xem tab Kiểm tra QC.' : (scope === 'cur' ? 'Chưa có ảnh đang mở để xuất.' : 'Chưa có ảnh nào để xuất.'), 'warn', 7000); if (boQua.length) { const el = $('#outLog'); el.hidden = false; el.textContent = 'Không xuất:\n- ' + boQua.join('\n- '); } return; }
   let dich;
   try { dich = await chonThuMucLuu(); } catch (err) { toast('Không mở được hộp thoại chọn thư mục: ' + (err.message || err), 'bad', 8000); return; }
   if (!dich) { toast('Đã hủy, chưa xuất gì.'); return; }
   if (cur) await saveCurrent();
   const log = []; let soTep = 0;
+  if (boQua.length) log.push('Bỏ qua ' + boQua.length + ' ảnh còn lỗi QC:\n  - ' + boQua.join('\n  - '));
   if (lech.luu_y.length) log.push(`Lưu ý: màu hoặc tên hiển thị của ${lech.luu_y.length} lớp khác chuẩn V2 (${lech.luu_y.slice(0, 4).join(', ')}${lech.luu_y.length > 4 ? '…' : ''}): dữ liệu nhãn và mask vẫn đúng chuẩn, chỉ ảnh xem trước và màu trong QGIS khác.`);
   if (+prefs.outCrs) log.push(`Lưu ý: đang bật đổi hệ tọa độ khi xuất sang EPSG:${prefs.outCrs} (Cài đặt). Mọi người trong nhóm cần cùng cài đặt này thì gói mới giống nhau.`);
   let nop = 0;
   try {
     for (let k = 0; k < list.length; k++) {
       const img = list[k], nv = nvChung || img.id;
+      if (img.status !== 'Cho_KD1') { img.status = 'Cho_KD1'; img.finalized = nowISO(); }      // đã qua QC và được đóng gói thì coi là hoàn tất
       busy(`Đang đóng gói ${img.id}`, k / list.length, `${k + 1}/${list.length}`); await tick();
       const recs = img.feats || [];
       const canvas = await pixelsOf(img);
@@ -6596,7 +6601,7 @@ const GUIDE_CODES = Object.keys(GUIDE).slice(0, 26);
 const sampleUrl = code => { const k = GUIDE_CODES.indexOf(code); return k < 0 ? null : `mau/${String(k + 1).padStart(2, '0')}_${code}.jpg`; };
 const RULES = [
   'Mỗi ảnh là một thư mục, một gói nộp; không đổi tên, không xoá riêng file nào của shapefile.',
-  'Khai báo vùng sân bay trước khi chốt: vẽ polygon SanBay, hoặc chọn toàn trong, toàn ngoài.',
+  'Khai báo vùng sân bay trước khi xuất: vẽ polygon SanBay, hoặc chọn toàn trong, toàn ngoài.',
   'Rà đủ 16 lớp; lớp không có đối tượng thì để trống.',
   'Bề mặt, công trình, lớp phủ vẽ polygon bám ranh giới nhìn thấy.',
   'Máy bay, UAV, xe vẽ hình chữ nhật xoay ôm sát, mỗi phương tiện một khung.',
@@ -6604,7 +6609,7 @@ const RULES = [
   'Không đoán: chỗ chưa xác định được đưa vào Ignore và ghi lý do (LY_DO); nhà chưa rõ công năng dùng NhaKhac.',
   'Lớp cần bằng chứng phải điền XACMINH cho từng đối tượng.',
   'Không vẽ VungNen; chương trình tự tính.',
-  'Sửa nhãn sau khi nộp thì phải chốt lại và nộp với nhãn lô mới (ví dụ B01_v02).',
+  'Sửa nhãn sau khi nộp thì phải xuất lại và nộp với nhãn lô mới (ví dụ B01_v02).',
 ];
 /* Nhóm A/B/C chỉ là mức độ thường gặp của đối tượng (Quy trình V2, Bảng 1). Không phải thứ tự vẽ: thứ tự đè nhau khi tạo mask theo TẦNG 1–4. */
 const NHOM_TEN = {A: 'A · phổ biến', B: 'B · có thể xuất hiện', C: 'C · đặc thù'};
@@ -7804,8 +7809,6 @@ function renderQC(){
   const q = cur.qc;
   kv.innerHTML = `<dt>Trạng thái</dt><dd>${esc(STATUS_NAME[statusShown(cur)] || cur.status)}</dd><dt>Kiểm lần cuối</dt><dd>${q ? new Date(q.at).toLocaleTimeString('vi-VN') + (q.cu ? ' (đã sửa sau đó)' : '') : 'chưa kiểm'}</dd>
     ${q ? `<dt>Kết quả</dt><dd>${q.errors.length} lỗi · ${q.warnings.length} cảnh báo</dd>` : ''}`;
-  $('#btnFinal').disabled = cur.status === 'Cho_KD1';
-  $('#btnFinal').textContent = cur.status === 'Cho_KD1' ? 'Đã chốt' : 'Chốt ảnh';
   $('#qcList').innerHTML = q ? [...q.errors.map(e => ['err', 'LỖI', e]), ...q.warnings.map(e => ['wrn', 'CẢNH BÁO', e])]
     .map(([k, lv, e]) => `<li class="${k}" ${e.fid ? `data-fid="${e.fid}"` : ''}><span class="lv">${lv}</span><span>${esc(e.m)}</span></li>`).join('')
     || '<li class="hint">Không có lỗi hay cảnh báo nào.</li>' : '';
@@ -7958,7 +7961,7 @@ function applyTheme(){
   document.body.classList.toggle('anim', !!prefs.anim);
 }
 
-/* ============================== Chốt ảnh ============================== */
+/* ============================== Kiểm tra QC (không còn bước chốt ảnh: xuất tự kiểm tra từng ảnh) ============================== */
 function doQC(){
   if (!cur) return null;
   snapshotCur();
@@ -7966,16 +7969,6 @@ function doQC(){
   renderQC(); persistState(cur);
   return cur.qc;
 }
-function finalize(){
-  if (typeof chanChot === 'function' && chanChot()) return;          // còn nhãn chưa hợp lệ để chốt thì dừng
-  const q = doQC(); if (!q) return;
-  if (!q.ok) { toast(`Chưa chốt được: còn ${q.errors.length} lỗi QC. Sửa các mục màu đỏ rồi chốt lại.`, 'bad', 6000); return; }
-  cur.status = 'Cho_KD1'; cur.finalized = nowISO();
-  cur.history.push({t: cur.finalized, su_kien: 'chot_anh', canh_bao: q.warnings.length, phut_gan: cur.minutes});
-  saveCurrent(); renderAll();
-  toast(`Đã chốt ${cur.id}${q.warnings.length ? ` (${q.warnings.length} cảnh báo để KD1 xem)` : ''}. Đóng gói ở mục Xuất bên dưới.`, 'ok', 6000);
-}
-
 /* ============================== Lớp: thêm, sửa, đổi bộ lớp ============================== */
 let editingCls = null;
 /* Màu chuẩn của lớp theo bộ lớp gốc (V2: đúng màu ô STT trong Hướng dẫn nhanh cho người gán nhãn). */
@@ -8272,8 +8265,7 @@ $('#zoneSeg').addEventListener('click', e => {
   if (cur.zone === 'polygon' && ![...feats.values()].some(r => r.cls === ZONE_CLS)) setTool('sanbay');
 });
 $('#btnDrawZone').addEventListener('click', () => setTool('sanbay'));
-$('#btnQC').addEventListener('click', () => { const q = doQC(); if (q) toast(q.ok ? `QC đạt: ${q.warnings.length} cảnh báo.` : `QC: ${q.errors.length} lỗi, ${q.warnings.length} cảnh báo.`, q.ok ? 'ok' : 'warn'); });
-$('#btnFinal').addEventListener('click', finalize);
+$('#btnQC').addEventListener('click', () => { if (typeof chanChot === 'function' && chanChot()) return; const q = doQC(); if (q) toast(q.ok ? `QC đạt: ${q.warnings.length} cảnh báo.` : `QC: ${q.errors.length} lỗi, ${q.warnings.length} cảnh báo.`, q.ok ? 'ok' : 'warn'); });
 $('#qcList').addEventListener('click', e => {
   const li = e.target.closest('[data-fid]'); if (!li) return;
   const r = feats.get(+li.dataset.fid); if (!r) return;
@@ -8853,27 +8845,35 @@ const KenhAnh = (() => {
 
 /* ============================== Model ROI sân bay (airport_roi_onnx, bench_v1) ==============================
    Khoanh ranh giới sân bay + đường băng + đường lăn. Model ~460 MB tải một lần (nút "Tải model ROI", app_server.py/roi_model.py), chạy bằng Python
-   của AeroField (GPU nếu có, không thì CPU). Gửi ảnh đang mở lên máy chủ cục bộ (/api/al/roi), nhận toạ độ pixel, vào như AI vẽ sẵn
+   riêng tải kèm model (GPU DirectML nếu có, không thì CPU). Gửi ảnh đang mở lên máy chủ cục bộ (/api/al/roi), nhận toạ độ pixel, vào như AI vẽ sẵn
    (src 'ai', ghi chú "[ROI model] cần rà"), một bước hoàn tác; lần chạy sau thay vùng ROI cũ chưa sửa tay. */
-const ROI = {busy: false, info: null, timer: null};
+const ROI = {busy: false, info: null, timer: null, daTuTai: false, truoc: ''};
 async function roiTai(){
   clearTimeout(ROI.timer);
   if (!(typeof IN_APP !== 'undefined' && IN_APP)) return;
   try { ROI.info = await (await fetch('/api/app/roi', {cache: 'no-store'})).json(); } catch { ROI.info = null; }
   renderRoi();
-  if (ROI.info?.trang_thai === 'dang_tai') ROI.timer = setTimeout(roiTai, 1500);
+  const i = ROI.info;
+  if (i?.trang_thai === 'dang_tai') ROI.timer = setTimeout(roiTai, 1500);
+  /* Máy chưa có model/Python ROI thì tự tải một lần khi mở app (duyệt thư mục cũ trước, có sẵn thì khỏi tải); tải xong thì tự chạy ROI cho ảnh đang mở, không hỏi. */
+  else if (i && i.co_the_tai && !i.co && i.trang_thai === 'chua_tai' && !ROI.daTuTai && !(window.AIRLABEL_APP && window.AIRLABEL_APP.khong_tu_tai_roi)) { ROI.daTuTai = true; roiBatDauTai(); }
+  if (ROI.truoc === 'dang_tai' && i?.trang_thai === 'co') {
+    toast('Model ROI đã sẵn sàng.', 'good', 5000);
+    if (cur && !ROI.busy) runRoi();
+  }
+  ROI.truoc = i?.trang_thai || '';
 }
 function renderRoi(){
   const s = document.getElementById('roiSec'), i = ROI.info; if (!s) return;
-  if (!i || i.trang_thai === 'khong_ho_tro' || !i.co_python) { s.hidden = true; return; }      // không có Python chạy model thì không hiện khung ROI
+  if (!i || i.trang_thai === 'khong_ho_tro' || !i.co_the_tai) { s.hidden = true; return; }      // máy không có Python và cũng không có gói Python để tải thì không hiện khung ROI
   s.hidden = false;
   const msg = document.getElementById('roiMsg'), bt = document.getElementById('btnRoi'), tai = document.getElementById('btnRoiTai');
-  const co = !!i.co_model;
+  const co = !!i.co;
   tai.hidden = co || i.trang_thai === 'dang_tai'; bt.hidden = !co;
   bt.disabled = !cur || ROI.busy || !i.co_python;
   if (i.trang_thai === 'dang_tai') msg.textContent = `Đang tải model ROI… ${i.phan_tram || 0}%`;
   else if (i.trang_thai === 'loi') { msg.textContent = i.loi || 'Chưa tải được model ROI.'; tai.textContent = 'Thử lại'; }
-  else if (!co) { msg.textContent = `Cần tải model ROI một lần (~${i.dung_luong_mb || 460} MB).`; tai.textContent = 'Tải model ROI'; }
+  else if (!co) { msg.textContent = `Cần tải model ROI một lần (~${i.dung_luong_mb || 560} MB, gồm cả Python chạy model).`; tai.textContent = 'Tải model ROI'; }
   else msg.textContent = 'Khoanh ranh giới sân bay, đường băng, đường lăn. Chạy GPU nếu có, không thì CPU.';
 }
 async function roiBatDauTai(){
@@ -8919,7 +8919,7 @@ async function runRoi(){
     img.history.push({t: nowISO(), su_kien: 'ai_ve_san', model: 'ROI bench_v1', so_vung: n + (zoneMade ? 1 : 0), bo_xu_ly: j.bo_xu_ly || null});
     changedByAI(); renderAll();
     toast(`Model ROI: ${zoneMade ? 'có ranh giới sân bay, ' : (zp.length ? 'ảnh đã có ranh giới nên không vẽ thêm, ' : 'không tìm thấy sân bay, ')}${n} dải đường băng/đường lăn, `
-      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsd ? '' : ' (chưa biết m/px nên chạy 4 mức)'}. Độ lưỡng lự ${j.uncertain_pct ?? '?'}%. Rà và sửa trước khi chốt.`, n || zoneMade ? 'ok' : 'warn', 10000);
+      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsd ? '' : ' (chưa biết m/px nên chạy 4 mức)'}. Độ lưỡng lự ${j.uncertain_pct ?? '?'}%. Rà và sửa trước khi xuất.`, n || zoneMade ? 'ok' : 'warn', 10000);
   } catch (err) {
     toast('Model ROI lỗi: ' + (err.message || err), 'bad', 10000);
   } finally { busy(null); ROI.busy = false; renderRoi(); }
@@ -9707,7 +9707,7 @@ const DQNA = (() => {
           <select id="dqNhay"><option value="">Không</option></select><p id="dqNguonTin"></p>
           <input type="checkbox" id="dqGiuTen" checked><input id="dqTienTo" value="DQNA"></div>
         ${noiLuu ? `<h3>Nơi lưu dữ liệu</h3>
-        <div class="dqna-luu"><input id="dqDuong" value="${esc(noiLuu.duong)}" spellcheck="false" autocomplete="off" aria-label="Thư mục lưu dữ liệu">${noiLuu.chon ? '<button class="btn sm" type="button" id="dqChon">Chọn thư mục…</button>' : ''}</div>
+        <div class="dqna-luu"><input id="dqDuong" value="${esc(noiLuu.duong)}" spellcheck="false" autocomplete="off" aria-label="Thư mục lưu dữ liệu"${noiLuu.chon ? ' readonly' : ''}>${noiLuu.chon ? '<button class="btn" type="button" id="dqChon">Chọn thư mục…</button>' : ''}</div>
         <p class="hint">Thư mục này chứa <b>dqna_anh.csv</b> và mỗi ảnh một thư mục riêng (ảnh .tif và metadata), tự cập nhật khi dữ liệu đổi.</p>` : ''}
         ${thieu.length ? `<h3>Bổ sung tọa độ</h3>
         <p class="hint">Vĩ độ, kinh độ có chữ <b>(giả)</b> là số tool tự điền. Biết vị trí thật thì gõ đè lên; để nguyên cũng được, không cần nhập GSD.</p>
@@ -9732,14 +9732,17 @@ const DQNA = (() => {
       const boGia = i => { if (!i?.dataset.gia) return; delete i.dataset.gia; i.nextElementSibling?.remove(); };      // đã thay bằng số thật thì bỏ chữ (giả)
       dlg.querySelector('tbody')?.addEventListener('input', e => { if (e.target.dataset.k === 'a' || e.target.dataset.k === 'b') { delete e.target.closest('tr').dataset.sb; boGia(e.target); } });   // sửa tay thì không còn là tọa độ sân bay
       const dong = v => { dlg.close(); dlg.remove(); done(v); };
-      q('#dqChon')?.addEventListener('click', async () => {
-        const nut = q('#dqChon'); nut.disabled = true;
+      /* Cửa sổ chọn thư mục của Windows chỉ mở khi người dùng bấm nút; Hủy thì giữ thư mục đang dùng. */
+      let dangChon = false;
+      const moChon = async () => {
+        if (dangChon) return; dangChon = true; q('#dqOk').disabled = true; q('#dqChon').disabled = true; q('#dqLoi').textContent = '';
         try {
           const r = await fetch('/api/dqna/csv/chon', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({duong: q('#dqDuong').value.trim()})});
           const j = await r.json(); if (!r.ok) throw new Error(j.loi); if (j.duong) q('#dqDuong').value = j.duong;
-        } catch (e) { q('#dqLoi').textContent = 'Không mở được hộp chọn thư mục, hãy gõ đường dẫn vào ô. ' + (e.message || ''); }
-        nut.disabled = false;
-      });
+        } catch (e) { q('#dqDuong').readOnly = false; q('#dqLoi').textContent = 'Không mở được cửa sổ chọn thư mục, hãy gõ đường dẫn vào ô. ' + (e.message || ''); }
+        dangChon = false; q('#dqOk').disabled = false; q('#dqChon').disabled = false;
+      };
+      q('#dqChon')?.addEventListener('click', moChon);
       q('#dqHuy').addEventListener('click', () => dong(null));
       dlg.addEventListener('cancel', e => { e.preventDefault(); dong(null); });
       q('#dqOk').addEventListener('click', async () => {
@@ -10231,7 +10234,7 @@ const DQNA = (() => {
     if (v('gsd_m')) dong('GSD', `<span class="mono">${esc(v('gsd_m'))}</span> m/pixel${hangGsd(v('gsd_m')) ? ` · <b>${hangGsd(v('gsd_m'))[1]}</b>` : ''}${v('nguon_gsd') ? ` <span class="muted">(${v('nguon_gsd') === 'file' ? 'theo file' : v('nguon_gsd') === 'nhap_tay' ? 'nhập tay' : esc(v('nguon_gsd'))})</span>` : ''}`);
     else if (v('gsd_uoc_luong_m')) dong('GSD (ước lượng)', `<span class="mono">${esc(v('gsd_uoc_luong_m'))}</span> m/pixel (±${esc(v('gsd_uoc_sai_so_m'))})${hangGsd(v('gsd_uoc_luong_m')) ? ` · <b>${hangGsd(v('gsd_uoc_luong_m'))[1]}</b>` : ''}`);
     if (!coGeo) dong('Hệ tọa độ', 'NaN');
-    dong('Sân bay gần nhất', `<b>${esc(hoacNaN(r.ma_icao))}</b> ${esc(hoacNaN(r.ten_san_bay))}${v('khoang_cach_san_bay_km') ? ` · ${esc(v('khoang_cach_san_bay_km'))} km` : ''}`);
+    dong('Tên sân bay', `<b>${esc(hoacNaN(r.ten_san_bay))}</b>${v('khoang_cach_san_bay_km') ? ` · ${esc(v('khoang_cach_san_bay_km'))} km` : ''}`);
     if (v('tam_lat')) dong('Tâm ảnh', `${esc(v('tam_lat'))}${duoiGia(r)}, ${esc(v('tam_lon'))}${duoiGia(r)}`);
     if (v('quoc_gia')) dong('Quốc gia', esc(v('quoc_gia')));
     NHAP_THIEU.forEach(([k, ten]) => { if (v(k)) dong(ten, esc(v(k))); });

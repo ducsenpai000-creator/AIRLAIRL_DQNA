@@ -476,20 +476,24 @@ async function doExport(){
     toast('Bộ lớp khác chuẩn Quy trình V2 nên không xuất gói nộp. Xem chi tiết ở khung kết quả.', 'bad', 9000); return;
   }
   snapshotCur();
-  let list = [...images.values()].filter(i => i.status === 'Cho_KD1');
-  if (scope === 'cur') list = cur && cur.status === 'Cho_KD1' ? [cur] : [];
-  if (!list.length) { toast(scope === 'cur' ? 'Ảnh đang mở chưa chốt. Chốt ảnh (tab Kiểm tra QC) rồi mới nộp được.' : 'Chưa có ảnh nào đã chốt để nộp.', 'warn'); return; }
+  if (cur && typeof chanChot === 'function' && chanChot()) return;     // ảnh đang mở còn nhãn khác lớp chồng nhau: hỏi khoét trước, rồi xuất lại
+  let list = scope === 'cur' ? (cur ? [cur] : []) : [...images.values()];
+  const boQua = [];                                                      // không còn bước chốt ảnh: mỗi ảnh tự qua kiểm tra QC, ảnh còn lỗi thì không đóng gói
+  list = list.filter(i => { const q = runQC(i, i === cur ? [...feats.values()] : i.feats || []); i.qc = q; if (q.ok) return true; boQua.push(`${i.id}: còn ${q.errors.length} lỗi QC (${q.errors[0].m.slice(0, 80)})`); return false; });
+  if (!list.length) { toast(boQua.length ? 'Chưa xuất được: ảnh còn lỗi QC. Xem tab Kiểm tra QC.' : (scope === 'cur' ? 'Chưa có ảnh đang mở để xuất.' : 'Chưa có ảnh nào để xuất.'), 'warn', 7000); if (boQua.length) { const el = $('#outLog'); el.hidden = false; el.textContent = 'Không xuất:\n- ' + boQua.join('\n- '); } return; }
   let dich;
   try { dich = await chonThuMucLuu(); } catch (err) { toast('Không mở được hộp thoại chọn thư mục: ' + (err.message || err), 'bad', 8000); return; }
   if (!dich) { toast('Đã hủy, chưa xuất gì.'); return; }
   if (cur) await saveCurrent();
   const log = []; let soTep = 0;
+  if (boQua.length) log.push('Bỏ qua ' + boQua.length + ' ảnh còn lỗi QC:\n  - ' + boQua.join('\n  - '));
   if (lech.luu_y.length) log.push(`Lưu ý: màu hoặc tên hiển thị của ${lech.luu_y.length} lớp khác chuẩn V2 (${lech.luu_y.slice(0, 4).join(', ')}${lech.luu_y.length > 4 ? '…' : ''}): dữ liệu nhãn và mask vẫn đúng chuẩn, chỉ ảnh xem trước và màu trong QGIS khác.`);
   if (+prefs.outCrs) log.push(`Lưu ý: đang bật đổi hệ tọa độ khi xuất sang EPSG:${prefs.outCrs} (Cài đặt). Mọi người trong nhóm cần cùng cài đặt này thì gói mới giống nhau.`);
   let nop = 0;
   try {
     for (let k = 0; k < list.length; k++) {
       const img = list[k], nv = nvChung || img.id;
+      if (img.status !== 'Cho_KD1') { img.status = 'Cho_KD1'; img.finalized = nowISO(); }      // đã qua QC và được đóng gói thì coi là hoàn tất
       busy(`Đang đóng gói ${img.id}`, k / list.length, `${k + 1}/${list.length}`); await tick();
       const recs = img.feats || [];
       const canvas = await pixelsOf(img);

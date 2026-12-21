@@ -33,7 +33,7 @@ const GUIDE_CODES = Object.keys(GUIDE).slice(0, 26);
 const sampleUrl = code => { const k = GUIDE_CODES.indexOf(code); return k < 0 ? null : `mau/${String(k + 1).padStart(2, '0')}_${code}.jpg`; };
 const RULES = [
   'Mỗi ảnh là một thư mục, một gói nộp; không đổi tên, không xoá riêng file nào của shapefile.',
-  'Khai báo vùng sân bay trước khi chốt: vẽ polygon SanBay, hoặc chọn toàn trong, toàn ngoài.',
+  'Khai báo vùng sân bay trước khi xuất: vẽ polygon SanBay, hoặc chọn toàn trong, toàn ngoài.',
   'Rà đủ 16 lớp; lớp không có đối tượng thì để trống.',
   'Bề mặt, công trình, lớp phủ vẽ polygon bám ranh giới nhìn thấy.',
   'Máy bay, UAV, xe vẽ hình chữ nhật xoay ôm sát, mỗi phương tiện một khung.',
@@ -41,7 +41,7 @@ const RULES = [
   'Không đoán: chỗ chưa xác định được đưa vào Ignore và ghi lý do (LY_DO); nhà chưa rõ công năng dùng NhaKhac.',
   'Lớp cần bằng chứng phải điền XACMINH cho từng đối tượng.',
   'Không vẽ VungNen; chương trình tự tính.',
-  'Sửa nhãn sau khi nộp thì phải chốt lại và nộp với nhãn lô mới (ví dụ B01_v02).',
+  'Sửa nhãn sau khi nộp thì phải xuất lại và nộp với nhãn lô mới (ví dụ B01_v02).',
 ];
 /* Nhóm A/B/C chỉ là mức độ thường gặp của đối tượng (Quy trình V2, Bảng 1). Không phải thứ tự vẽ: thứ tự đè nhau khi tạo mask theo TẦNG 1–4. */
 const NHOM_TEN = {A: 'A · phổ biến', B: 'B · có thể xuất hiện', C: 'C · đặc thù'};

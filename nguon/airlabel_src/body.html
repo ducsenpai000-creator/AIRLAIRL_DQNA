@@ -192,7 +192,7 @@
             </div>
           </div>
           <div class="sec" id="roiSec" hidden>
-            <h3>Ranh giới, đường băng, đường lăn (ROI)</h3>
+            <h3>Ranh giới, đường băng, đường lăn</h3>
             <p class="hint" id="roiMsg">Khoanh ranh giới sân bay, đường băng, đường lăn bằng model ROI. Chạy GPU nếu có, không thì CPU.</p>
             <div class="row"><button class="btn" type="button" id="btnRoiTai" hidden>Tải model ROI</button></div>
             <button class="btn pri" type="button" id="btnRoi" hidden>ROI vẽ sẵn</button>
@@ -221,15 +221,15 @@
             <div class="row"><button class="btn" type="button" id="btnDrawZone">Vẽ ranh giới <kbd>S</kbd></button><span class="hint" id="zoneInfo"></span></div>
           </div>
           <div class="sec">
-            <h3>Kiểm tra và chốt</h3>
+            <h3>Kiểm tra chồng lấn và QC</h3>
             <dl class="kv" id="qcKv"></dl>
             <label class="tg" id="revAllRow"><input type="checkbox" id="revAll"><span>Đã rà mọi lớp</span></label>
-            <div class="row"><button class="btn" type="button" id="btnQC">Kiểm tra QC</button><button class="btn pri" type="button" id="btnFinal">Chốt ảnh</button></div>
+            <div class="row"><button class="btn pri" type="button" id="btnQC">Kiểm tra QC</button></div>
             <ul class="qc" id="qcList"></ul>
           </div>
           <div class="sec">
             <h3>Xuất</h3>
-            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đã chốt</option><option value="cur">Ảnh đang mở</option></select></label>
+            <label class="f"><span>Ảnh xuất</span><select id="outScope"><option value="final">Mọi ảnh đạt QC</option><option value="cur">Ảnh đang mở</option></select></label>
             <label class="f"><span>Mã người gán</span><input type="text" id="outNV" placeholder="Trống: dùng mã ảnh" maxlength="30"></label>
             <button class="btn pri" type="button" id="btnExport">Xuất…</button>
             <pre class="log" id="outLog" hidden></pre>
@@ -243,7 +243,7 @@
                 <li><label class="tg"><input type="checkbox"><span>Mỗi phương tiện một hình chữ nhật xoay</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Đã điền XACMINH cho lớp bắt buộc</span></label></li>
                 <li><label class="tg"><input type="checkbox"><span>Chỗ chưa rõ đã vào Ignore, có LY_DO</span></label></li>
-                <li><label class="tg"><input type="checkbox"><span>Chốt ảnh không còn lỗi QC, đã xem ảnh xem trước</span></label></li>
+                <li><label class="tg"><input type="checkbox"><span>Không còn lỗi QC, không còn nhãn chồng nhau, đã xem ảnh xem trước</span></label></li>
               </ul></details>
           </div>
           <div class="sec">

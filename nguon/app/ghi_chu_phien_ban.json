@@ -1,4 +1,8 @@
 {
+ "1.29.0": [
+  "AirLabel DQNA 1.29.0: nút Chọn thư mục trong hộp Nhận ảnh mở cửa sổ chọn thư mục của Windows.",
+  "Model ROI trở lại: app duyệt máy trước, đã có model và Python thì dùng luôn, chưa có thì tự tải một lần (khoảng 550 MB, cần Internet) rồi tự chạy ROI cho ảnh đang mở."
+ ],
  "1.28.0": [
   "AirLabel DQNA 1.28.0: thư mục dữ liệu có thư mục riêng cho từng ảnh; mã ảnh là số thứ tự; 16 lớp nhãn; phần Xuất gộp vào tab Kiểm tra QC; bỏ nút thêm ảnh ở tab Gán nhãn; tab Chốt ảnh đổi tên Kiểm tra QC; cột Nhạy cảm đổi tên Khu vực; bỏ phần điền cho mọi ảnh khi nhận; sai số GSD một chữ số thập phân; sửa ảnh nhỏ không hiện sau khi thêm ảnh."
  ],

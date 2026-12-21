@@ -745,7 +745,8 @@ button.meta-o:hover { border-color: var(--ink); }
 .ws-so .o-chon { width: 1px; padding-right: 0; }
 .ws-so .o-chon input { width: 16px; height: 16px; cursor: pointer; }
 .dqna-luu { display: flex; gap: 8px; }
-.dqna-luu input { flex: 1; min-width: 0; }
+.dqna-luu input { flex: 1; min-width: 0; font-size: 14px; padding: 10px 12px; }
+.dqna-luu input[readonly] { cursor: default; }
 .vd { overflow: hidden; background: var(--bg); }
 .vd-ws { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
 .vd-ws.xem-anh { grid-template-columns: minmax(0, 1fr) 400px; }

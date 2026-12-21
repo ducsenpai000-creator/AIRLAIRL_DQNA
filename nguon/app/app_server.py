@@ -102,18 +102,69 @@ def dong_bo_thu_muc(hang, xoa):
     return bo_qua
 
 
+MA_CHON_THU_MUC = r"""
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class DqnaChon {
+  [ComImport, Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")] class FOD {}
+  [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IShellItem {
+    void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
+    void GetParent(out IShellItem ppsi);
+    void GetDisplayName(uint sigdn, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+    void GetAttributes(uint mask, out uint attr);
+    void Compare(IShellItem psi, uint hint, out int order);
+  }
+  [ComImport, Guid("42F85136-DB7E-439C-85F1-E4075D135FC8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+  interface IFD {
+    [PreserveSig] int Show(IntPtr owner);
+    void SetFileTypes(uint n, IntPtr p); void SetFileTypeIndex(uint i); void GetFileTypeIndex(out uint i);
+    void Advise(IntPtr p, out uint c); void Unadvise(uint c);
+    void SetOptions(uint o); void GetOptions(out uint o);
+    void SetDefaultFolder(IShellItem s); void SetFolder(IShellItem s); void GetFolder(out IShellItem s);
+    void GetCurrentSelection(out IShellItem s);
+    void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string n); void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string n);
+    void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string t);
+    void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string t);
+    void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string t);
+    void GetResult(out IShellItem s);
+  }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+  static extern void SHCreateItemFromParsingName(string path, IntPtr pbc, ref Guid riid, out IShellItem item);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  public static string Chon(string dau, string tieuDe) {
+    var d = (IFD)new FOD(); uint o; d.GetOptions(out o); d.SetOptions(o | 0x20 | 0x40 | 0x800);   // chọn thư mục, chỉ hệ thống tệp, đường dẫn phải tồn tại
+    d.SetTitle(tieuDe); d.SetOkButtonLabel("Chọn thư mục");
+    try { var g = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"); IShellItem it; SHCreateItemFromParsingName(dau, IntPtr.Zero, ref g, out it); d.SetFolder(it); } catch {}
+    if (d.Show(GetForegroundWindow()) != 0) return "";
+    IShellItem kq; d.GetResult(out kq); string p; kq.GetDisplayName(0x80058000, out p); return p;
+  }
+}
+"@
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+[Console]::Write([DqnaChon]::Chon($env:DQNA_DAU, 'Chọn thư mục lưu dữ liệu AirLabel DQNA'))
+"""
+
+
 def chon_thu_muc(dau):
     """Mở hộp chọn thư mục của hệ điều hành; trả về '' nếu người dùng bấm Hủy."""
+    gia = os.environ.get("AIRLABEL_CHON_THU_MUC_THU")                # chỉ để thử tự động: coi như người dùng đã chọn thư mục này
+    if gia:
+        return str(dau) if gia == "=" else gia
     env = dict(os.environ, DQNA_DAU=str(dau))
     if sys.platform == "win32":
-        ma = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; "
-              "$f=New-Object System.Windows.Forms.Form; $f.TopMost=$true; $d=New-Object System.Windows.Forms.FolderBrowserDialog; "
-              "$d.Description='Chọn thư mục lưu dữ liệu (dqna_anh.csv)'; $d.SelectedPath=$env:DQNA_DAU; "
-              "if($d.ShowDialog($f) -eq 'OK'){[Console]::Write($d.SelectedPath)}")
-        lenh, them = ["powershell.exe", "-NoProfile", "-STA", "-Command", ma], {"creationflags": 0x08000000}
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".ps1", delete=False, encoding="utf-8-sig") as f:       # BOM để PowerShell đọc đúng chữ tiếng Việt
+            f.write(MA_CHON_THU_MUC)
+        lenh, them = ["powershell.exe", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-File", f.name], {"creationflags": 0x08000000}
     else:
         lenh, them = ["osascript", "-e", 'POSIX path of (choose folder with prompt "Chọn thư mục lưu dữ liệu")'], {}
-    r = subprocess.run(lenh, env=env, capture_output=True, timeout=900, **them)
+    try:
+        r = subprocess.run(lenh, env=env, capture_output=True, timeout=900, **them)
+    finally:
+        if sys.platform == "win32":
+            Path(f.name).unlink(missing_ok=True)
     return r.stdout.decode("utf-8", "replace").strip()
 
 CSV_KHOA = threading.Lock()
@@ -227,7 +278,7 @@ def page():
     for cdn, local in CDN_TO_VENDOR.items():
         if (APP_DIR / local).is_file():
             html = html.replace(f'src="{cdn}"', f'src="{local}"')
-    boot_data = json.dumps({"phien_ban": PHIEN_BAN, "giao_dien": giao_dien(), "chon_thu_muc": chon_thu_muc_co()}, ensure_ascii=False).replace("<", "\\u003c")
+    boot_data = json.dumps({"phien_ban": PHIEN_BAN, "giao_dien": giao_dien(), "chon_thu_muc": chon_thu_muc_co(), "khong_tu_tai_roi": bool(os.environ.get("AIRLABEL_KHONG_TU_TAI_ROI"))}, ensure_ascii=False).replace("<", "\\u003c")
     boot = f'<script>window.AIRLABEL_APP={boot_data};</script>'
     return ('<!doctype html><html lang="vi"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'

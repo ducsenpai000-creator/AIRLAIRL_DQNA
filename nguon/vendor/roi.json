@@ -5,6 +5,7 @@
  "file": "model.onnx",
  "sha256": "8a664a4ba103165716c9bc5d4377d3d765852a94e0e8f7bed598a6f887d5c18a",
  "kich_thuoc": 483560195,
+ "runtime": {"file": "roi_py_runtime.win.zip", "sha256": "ed70208844948450b6a9283aea1111b67eda2c32766f977de917862a0a22c7dc", "kich_thuoc": 102169806, "may": "win32"},
  "parts": [
   {
    "file": "roi_bench_v1.p1",
