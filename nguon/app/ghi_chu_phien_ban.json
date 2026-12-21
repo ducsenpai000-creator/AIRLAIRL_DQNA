@@ -1,4 +1,7 @@
 {
+ "1.29.1": [
+  "AirLabel DQNA 1.29.1: sửa đường tải model ROI từ kho (máy chưa có model ROI tải được và tự chạy ROI)."
+ ],
  "1.29.0": [
   "AirLabel DQNA 1.29.0: nút Chọn thư mục trong hộp Nhận ảnh mở cửa sổ chọn thư mục của Windows.",
   "Model ROI trở lại: app duyệt máy trước, đã có model và Python thì dùng luôn, chưa có thì tự tải một lần (khoảng 550 MB, cần Internet) rồi tự chạy ROI cho ảnh đang mở."

@@ -3,7 +3,7 @@
   Mô tả ở vendor/roi.json. Đặt tại <gốc>\\roi\\model.onnx, dùng chung mọi phiên bản app.
 - Chạy bằng Python có onnxruntime: <gốc>\\roi\\runtime (gói tải kèm model, onnxruntime-directml) hoặc <gốc>\\roi\\py. Thử GPU trước, lỗi thì chạy lại bằng CPU.
 Các hàm nhận g = globals() của app_server (tránh import vòng khi app_server chạy với -I)."""
-import hashlib, json, os, shutil, subprocess, sys, threading, time
+import hashlib, json, os, shutil, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 
 LOCK = threading.Lock()
@@ -56,10 +56,23 @@ def info(g):
             "loi": TT["loi"] if tt == "loi" else None, "dung_luong_mb": round(con / 1048576)}
 
 
+def _mo(S, ten):
+    """Mở một tệp ROI trong phat_hanh/roi/ của kho phát hành (nhánh cap_nhat.nhanh, mặc định tai-ve); AIRLABEL_NGUON_CAPNHAT chỉ để thử: thư mục giả lập kho."""
+    local = os.environ.get("AIRLABEL_NGUON_CAPNHAT")
+    if local:
+        return open(Path(local) / "phat_hanh" / "roi" / ten, "rb")
+    cfg = S.UPD.cfg; k = cfg.get("cap_nhat") or {}
+    repo = k.get("repo") or cfg.get("repo")
+    if not repo:
+        raise RuntimeError("bản này không có cấu hình cập nhật")
+    url = f"https://raw.githubusercontent.com/{repo}/{k.get('nhanh') or 'tai-ve'}/phat_hanh/roi/{ten}"
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "AirLabelDQNA-roi"}), timeout=60)
+
+
 def _keo(S, ten, out, tien):
     """Tải một tệp trong phat_hanh/roi/ ghi vào out, cập nhật tiến độ chung; trả mã băm sha256 của tệp."""
     hp = hashlib.sha256()
-    with S.UPD._open("phat_hanh/roi/" + ten, timeout=60) as r:
+    with _mo(S, ten) as r:
         while True:
             b = r.read(1 << 20)
             if not b:
