@@ -77,17 +77,37 @@ def _mo(S, ten):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "AirLabelDQNA-roi"}), timeout=60)
 
 
-def _keo(S, ten, out, tien):
-    """Tải một tệp trong phat_hanh/roi/ ghi vào out, cập nhật tiến độ chung; trả mã băm sha256 của tệp."""
-    hp = hashlib.sha256()
+def _keo(S, ten, out, tien, size=None):
+    """Tải một tệp trong phat_hanh/roi/ ghi vào out, cập nhật tiến độ chung; trả mã băm sha256 của tệp. Kết nối đứt giữa chừng (luồng đọc kết thúc sớm) thì báo lỗi, không coi là hết tệp."""
+    hp = hashlib.sha256(); n = 0
     with _mo(S, ten) as r:
         while True:
             b = r.read(1 << 20)
             if not b:
                 break
-            out.write(b); hp.update(b); tien[0] += len(b)
+            out.write(b); hp.update(b); n += len(b); tien[0] += len(b)
             TT["phan_tram"] = min(99, int(tien[0] * 100 / tien[1]))
+    if size and n != size:
+        raise OSError(f"tải thiếu {ten}: nhận {n} / {size} byte")
     return hp.hexdigest()
+
+
+def _tai_tep(S, ten, sha, size, dich, tien, lan=4):
+    """Tải một tệp vào đường dẫn dich, kiểm dung lượng và mã băm; lỗi mạng hoặc sai mã băm thì thử lại tối đa `lan` lần (mạng yếu hay đứt giữa chừng)."""
+    loi = None
+    for i in range(lan):
+        t0 = tien[0]
+        try:
+            with open(dich, "wb") as out:
+                if _keo(S, ten, out, tien, size) == sha:
+                    return
+            loi = RuntimeError("tệp " + ten + " có mã băm không khớp")
+        except Exception as e:
+            loi = e
+        tien[0] = t0                                                # tính lại tiến độ cho lần thử sau
+        S.log("tai", ten, "lan", i + 1, "loi:", repr(loi))
+        time.sleep(2 * (i + 1))
+    raise loi
 
 
 def _tai_runtime(S, rt, tien):
@@ -95,9 +115,7 @@ def _tai_runtime(S, rt, tien):
     goc = S.ROOT / "roi"; tam = goc / "runtime.zip.tai"
     goc.mkdir(parents=True, exist_ok=True)
     try:
-        with open(tam, "wb") as out:
-            if _keo(S, rt["file"], out, tien) != rt["sha256"]:
-                raise RuntimeError("gói Python ROI có mã băm không khớp")
+        _tai_tep(S, rt["file"], rt["sha256"], rt["kich_thuoc"], tam, tien)
         gt = goc / "runtime.tai"
         if gt.exists():
             shutil.rmtree(gt)
@@ -152,20 +170,22 @@ def tai(g):
             _tai_runtime(S, rt, tien)
         for mo in thieu:
             dst = _thu_muc(S) / mo["file"]; dst.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dst.with_name(mo["file"] + ".tai"); hh = hashlib.sha256()
+            tmp = dst.with_name(mo["file"] + ".tai"); mp = dst.with_name(mo["file"] + ".manh"); hh = hashlib.sha256()
             try:
                 with open(tmp, "wb") as out:
-                    class Kep:                                              # ghi ra tệp và băm cả model ghép
-                        def write(self, b): out.write(b); hh.update(b)
-                    for p in mo["parts"]:
-                        if _keo(S, p["file"], Kep(), tien) != p["sha256"]:
-                            raise RuntimeError("mảnh " + p["file"] + " có mã băm không khớp")
+                    for p in mo["parts"]:                                   # mỗi mảnh tải riêng, kiểm mã băm, thử lại nếu hỏng rồi mới ghép vào model
+                        _tai_tep(S, p["file"], p["sha256"], p["kich_thuoc"], mp, tien)
+                        with open(mp, "rb") as f:
+                            for b in iter(lambda: f.read(1 << 22), b""):
+                                out.write(b); hh.update(b)
+                        mp.unlink()
                 if hh.hexdigest() != mo["sha256"]:
                     raise RuntimeError("model ghép xong có mã băm không khớp")
                 os.replace(tmp, dst)
             except BaseException:
-                try: tmp.unlink()
-                except Exception: pass
+                for x in (tmp, mp):
+                    try: x.unlink()
+                    except Exception: pass
                 raise
         TT.update(trang_thai="co", phan_tram=100)
         S.log("da tai model ROI")
