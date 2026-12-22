@@ -1,4 +1,7 @@
 {
+ "1.31.0": [
+  "AirLabel DQNA 1.31.0: đổi hạng GSD: siêu nét dưới 0,6 m, nét 0,6–1,5 m, trung bình 1,5–5 m, ngoài phạm vi trên 5 m (hạng Out nét đổi tên thành Ngoài phạm vi; cột hang_gsd trong CSV tính lại theo mốc mới)."
+ ],
  "1.30.1": [
   "AirLabel DQNA 1.30.1: tải model ROI chịu được mạng yếu: kiểm đủ dung lượng từng mảnh, đứt giữa chừng thì tự tải lại mảnh đó."
  ],

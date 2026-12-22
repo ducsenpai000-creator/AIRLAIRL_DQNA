@@ -2897,7 +2897,7 @@ const CRS_VN = {
 
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.30.1';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.31.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -9204,10 +9204,11 @@ const DQNA_GHI_CHU_BO = /^(GSD từ 1 m trở lên|gần giống ảnh |chỉ s�
 /* Các cột thuộc về tọa độ: lưu lại bản cũ khi định vị tay để bỏ định vị thì trả về đúng như lúc nhận */
 const DQNA_COT_XOA = ['epsg', 'he_toa_do', 'gsd_m', 'goc_trai_tren_x', 'goc_trai_tren_y', 'tam_lat', 'tam_lon', 'ma_icao', 'ten_san_bay', 'quoc_gia', 'khoang_cach_san_bay_km'];   // dienGeo xóa rồi tính lại
 const DQNA_COT_GEO = [...DQNA_COT_XOA, 'trang_thai_metadata', 'nguon_metadata', 'nguon_gsd', 'ghi_chu'];
-/* Hạng GSD (do người dùng chốt, mốc lần 2): siêu nét 0,2–1 m · nét 1–1,5 m · trung bình 1,5–2,5 m · out nét từ 2,5 m trở lên.
-   Mỗi hạng gồm cận dưới, không gồm cận trên ([a, b)): 1 m là nét, 1,5 m là trung bình, 2,5 m là out nét. GSD nhỏ hơn 0,2 m (mịn hơn) vẫn tính siêu nét. Không có GSD: để trống. */
-const DQNA_HANG_GSD = [['sieu_net', 'Siêu nét', 1, '0,2–1 m'], ['net', 'Nét', 1.5, '1–1,5 m'], ['trung_binh', 'Trung bình', 2.5, '1,5–2,5 m'], ['out_net', 'Out nét', Infinity, 'từ 2,5 m']];
-const hangGsd = g => { g = +g; return g > 0 ? DQNA_HANG_GSD.find(h => g < h[2]) : null; };
+/* Hạng GSD (do người dùng chốt, mốc lần 3): siêu nét dưới 0,6 m · nét 0,6–1,5 m · trung bình 1,5–5 m · ngoài phạm vi trên 5 m.
+   Siêu nét và nét gồm cận dưới, không gồm cận trên ([a, b)): 0,6 m là nét, 1,5 m là trung bình. Trung bình gồm cả 5 m; chỉ trên 5 m mới ngoài phạm vi (model ROI chạy ở 2–4 m/px nên ảnh thô hơn 5 m ngoài vùng tool hỗ trợ).
+   Ảnh ngoài phạm vi vẫn được nhận và gán nhãn bình thường. Không có GSD: để trống. */
+const DQNA_HANG_GSD = [['sieu_net', 'Siêu nét', 0.6, 'dưới 0,6 m'], ['net', 'Nét', 1.5, '0,6–1,5 m'], ['trung_binh', 'Trung bình', 5, '1,5–5 m'], ['ngoai_pham_vi', 'Ngoài phạm vi', Infinity, 'trên 5 m']];
+const hangGsd = g => { g = +g; return g > 0 ? DQNA_HANG_GSD.find(h => g === 5 ? h[0] === 'trung_binh' : g < h[2]) : null; };
 /* Sai số dự kiến của GSD ước lượng (±m/px): lấy mức lớn hơn giữa sai số trung vị của mô hình khi đánh giá trên ảnh gốc (lai 22%, nhẹ 55%) và độ lệch giữa các mảnh của chính ảnh đó.
    Không phải sai số đo được so với GSD thật (ảnh không có GSD thật để so). */
 const DQNA_SAI_CHUAN = {lai: 0.22, nhe: 0.55};
@@ -10183,7 +10184,7 @@ const DQNA = (() => {
       dlg.querySelector('.bd').innerHTML = `
       <div class="tk-luoi">
         <section><h3>Tổng quan</h3>${barHTML(T.tong)}</section>
-        <section><h3>Hạng GSD</h3>${barHTML(T.gsd)}<p class="hint">Siêu nét 0,2–1 m · nét 1–1,5 m · trung bình 1,5–2,5 m · out nét từ 2,5 m (cận dưới tính vào hạng). Chuẩn bộ ảnh: dưới 1 m. Đếm mọi ảnh đọc được có GSD.</p></section>
+        <section><h3>Hạng GSD</h3>${barHTML(T.gsd)}<p class="hint">Siêu nét dưới 0,6 m · nét 0,6–1,5 m · trung bình 1,5–5 m · ngoài phạm vi trên 5 m (cận dưới tính vào hạng). Đếm mọi ảnh đọc được có GSD.</p></section>
         <section><h3>Năm chụp</h3>${barHTML(T.nam)}</section>
         <section><h3>Kích thước ảnh</h3>${barHTML(T.mp)}</section>
         <section class="tk-rong"><h3>Theo nguồn ảnh</h3><table class="dqna-bang"><thead><tr><th>Nguồn</th><th>Số ảnh</th><th>GSD trung vị (m)</th><th>Quân sự</th></tr></thead><tbody>${

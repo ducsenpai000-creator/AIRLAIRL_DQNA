@@ -37,7 +37,7 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 | 31 | `trang_thai_gan` | Trạng thái gán nhãn **tại lúc xuất** | `Đang gán`, `Đã chốt`, `Cần sửa`, `AI gán` |
 | 32 | `so_nhan` | Số vùng nhãn **tại lúc xuất** | |
 | 33 | `nguon_gsd` | Nơi lấy GSD | `file` · `georef` · `nhap_tay` |
-| 34 | `hang_gsd` | **Hạng GSD**, tính từ `gsd_m` lúc xuất (cận dưới tính vào hạng) | `sieu_net` 0,2–1 m · `net` 1–1,5 m · `trung_binh` 1,5–2,5 m · `out_net` từ 2,5 m; trống nếu chưa có GSD |
+| 34 | `hang_gsd` | **Hạng GSD**, tính từ `gsd_m` lúc xuất (cận dưới tính vào hạng) | `sieu_net` dưới 0,6 m · `net` 0,6–1,5 m · `trung_binh` 1,5–5 m · `ngoai_pham_vi` trên 5 m; trống nếu chưa có GSD |
 | 35 | `gsd_uoc_luong_m` | **GSD ước lượng** bằng mô hình (tối đa 5 mảnh ở độ phân giải gốc), m/pixel. **Chỉ tham khảo, không thay `gsd_m`**; trống nếu ảnh quá nhỏ, gần như phẳng hoặc không đọc được |
 | 36 | `gsd_uoc_mo_hinh` | Mô hình đã đưa ra con số ở cột trước | `lai` = mô hình lớn (sai số trung vị khoảng 13%, ảnh gốc khoảng 22%) · `nhe` = mô hình nhẹ (khoảng 40%) |
 | 37 | `gsd_uoc_sai_so_m` | Sai số dự kiến của GSD ước lượng (± m/pixel) | Mức lớn hơn giữa sai số trung vị của mô hình trên ảnh gốc (22% với `lai`, 55% với `nhe`) và độ lệch giữa các mảnh của ảnh; không phải sai số đo được so với GSD thật |
@@ -56,14 +56,14 @@ Một dòng cho mỗi ảnh nhận vào (kể cả ảnh không đọc được)
 - Chưa có: cập nhật ngược từ file CSV chỉnh tay; lịch sử phiên bản của sổ.
 
 ## Hạng GSD (`hang_gsd`)
-Tính từ `gsd_m` lúc xuất CSV (không lưu cố định trong sổ), nên đổi GSD (định vị tay, nhập lại) thì hạng đổi theo. Mốc do người dùng chốt (lần 2, thay mốc 0,6 / 1 / 2 m); cận dưới tính vào hạng, cận trên thì không.
+Tính từ `gsd_m` lúc xuất CSV (không lưu cố định trong sổ), nên đổi GSD (định vị tay, nhập lại) thì hạng đổi theo. Mốc do người dùng chốt (lần 3, thay mốc 1 / 1,5 / 2,5 m); cận dưới tính vào hạng, cận trên thì không, riêng 5 m vẫn là trung bình.
 
 | Giá trị | Tên hiển thị | GSD (m/pixel) |
 |---|---|---|
-| `sieu_net` | Siêu nét | từ 0,2 đến dưới 1 (nhỏ hơn 0,2 vẫn là siêu nét) |
-| `net` | Nét | từ 1 đến dưới 1,5 |
-| `trung_binh` | Trung bình | từ 1,5 đến dưới 2,5 |
-| `out_net` | Out nét | từ 2,5 trở lên |
+| `sieu_net` | Siêu nét | dưới 0,6 |
+| `net` | Nét | từ 0,6 đến dưới 1,5 |
+| `trung_binh` | Trung bình | từ 1,5 đến 5 (gồm 5) |
+| `ngoai_pham_vi` | Ngoài phạm vi | trên 5 (vẫn được nhận và gán nhãn) |
 
 Trống nếu ảnh chưa có GSD. Hạng đo độ phân giải mặt đất, không phải độ mờ do lấy nét.
 

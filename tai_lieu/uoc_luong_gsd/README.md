@@ -38,7 +38,7 @@ Bản 1.7.0 có thể cho giá trị vô lý (tới hàng triệu m/pixel) khi m
 - **Hạ mẫu giả lập** khác ảnh thô thật (khác bộ lọc của cảm biến), nên kết quả ở GSD lớn chưa kiểm chứng trên ảnh thô thật.
 - **Đặc trưng phụ thuộc nội dung:** mặt nước, sa mạc, rừng đồng nhất làm GSD bị ước lượng thô hơn thật.
 - **Ảnh bị nén hoặc phóng to** cũng cho kết quả thô hơn GSD ghi, nên chỉ số này gần với "độ chi tiết thực" hơn là GSD.
-- Bộ ảnh của dự án chỉ có GSD 0,2 / 0,3 / 0,6 m nên chưa kiểm được các hạng nét, trung bình, out nét bằng ảnh thật.
+- Bộ ảnh của dự án chỉ có GSD 0,2 / 0,3 / 0,6 m nên chưa kiểm được các hạng trung bình và ngoài phạm vi bằng ảnh thật.
 
 ## Tái huấn luyện
 1. `tao_du_lieu.py` (chạy bằng Python của QGIS có `osgeo`): `python-qgis-ltr.bat tao_du_lieu.py gsd_du_lieu.npz`.
