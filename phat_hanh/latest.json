@@ -1,0 +1,12 @@
+{
+ "phien_ban": "1.31.0",
+ "ghi_chu": [
+  "AirLabel DQNA 1.31.0: đổi hạng GSD: siêu nét dưới 0,6 m, nét 0,6–1,5 m, trung bình 1,5–5 m, ngoài phạm vi trên 5 m (hạng Out nét đổi tên thành Ngoài phạm vi; cột hang_gsd trong CSV tính lại theo mốc mới).",
+  "(Từ bản 1.30.1) AirLabel DQNA 1.30.1: tải model ROI chịu được mạng yếu: kiểm đủ dung lượng từng mảnh, đứt giữa chừng thì tự tải lại mảnh đó.",
+  "(Từ bản 1.30.0) AirLabel DQNA 1.30.0: đổi model ROI sang bản hai pha mới: sau khi khoanh ranh giới sân bay còn vẽ thêm đường băng, đường lăn, sân đỗ và đường giao thông. Model cần biết m/px của ảnh (GSD thật hoặc GSD ước lượng).",
+  "(Từ bản 1.30.0) Máy đã có model ROI cũ sẽ tự tải model mới một lần (khoảng 450 MB, cần Internet); model cũ không bị xóa."
+ ],
+ "tep": "phat_hanh/AirLabel_DQNA_app_1.31.0.zip",
+ "sha256": "3df5502eee03aa97429a0c5352a63f97902e8e3f3726bd2effffe21c2b32989a",
+ "kich_thuoc": 11115391
+}
