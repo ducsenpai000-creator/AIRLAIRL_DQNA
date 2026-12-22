@@ -92,6 +92,7 @@ const DQNA = (() => {
   }
   const luuSo = () => { capNhatMeta(); ghiCsvSau(); return IDB.put('lab', 'dqna_so', {dqna: true, rows: REG.rows}); };
   const dongCua = id => REG.rows.find(r => r.image_id === id);
+  window.dqnaGsdAnh = id => { const r = dongCua(id); const g = +(r && r.gsd_m) || +(r && r.gsd_uoc_luong_m) || 0; return {gsd: g > 0 ? g : 0, uoc: !!r && !(+r.gsd_m) && g > 0}; };     // cho model ROI: GSD thật, không có thì GSD ước lượng
 
   /* ---------- EXIF (JPEG): hãng, máy, ngày chụp, GPS ---------- */
   async function docExif(file){

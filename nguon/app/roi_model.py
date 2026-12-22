@@ -1,6 +1,6 @@
-"""Model ROI sân bay (airport_roi_onnx, bench_v1): khoanh ranh giới sân bay, đường băng, đường lăn.
-- Model (ONNX fp32, ~460 MB) chia nhiều mảnh dưới 100 MB ở phat_hanh/roi/ trong kho (GitHub giới hạn 100 MB/tệp); bấm "Tải model ROI" thì tải, ghép, kiểm mã băm.
-  Mô tả ở vendor/roi.json. Đặt tại <gốc>\\roi\\model.onnx, dùng chung mọi phiên bản app.
+"""Model ROI sân bay hai pha (airport_onnx): khoanh ranh giới sân bay, rồi vẽ đường băng, đường lăn, sân đỗ, đường giao thông trong ranh giới đó. Cần biết m/px của ảnh.
+- Hai model ONNX (phase1_roi.onnx, phase2_classes.onnx, ~226 MB mỗi cái) chia nhiều mảnh dưới 100 MB ở phat_hanh/roi/ trong kho (GitHub giới hạn 100 MB/tệp); bấm "Tải model ROI" thì tải, ghép, kiểm mã băm.
+  Mô tả ở vendor/roi.json. Đặt tại <gốc>\\roi\\, dùng chung mọi phiên bản app. Model bench_v1 cũ (roi\\model.onnx) không dùng nữa nhưng không bị xóa.
 - Chạy bằng Python có onnxruntime: <gốc>\\roi\\runtime (gói tải kèm model, onnxruntime-directml) hoặc <gốc>\\roi\\py. Thử GPU trước, lỗi thì chạy lại bằng CPU.
 Các hàm nhận g = globals() của app_server (tránh import vòng khi app_server chạy với -I)."""
 import hashlib, json, os, shutil, subprocess, sys, threading, time, urllib.request
@@ -30,13 +30,21 @@ def _py(S):
     return S.aero_py(d) if d else None
 
 
-def _model(S):
-    return S.ROOT / "roi" / "model.onnx"
+def _thu_muc(S):
+    return S.ROOT / "roi"
+
+
+def _co_tep(S, mo):
+    f = _thu_muc(S) / mo["file"]
+    return f.is_file() and f.stat().st_size == mo["kich_thuoc"]
+
+
+def _thieu(S, m):
+    return [mo for mo in m["models"] if not _co_tep(S, mo)]
 
 
 def _co_model(S, m):
-    f = _model(S)
-    return f.is_file() and f.stat().st_size == m.get("kich_thuoc")
+    return not _thieu(S, m)
 
 
 def _runtime(m):
@@ -51,7 +59,7 @@ def info(g):
     co_model, py = _co_model(S, m), _py(S); rt = _runtime(m)
     du = bool(co_model and py)
     tt = "co" if du else (TT["trang_thai"] if TT["trang_thai"] in ("dang_tai", "loi") else "chua_tai")
-    con = (0 if co_model else m.get("kich_thuoc") or 0) + (rt["kich_thuoc"] if rt and not py else 0)
+    con = sum(mo["kich_thuoc"] for mo in _thieu(S, m)) + (rt["kich_thuoc"] if rt and not py else 0)
     return {"co": du, "co_model": bool(co_model), "co_python": bool(py), "co_the_tai": bool(py or rt), "trang_thai": tt, "phan_tram": TT["phan_tram"],
             "loi": TT["loi"] if tt == "loi" else None, "dung_luong_mb": round(con / 1048576)}
 
@@ -105,26 +113,28 @@ def _tai_runtime(S, rt, tien):
 
 
 def _model_co_san(S, m):
-    """Duyệt các thư mục cũ tìm model ROI đã có (cùng dung lượng rồi kiểm mã băm); thấy thì chép sang roi/model.onnx, khỏi tải lại."""
-    dst = _model(S)
-    cands = [S.ROOT / "airport_roi_onnx" / "model.onnx", S.ROOT / "roi" / "model_cu.onnx", S.ROOT.parent / "airport_roi_onnx" / "model.onnx"]
-    d = S.aero_dir()
-    if d:
-        cands += [d / "models" / "model.onnx", d.parent / "roi" / "model.onnx"]
-    for c in cands:
-        try:
-            if c.is_file() and c != dst and c.stat().st_size == m.get("kich_thuoc"):
-                hh = hashlib.sha256()
-                with open(c, "rb") as f:
-                    for b in iter(lambda: f.read(1 << 22), b""):
-                        hh.update(b)
-                if hh.hexdigest() == m["sha256"]:
-                    dst.parent.mkdir(parents=True, exist_ok=True)
-                    tmp = dst.with_name("model.onnx.tai"); shutil.copy2(c, tmp); os.replace(tmp, dst)
-                    S.log("model ROI co san, chep tu", str(c)); return True
-        except Exception as e:
-            S.log("duyet model ROI loi:", repr(e))
-    return False
+    """Duyệt các thư mục cũ tìm tệp model ROI đã có (cùng dung lượng rồi kiểm mã băm); thấy thì chép sang roi/, khỏi tải lại."""
+    for mo in _thieu(S, m):
+        dst = _thu_muc(S) / mo["file"]
+        cands = []
+        for g in (S.ROOT, S.ROOT.parent):
+            cands += [g / "airport_onnx" / mo["file"], g / "airport_onnx" / "airport_onnx" / mo["file"], g / "roi" / mo["file"]]
+        d = S.aero_dir()
+        if d:
+            cands += [d / "models" / mo["file"], d.parent / "roi" / mo["file"]]
+        for c in cands:
+            try:
+                if c.is_file() and c != dst and c.stat().st_size == mo["kich_thuoc"]:
+                    hh = hashlib.sha256()
+                    with open(c, "rb") as f:
+                        for b in iter(lambda: f.read(1 << 22), b""):
+                            hh.update(b)
+                    if hh.hexdigest() == mo["sha256"]:
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        tmp = dst.with_name(mo["file"] + ".tai"); shutil.copy2(c, tmp); os.replace(tmp, dst)
+                        S.log("model ROI co san, chep tu", str(c)); break
+            except Exception as e:
+                S.log("duyet model ROI loi:", repr(e))
 
 
 def tai(g):
@@ -135,21 +145,22 @@ def tai(g):
         TT.update(trang_thai="dang_tai", phan_tram=0, loi=None)
         if not _co_model(S, m):
             _model_co_san(S, m)
-        rt = _runtime(m); can_py = bool(rt) and not _py(S); can_mo = not _co_model(S, m)
-        tien = [0, max(1, (rt["kich_thuoc"] if can_py else 0) + (sum(p["kich_thuoc"] for p in m["parts"]) if can_mo else 0))]
+        thieu = _thieu(S, m)
+        rt = _runtime(m); can_py = bool(rt) and not _py(S)
+        tien = [0, max(1, (rt["kich_thuoc"] if can_py else 0) + sum(p["kich_thuoc"] for mo in thieu for p in mo["parts"]))]
         if can_py:
             _tai_runtime(S, rt, tien)
-        if can_mo:
-            dst = _model(S); dst.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dst.with_name("model.onnx.tai"); hh = hashlib.sha256()
+        for mo in thieu:
+            dst = _thu_muc(S) / mo["file"]; dst.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dst.with_name(mo["file"] + ".tai"); hh = hashlib.sha256()
             try:
                 with open(tmp, "wb") as out:
                     class Kep:                                              # ghi ra tệp và băm cả model ghép
                         def write(self, b): out.write(b); hh.update(b)
-                    for p in m["parts"]:
+                    for p in mo["parts"]:
                         if _keo(S, p["file"], Kep(), tien) != p["sha256"]:
                             raise RuntimeError("mảnh " + p["file"] + " có mã băm không khớp")
-                if hh.hexdigest() != m["sha256"]:
+                if hh.hexdigest() != mo["sha256"]:
                     raise RuntimeError("model ghép xong có mã băm không khớp")
                 os.replace(tmp, dst)
             except BaseException:
@@ -230,12 +241,14 @@ def xu_ly(h, q, g):
         tmp.mkdir(parents=True); (tmp / "anh.tif").write_bytes(data)
         try: gsd = float(q.get("gsd", ["0"])[0])
         except ValueError: gsd = 0.0
+        if not (gsd > 0):
+            return h.send_json(400, {"loi": "Model ROI cần biết m/px của ảnh: nhập GSD cho ảnh rồi chạy lại"})
         kw = {"creationflags": 0x08000000} if os.name == "nt" else {}
         loi = ""
         global DA_HUY
         DA_HUY = False
         for che in ("gpu", "cpu"):
-            r = _chay([py, str(S.APP_DIR / "roi_chay.py"), str(S.APP_DIR), str(_model(S)), str(tmp / "anh.tif"), str(tmp / "kq.json"), str(gsd), che], 3600, kw)
+            r = _chay([py, str(S.APP_DIR / "roi_chay.py"), str(S.APP_DIR), str(_thu_muc(S)), str(tmp / "anh.tif"), str(tmp / "kq.json"), str(gsd), che], 3600, kw)
             if DA_HUY:
                 return h.send_json(499, {"loi": "Đã dừng model ROI (tắt app hoặc tải lại trang)"})
             if not r.returncode and (tmp / "kq.json").is_file():

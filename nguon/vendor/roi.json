@@ -1,41 +1,57 @@
 {
- "ten": "Ranh giới sân bay, đường băng, đường lăn (ROI bench_v1)",
- "phien_ban": "bench_v1",
- "kien_truc": "ConvNeXt-B + UperNet, ONNX fp32",
- "file": "model.onnx",
- "sha256": "8a664a4ba103165716c9bc5d4377d3d765852a94e0e8f7bed598a6f887d5c18a",
- "kich_thuoc": 483560195,
- "runtime": {"file": "roi_py_runtime.win.zip", "sha256": "ed70208844948450b6a9283aea1111b67eda2c32766f977de917862a0a22c7dc", "kich_thuoc": 102169806, "may": "win32"},
- "parts": [
+ "ten": "Ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông (ROI hai pha)",
+ "phien_ban": "hai_pha_v1",
+ "kien_truc": "ConvNeXt-Tiny + UperNet x2, ONNX",
+ "models": [
   {
-   "file": "roi_bench_v1.p1",
-   "sha256": "29cdf74ef117fa720350e797b9200ea55d43c04100ca1e17c3eb6ed2b883ad3b",
-   "kich_thuoc": 80593366
+   "file": "phase1_roi.onnx",
+   "sha256": "cf954a372c5c5b6ae9829b677ca90ce35b9a0e11fa974411ee4fba103604fc3e",
+   "kich_thuoc": 237081907,
+   "parts": [
+    {
+     "file": "roi_hp1.p1",
+     "sha256": "03fbadfd1baf7c9add909e1f140e4b5b3fe9c8af282e2a25e0c7269cb0e6e4ac",
+     "kich_thuoc": 79027303
+    },
+    {
+     "file": "roi_hp1.p2",
+     "sha256": "0191df987c937016063cd5933d5af23e94749e9ab909913ab387b763840c58f8",
+     "kich_thuoc": 79027303
+    },
+    {
+     "file": "roi_hp1.p3",
+     "sha256": "e7fcdc47f1c25a3c041f604fde11b7755bec1030a8fc22b7af015b8c70b8921d",
+     "kich_thuoc": 79027301
+    }
+   ]
   },
   {
-   "file": "roi_bench_v1.p2",
-   "sha256": "e1efbb3792ef29062abae066922e872a7da651a4647cbef0fab7bf63335b346c",
-   "kich_thuoc": 80593366
-  },
-  {
-   "file": "roi_bench_v1.p3",
-   "sha256": "39d15f9b733ac2831d5bee394c422423a1e95f8cfb9b8733783c95eded84bfc3",
-   "kich_thuoc": 80593366
-  },
-  {
-   "file": "roi_bench_v1.p4",
-   "sha256": "7437b6f7249b99b46d5b10c9a579e41c3e4e07af2857d999ffa9dedc5f9841f2",
-   "kich_thuoc": 80593366
-  },
-  {
-   "file": "roi_bench_v1.p5",
-   "sha256": "c1108c7214f3bdd6506f754490dc21f5b490b876979416b74220484aea49f4a7",
-   "kich_thuoc": 80593366
-  },
-  {
-   "file": "roi_bench_v1.p6",
-   "sha256": "8bb6c85d7ebaf63349db14d0f184d47b6228f15edafa8ace3e8dfd578ee7af18",
-   "kich_thuoc": 80593365
+   "file": "phase2_classes.onnx",
+   "sha256": "ea71f3462eff6a905fad6afec29880a673260cd0b42f06af72e752df6c68b31c",
+   "kich_thuoc": 237085523,
+   "parts": [
+    {
+     "file": "roi_hp2.p1",
+     "sha256": "6629affca56be6383aaec2d8e9fb11566adb29a79579519fd6c15f2fb5cac4dd",
+     "kich_thuoc": 79028508
+    },
+    {
+     "file": "roi_hp2.p2",
+     "sha256": "f59e9d4f4919295ec19f0caf53679669327f758448eb87399394b7dd0375b0e4",
+     "kich_thuoc": 79028508
+    },
+    {
+     "file": "roi_hp2.p3",
+     "sha256": "a877cfd9ef2eae699693138b7f985ca0e403ada88b9b6d51d06ed0c7050e0dbb",
+     "kich_thuoc": 79028507
+    }
+   ]
   }
- ]
+ ],
+ "runtime": {
+  "file": "roi_py_runtime.win.zip",
+  "sha256": "ed70208844948450b6a9283aea1111b67eda2c32766f977de917862a0a22c7dc",
+  "kich_thuoc": 102169806,
+  "may": "win32"
+ }
 }

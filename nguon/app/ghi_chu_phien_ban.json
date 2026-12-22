@@ -1,4 +1,8 @@
 {
+ "1.30.0": [
+  "AirLabel DQNA 1.30.0: đổi model ROI sang bản hai pha mới: sau khi khoanh ranh giới sân bay còn vẽ thêm đường băng, đường lăn, sân đỗ và đường giao thông. Model cần biết m/px của ảnh (GSD thật hoặc GSD ước lượng).",
+  "Máy đã có model ROI cũ sẽ tự tải model mới một lần (khoảng 450 MB, cần Internet); model cũ không bị xóa."
+ ],
  "1.29.1": [
   "AirLabel DQNA 1.29.1: sửa đường tải model ROI từ kho (máy chưa có model ROI tải được và tự chạy ROI)."
  ],

@@ -1,5 +1,5 @@
-/* ============================== Model ROI sân bay (airport_roi_onnx, bench_v1) ==============================
-   Khoanh ranh giới sân bay + đường băng + đường lăn. Model ~460 MB tải một lần (nút "Tải model ROI", app_server.py/roi_model.py), chạy bằng Python
+/* ============================== Model ROI sân bay (hai pha) ==============================
+   Khoanh ranh giới sân bay, rồi vẽ đường băng, đường lăn, sân đỗ, đường giao thông trong ranh giới đó. Cần biết m/px của ảnh (GSD thật, không có thì GSD ước lượng; lệch khoảng 20% vẫn dùng được). Model ~450 MB tải một lần (nút "Tải model ROI", app_server.py/roi_model.py), chạy bằng Python
    riêng tải kèm model (GPU DirectML nếu có, không thì CPU). Gửi ảnh đang mở lên máy chủ cục bộ (/api/al/roi), nhận toạ độ pixel, vào như AI vẽ sẵn
    (src 'ai', ghi chú "[ROI model] cần rà"), một bước hoàn tác; lần chạy sau thay vùng ROI cũ chưa sửa tay. */
 const ROI = {busy: false, info: null, timer: null, daTuTai: false, truoc: ''};
@@ -29,7 +29,7 @@ function renderRoi(){
   if (i.trang_thai === 'dang_tai') msg.textContent = `Đang tải model ROI… ${i.phan_tram || 0}%`;
   else if (i.trang_thai === 'loi') { msg.textContent = i.loi || 'Chưa tải được model ROI.'; tai.textContent = 'Thử lại'; }
   else if (!co) { msg.textContent = `Cần tải model ROI một lần (~${i.dung_luong_mb || 560} MB, gồm cả Python chạy model).`; tai.textContent = 'Tải model ROI'; }
-  else msg.textContent = 'Khoanh ranh giới sân bay, đường băng, đường lăn. Chạy GPU nếu có, không thì CPU.';
+  else msg.textContent = 'Khoanh ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông. Cần biết m/px của ảnh. Chạy GPU nếu có, không thì CPU.';
 }
 async function roiBatDauTai(){
   try { await fetch('/api/app/roi/tai', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1'}}); } catch {}
@@ -40,8 +40,10 @@ async function runRoi(){
   const img = cur, blob = img.blob || await IDB.get('blob', img.id);
   if (!blob) { toast('Không còn ảnh gốc của ảnh này, hãy thêm lại file.', 'warn'); return; }
   ROI.busy = true; renderRoi();
-  let gsd = 0;
+  let gsd = 0, gsdUoc = false;
   try { const ts = realGeo(img.geo) ? geoThongSo(img.geo, img.w, img.h) : null; if (ts && ts.mx > 0 && ts.my > 0) gsd = Math.sqrt(ts.mx * ts.my); } catch {}
+  if (!(gsd > 0)) try { const u = window.dqnaGsdAnh ? window.dqnaGsdAnh(img.id) : null; if (u && u.gsd > 0) { gsd = u.gsd; gsdUoc = u.uoc; } } catch {}
+  if (!(gsd > 0)) { toast('Model ROI cần biết m/px của ảnh. Ảnh này chưa có GSD: nhập GSD ở tab Chuẩn bị dữ liệu rồi bấm chạy lại.', 'warn', 9000); ROI.busy = false; renderRoi(); return; }
   const t0 = performance.now();
   try {
     busy('Model ROI đang chạy', 0.1, img.id);
@@ -61,20 +63,22 @@ async function runRoi(){
       if (cur.zone !== 'polygon') cur.zone = 'polygon';
       zoneMade = true;
     }
-    for (const [key, code] of [['runway', 'DuongBang'], ['taxiway', 'DuongLan']]) {
+    const LOP = [['runway', 'DuongBang'], ['taxiway', 'DuongLan'], ['apron', 'BaiDoMayBay'], ['road', 'DuongGiaoThong']], dem = {};
+    for (const [key, code] of LOP) {
       const c = cfg.classes.find(k => k.code === code); if (!c) continue;
       for (const p of (j[key] || [])) {
-        if (p.length < 3) continue;
+        if (!p.outer || p.outer.length < 3) continue;
         const fid = nextFid(); before.push({fid, rec: null});
-        if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(p)]}, src: 'ai', note: NOTE})) n++;
+        if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(p.outer), ...(p.holes || []).filter(hh => hh.length >= 3).map(ring)]}, src: 'ai', note: NOTE})) { n++; dem[key] = (dem[key] || 0) + 1; }
       }
     }
     if (before.length) pushUndo('Model ROI', before);
-    img.prelabel = {model: 'ROI bench_v1', luc: nowISO(), lop: ['DuongBang', 'DuongLan']};
-    img.history.push({t: nowISO(), su_kien: 'ai_ve_san', model: 'ROI bench_v1', so_vung: n + (zoneMade ? 1 : 0), bo_xu_ly: j.bo_xu_ly || null});
+    img.prelabel = {model: 'ROI hai pha', luc: nowISO(), lop: LOP.map(x => x[1]), gsd_m: gsd};
+    img.history.push({t: nowISO(), su_kien: 'ai_ve_san', model: 'ROI hai pha', so_vung: n + (zoneMade ? 1 : 0), gsd_m: gsd, bo_xu_ly: j.bo_xu_ly || null});
     changedByAI(); renderAll();
-    toast(`Model ROI: ${zoneMade ? 'có ranh giới sân bay, ' : (zp.length ? 'ảnh đã có ranh giới nên không vẽ thêm, ' : 'không tìm thấy sân bay, ')}${n} dải đường băng/đường lăn, `
-      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsd ? '' : ' (chưa biết m/px nên chạy 4 mức)'}. Độ lưỡng lự ${j.uncertain_pct ?? '?'}%. Rà và sửa trước khi xuất.`, n || zoneMade ? 'ok' : 'warn', 10000);
+    toast(`Model ROI: ${zoneMade ? 'có ranh giới sân bay, ' : (zp.length ? 'ảnh đã có ranh giới nên không vẽ thêm, ' : 'không tìm thấy sân bay, ')}`
+      + `${dem.runway || 0} đường băng, ${dem.taxiway || 0} đường lăn, ${dem.apron || 0} sân đỗ, ${dem.road || 0} đường giao thông, `
+      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsdUoc ? ' (m/px là GSD ước lượng, có thể lệch)' : ''}. Rà và sửa trước khi xuất.`, n || zoneMade ? 'ok' : 'warn', 10000);
   } catch (err) {
     toast('Model ROI lỗi: ' + (err.message || err), 'bad', 10000);
   } finally { busy(null); ROI.busy = false; renderRoi(); }
