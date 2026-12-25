@@ -532,7 +532,13 @@ class GsdLon:
         if not m:
             return {"ho_tro": False}
         f = AI.path(m["file"])
-        return {"ho_tro": True, "co": bool(f and f.stat().st_size == m["kich_thuoc"]), "kich_thuoc": m["kich_thuoc"], **self.info}
+        files_co = set()
+        for d in (AI_DIR, APP_DIR / "vendor" / "ai"):
+            if d.is_dir():
+                for p in d.glob("*.onnx"):
+                    if AI_FILE_RE.match(p.name):
+                        files_co.add(p.name)
+        return {"ho_tro": True, "co": bool(f and f.stat().st_size == m["kich_thuoc"]), "kich_thuoc": m["kich_thuoc"], "files_co": sorted(files_co), **self.info}
 
     def tai(self):
         if not self.lock.acquire(blocking=False):
@@ -956,6 +962,19 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get("X-Ban-Gan-Nhan") != "1":
             self.send_json(403, {"loi": "Thiếu header X-Ban-Gan-Nhan"}); return False
         return True
+
+    def do_HEAD(self):
+        u = urlparse(self.path); p = unquote(u.path)
+        m = re.match(r"^/vendor/ai/([^/]+\.onnx)$", p)
+        if m:
+            f = AI.path(m.group(1))
+            if not f:
+                self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers(); return
+            self.send_response(200); self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(f.stat().st_size)); self.send_header("Cache-Control", "no-store"); self.end_headers(); return
+        if p.startswith(("/vendor/", "/mau/")):
+            return super().do_HEAD()
+        self.send_error(404)
 
     def do_GET(self):
         u = urlparse(self.path); p = unquote(u.path)

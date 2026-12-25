@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.31.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.31.4';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -185,7 +185,7 @@ const persistState = img => {
    (15_anh_lon.js) thay vì mã hóa cả ảnh thành PNG; vượt ANH_LON.toiDa thì từ chối kèm lời nhắn rõ ràng. */
 const ANH_LON = {mp: 16e6, toiDa: 250e6};
 const ANH_O = 40e6;                  // từ cỡ này, TIFF dạng ô 8 bit đọc theo ô (24_doc_nhanh.js) thay vì dựng canvas cả ảnh: ảnh 15.000² nhẹ hơn khoảng 3,5 GB RAM
-async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: chỉ đọc kích thước + tọa độ (nhập loạt ảnh), không đọc điểm ảnh; dayDu: bắt buộc dựng canvas cả ảnh
+async function decodeImage(blob, name, img, chiDau, dayDu, yen){      // chiDau: chỉ đọc kích thước + tọa độ (nhập loạt ảnh), không đọc điểm ảnh; dayDu: bắt buộc dựng canvas cả ảnh
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (ext === 'tif' || ext === 'tiff') {
     const tiff = await GeoTIFF.fromBlob(blob);
@@ -228,7 +228,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
     if (!dayDu && is8 && mp >= ANH_O && typeof DocNhanh !== 'undefined' && DocNhanh.coTheO(im)) {
       const ts = DocNhanh.moO(blob, im, spp, smp, idx, coAlpha);
       try {
-        await ts.xayThap(async p => { if (typeof busy === 'function') busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); });
+        await ts.xayThap(async p => { if (!yen && typeof busy === 'function') busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); });
         return {canvas: null, ts, w, h, geo: docGeo(), kind: 'tif', kenh};
       } catch (e) { ts.huy(); console.warn('Đọc ảnh theo ô lỗi, dùng canvas cả ảnh:', e); }
     }
@@ -238,7 +238,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
     let xong = false;
     if (is8 && typeof DocNhanh !== 'undefined' && DocNhanh.coThe(im)) {
       try {
-        await DocNhanh.doc(blob, im, spp, smp, idx, coAlpha, g, lon && typeof busy === 'function' ? async p => { busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); } : null);
+        await DocNhanh.doc(blob, im, spp, smp, idx, coAlpha, g, lon && !yen && typeof busy === 'function' ? async p => { busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); } : null);
         xong = true;
       } catch (e) { console.warn('Đọc nhanh lỗi, dùng đường geotiff.js:', e); }
     }
@@ -252,7 +252,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
         for (let k = 0; k < 3; k++) { const a = bands[idx[k]], [lo, sc] = rng[k]; for (let i = 0, j = k; i < N; i++, j += 4) d[j] = (a[i] - lo) * sc; }
         if (coAlpha) { const a = bands[3]; for (let i = 0, j = 3; i < N; i++, j += 4) d[j] = a[i] || 255; } else for (let j = 3; j < d.length; j += 4) d[j] = 255;
         g.putImageData(id, 0, y0);
-        if (lon) { if (typeof busy === 'function') busy('Đang đọc ảnh lớn', y1 / h, `${Math.round(y1 / h * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); }
+        if (lon) { if (!yen && typeof busy === 'function') busy('Đang đọc ảnh lớn', y1 / h, `${Math.round(y1 / h * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); }
       }
     }
     const geo = docGeo();

@@ -1,6 +1,6 @@
 """Đóng gói app desktop AirLabel. Chạy bằng Python OSGeo4W (cần PIL để vẽ biểu tượng):
-    D:\\LABEL\\bin\\python-qgis-ltr.bat D:\\LABEL\\BanGanNhan\\app\\dong_goi_app.py [thư_mục_ra]
-Kết quả trong <thư_mục_ra> (mặc định D:\\LABEL\\BanGanNhan\\app\\dist):
+    <thu_muc_du_lieu> <thu_muc_du_lieu> [thư_mục_ra]
+Kết quả trong <thư_mục_ra> (mặc định <thu_muc_du_lieu>):
     AirLabel_Windows.exe        (tên cố định) bộ cài đầy đủ (cửa sổ app AirLabel.exe + runtime Python + app), bấm đúp để cài
     AirLabel_app_<ver>.zip      chỉ phần app — dùng cho tự cập nhật
     latest.json                 phiên bản, ghi chú, mã băm (đặt vào phat_hanh/ của kho GitHub)
@@ -11,9 +11,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent                     # BanGanNhan\app
 TOOL = HERE.parent                                         # BanGanNhan
-PY_SRC = Path(os.environ.get("DQNA_PYTHON312", r"D:\LABEL\apps\Python312"))      # runtime Python 3.12 (thư mục có python.exe, DLLs, Lib)
-VCRT = [Path(os.environ.get("DQNA_BIN", r"D:\LABEL\bin")) / n for n in ("vcruntime140.dll", "vcruntime140_1.dll")]
-SSL = [Path(os.environ.get("DQNA_BIN", r"D:\LABEL\bin")) / n for n in ("libssl-3-x64.dll", "libcrypto-3-x64.dll")]
+PY_SRC = Path(os.environ.get("DQNA_PYTHON312", r"<thu_muc_du_lieu>"))      # runtime Python 3.12 (thư mục có python.exe, DLLs, Lib)
+VCRT = [Path(os.environ.get("DQNA_BIN", r"<thu_muc_du_lieu>")) / n for n in ("vcruntime140.dll", "vcruntime140_1.dll")]
+SSL = [Path(os.environ.get("DQNA_BIN", r"<thu_muc_du_lieu>")) / n for n in ("libssl-3-x64.dll", "libcrypto-3-x64.dll")]
 REPO = "ducsenpai000-creator/AIRLABEL"
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 KHONG_MODEL = "--khong_model" in sys.argv      # bộ cài nhẹ cho GitHub (giới hạn 100 MB/tệp): app tự tải model ở lần mở đầu

@@ -1,4 +1,16 @@
 {
+ "1.31.4": [
+  "AirLabel DQNA 1.31.4: ước lượng GSD nhận ra ảnh vệ tinh thô (từ 2,5 m trở lên) bằng một đầu riêng gắn trong file mô hình v3 (dùng chung backbone với v2, thêm ~23 KB); ảnh dưới ngưỡng vẫn do v2 ước lượng như cũ. Sai số hiển thị ở ảnh thô là ±42%. Không có file v3 thì tự dùng v2, rồi v1, rồi mô hình nhẹ."
+ ],
+ "1.31.3": [
+  "AirLabel DQNA 1.31.3: ước lượng GSD ưu tiên mô hình v2 (CLIP hai thang đồng tâm + DINOv2-reg, kèm sai số dự kiến từng ảnh); không có file v2 thì tự dùng v1, thiếu GPU thì dùng mô hình nhẹ."
+ ],
+ "1.31.2": [
+  "AirLabel DQNA 1.31.2: sửa khung \"Đang đọc ảnh lớn\" kẹt trên màn hình sau khi thêm ảnh lớn (dựng ảnh xem trước giờ chạy ngầm, không bật khung chờ)."
+ ],
+ "1.31.1": [
+  "AirLabel DQNA 1.31.1: bảng ở tab Chuẩn bị dữ liệu xếp theo GSD tăng dần (siêu nét, nét, trung bình, ngoài phạm vi, cuối cùng là ảnh chưa có GSD)."
+ ],
  "1.31.0": [
   "AirLabel DQNA 1.31.0: đổi hạng GSD: siêu nét dưới 0,6 m, nét 0,6–1,5 m, trung bình 1,5–5 m, ngoài phạm vi trên 5 m (hạng Out nét đổi tên thành Ngoài phạm vi; cột hang_gsd trong CSV tính lại theo mốc mới)."
  ],

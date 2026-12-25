@@ -2897,7 +2897,7 @@ const CRS_VN = {
 
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.31.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.31.4';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -3082,7 +3082,7 @@ const persistState = img => {
    (15_anh_lon.js) thay vì mã hóa cả ảnh thành PNG; vượt ANH_LON.toiDa thì từ chối kèm lời nhắn rõ ràng. */
 const ANH_LON = {mp: 16e6, toiDa: 250e6};
 const ANH_O = 40e6;                  // từ cỡ này, TIFF dạng ô 8 bit đọc theo ô (24_doc_nhanh.js) thay vì dựng canvas cả ảnh: ảnh 15.000² nhẹ hơn khoảng 3,5 GB RAM
-async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: chỉ đọc kích thước + tọa độ (nhập loạt ảnh), không đọc điểm ảnh; dayDu: bắt buộc dựng canvas cả ảnh
+async function decodeImage(blob, name, img, chiDau, dayDu, yen){      // chiDau: chỉ đọc kích thước + tọa độ (nhập loạt ảnh), không đọc điểm ảnh; dayDu: bắt buộc dựng canvas cả ảnh
   const ext = (name.split('.').pop() || '').toLowerCase();
   if (ext === 'tif' || ext === 'tiff') {
     const tiff = await GeoTIFF.fromBlob(blob);
@@ -3125,7 +3125,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
     if (!dayDu && is8 && mp >= ANH_O && typeof DocNhanh !== 'undefined' && DocNhanh.coTheO(im)) {
       const ts = DocNhanh.moO(blob, im, spp, smp, idx, coAlpha);
       try {
-        await ts.xayThap(async p => { if (typeof busy === 'function') busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); });
+        await ts.xayThap(async p => { if (!yen && typeof busy === 'function') busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); });
         return {canvas: null, ts, w, h, geo: docGeo(), kind: 'tif', kenh};
       } catch (e) { ts.huy(); console.warn('Đọc ảnh theo ô lỗi, dùng canvas cả ảnh:', e); }
     }
@@ -3135,7 +3135,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
     let xong = false;
     if (is8 && typeof DocNhanh !== 'undefined' && DocNhanh.coThe(im)) {
       try {
-        await DocNhanh.doc(blob, im, spp, smp, idx, coAlpha, g, lon && typeof busy === 'function' ? async p => { busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); } : null);
+        await DocNhanh.doc(blob, im, spp, smp, idx, coAlpha, g, lon && !yen && typeof busy === 'function' ? async p => { busy('Đang đọc ảnh lớn', p, `${Math.round(p * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); } : null);
         xong = true;
       } catch (e) { console.warn('Đọc nhanh lỗi, dùng đường geotiff.js:', e); }
     }
@@ -3149,7 +3149,7 @@ async function decodeImage(blob, name, img, chiDau, dayDu){      // chiDau: ch�
         for (let k = 0; k < 3; k++) { const a = bands[idx[k]], [lo, sc] = rng[k]; for (let i = 0, j = k; i < N; i++, j += 4) d[j] = (a[i] - lo) * sc; }
         if (coAlpha) { const a = bands[3]; for (let i = 0, j = 3; i < N; i++, j += 4) d[j] = a[i] || 255; } else for (let j = 3; j < d.length; j += 4) d[j] = 255;
         g.putImageData(id, 0, y0);
-        if (lon) { if (typeof busy === 'function') busy('Đang đọc ảnh lớn', y1 / h, `${Math.round(y1 / h * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); }
+        if (lon) { if (!yen && typeof busy === 'function') busy('Đang đọc ảnh lớn', y1 / h, `${Math.round(y1 / h * 100)}% · ${w}×${h}`); await new Promise(r => setTimeout(r, 0)); }
       }
     }
     const geo = docGeo();
@@ -9211,9 +9211,10 @@ const DQNA_HANG_GSD = [['sieu_net', 'Siêu nét', 0.6, 'dưới 0,6 m'], ['net',
 const hangGsd = g => { g = +g; return g > 0 ? DQNA_HANG_GSD.find(h => g === 5 ? h[0] === 'trung_binh' : g < h[2]) : null; };
 /* Sai số dự kiến của GSD ước lượng (±m/px): lấy mức lớn hơn giữa sai số trung vị của mô hình khi đánh giá trên ảnh gốc (lai 22%, nhẹ 55%) và độ lệch giữa các mảnh của chính ảnh đó.
    Không phải sai số đo được so với GSD thật (ảnh không có GSD thật để so). */
-const DQNA_SAI_CHUAN = {lai: 0.22, nhe: 0.55};
+const DQNA_SAI_CHUAN = {lai: 0.25, nhe: 0.55};
 const lamTron1 = v => Math.max(0.1, +v).toFixed(1);                             // sai số hiện một chữ số thập phân, không để 0.0
-const saiSoGsd = (gsd, mh, tan) => lamTron1(gsd * Math.max(DQNA_SAI_CHUAN[mh] || 0.55, tan > 1 ? Math.sqrt(tan) - 1 : 0));
+/* σ của v2 đo ngoài mẫu thấp hơn sai số thật khoảng 2,6 lần: sai số hiển thị không nhỏ hơn 18% GSD (sai số trung vị v2 đo được). */
+const saiSoGsd = (gsd, mh, tan, saiSoModel) => lamTron1(saiSoModel > 0 ? Math.max(saiSoModel, gsd * 0.18) : gsd * Math.max(DQNA_SAI_CHUAN[mh] || 0.55, tan > 1 ? Math.sqrt(tan) - 1 : 0));
 const hoacNaN = v => String(v ?? '').trim() || 'NaN';                             // EPSG, ICAO, tên sân bay chưa có thì hiện và ghi CSV là NaN
 const DQNA_NGUONG = {tif_mp: 64e6, thu_nho: 512, cua_so: 4096};
 const DQNA = (() => {
@@ -9494,46 +9495,146 @@ const DQNA = (() => {
     });
     return gsdTongHop(mh, manh);
   }
+  /* Tính ngưỡng 2%–98% TOÀN ẢNH (một lần cho cả ảnh TIFF > 8-bit) để tránh phóng đại nhiễu hạt ở từng mảnh phẳng. */
+  async function tinhNguongTifToanAnh(im, W, H, spp){
+    const step = 128, coords = gsdToaDo(W, H, Math.min(step, W, H));
+    const vals = [];
+    for (const [x0, y0] of coords) {
+      const sz = Math.min(step, W, H);
+      const ch = await im.readRasters({window: [x0, y0, x0 + sz, y0 + sz], samples: spp >= 3 ? [0, 1, 2] : [0], interleave: false});
+      for (const b of ch) for (let i = 0; i < b.length; i += 4) vals.push(b[i]);
+    }
+    if (!vals.length) return {lo: 0, hi: 255};
+    const q = Float32Array.from(vals).sort();
+    const lo = q[Math.floor(q.length * 0.02)], hi = q[Math.min(q.length - 1, Math.floor(q.length * 0.98))];
+    return {lo, hi: hi > lo ? hi : lo + 1};
+  }
+  const apNguongTif = (b, ng) => {
+    const sc = 255 / (ng.hi - ng.lo), out = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) out[i] = Math.min(255, Math.max(0, Math.round((b[i] - ng.lo) * sc)));
+    return out;
+  };
   async function gsdTuTif(im, W, H){
     const mh = await napGsdMh(); if (!mh || W < GSD_N || H < GSD_N) return null;
-    const spp = im.getSamplesPerPixel(), is8 = (im.getBitsPerSample ? im.getBitsPerSample(0) : 8) === 8 && (im.getSampleFormat ? im.getSampleFormat(0) : 1) === 1, manh = [];
+    const spp = im.getSamplesPerPixel(), is8 = (im.getBitsPerSample ? im.getBitsPerSample(0) : 8) === 8 && (im.getSampleFormat ? im.getSampleFormat(0) : 1) === 1;
+    const ng = is8 ? null : await tinhNguongTifToanAnh(im, W, H, spp), manh = [];
     for (const [x0, y0] of gsdToaDo(W, H)) {
       const ch = await im.readRasters({window: [x0, y0, x0 + GSD_N, y0 + GSD_N], samples: spp >= 3 ? [0, 1, 2] : [0], interleave: false}), n = GSD_N * GSD_N;
-      const c = is8 ? ch : ch.map(b => { const v = Float32Array.from(b), q = v.slice().sort(), lo = q[Math.floor(n * 0.02)], hi = q[Math.min(n - 1, Math.floor(n * 0.98))], sc = hi > lo ? 255 / (hi - lo) : 0; return v.map(x => Math.min(255, Math.max(0, (x - lo) * sc))); });
+      const c = is8 ? ch : ch.map(b => apNguongTif(b, ng));
       const g = new Float64Array(n); for (let i = 0; i < n; i++) g[i] = c.length >= 3 ? 0.299 * c[0][i] + 0.587 * c[1][i] + 0.114 * c[2][i] : c[0][i];
       manh.push(gsdDacTrung(g));
     }
     return gsdTongHop(mh, manh);
   }
-  /* ---------- Ước lượng GSD bằng mô hình lớn: lai CLIP ViT-B/16 + DINOv2-base + DINOv2-base-registers (đóng băng) + đầu Ridge, một file ONNX fp16 (~515 MB) ----------
-     File đặt ở thư mục ai\ dùng chung của app (không nằm trong bộ cài); cách xuất: tai_lieu/uoc_luong_gsd/xuat_onnx.py. Chỉ chạy bằng WebGPU (có shader-f16);
-     thiếu file hoặc thiếu GPU thì dùng mô hình nhẹ. Đánh giá chéo: sai số trung vị khoảng 13% (toàn bộ), khoảng 22% trên ảnh gốc — vẫn chỉ để tham khảo, không thay gsd_m. */
-  const GSD_LON_FILE = 'vendor/ai/gsd_lai_fp16_v1.onnx', GSD_LON_N = 224;
-  let GSD_LON = null;                                                            // Promise<session | false>
+  /* ---------- Ước lượng GSD bằng mô hình lớn: ưu tiên v3 (= v2 + đầu riêng cho ảnh thô, ~350 MB FP16), rồi v2 (CLIP 2 thang đồng tâm + DINOv2-reg + đầu bất định),
+     không có thì tự động dùng v1 (~515 MB FP16), thiếu GPU/file thì dùng mô hình nhẹ gsd_nhe.json. ---------- */
+  const GSD_LON_FILES = ['gsd_lai_fp16_v3.onnx', 'gsd_lai_fp16_v2.onnx', 'gsd_lai_fp16_v1.onnx'], GSD_LON_N = 224, GSD_WIDE_N = 672;
+  /* File v3 = v2 + một đầu hồi quy riêng cho ảnh thô (cùng backbone, thêm ~23 KB). v2 chưa từng học dải thô nên đoán thấp (Sentinel-2 10 m bị đoán ~2,3 m);
+     khi đầu riêng đoán từ 2,5 m trở lên thì lấy giá trị của nó. Sai số hiển thị 42% = phân vị 68% sai số tương đối trên ảnh giữ riêng (30 nhóm, nguồn NZ/Planet/Sentinel-2). */
+  const GSD_THO_NGUONG = 2.5, GSD_THO_SAI = 0.42;
+  let GSD_LON = null;                                                            // Promise<{ses, isV2, file} | false>
   function napGsdLon(){
     return GSD_LON ||= (async () => {
       try {
         const a = await navigator.gpu?.requestAdapter({powerPreference: 'high-performance'});
         if (!a?.features.has('shader-f16') || typeof ort === 'undefined') return false;
-        return await ort.InferenceSession.create(new URL(GSD_LON_FILE, location.href).href, {executionProviders: ['webgpu']});
+        const tt = await fetch('/api/dqna/gsd', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
+        const co = Array.isArray(tt?.files_co) ? new Set(tt.files_co) : null;
+        const cands = co ? GSD_LON_FILES.filter(f => co.has(f)) : GSD_LON_FILES;
+        for (const fn of cands) {
+          try {
+            const url = new URL('vendor/ai/' + fn, location.href).href;
+            const ses = await ort.InferenceSession.create(url, {executionProviders: ['webgpu']});
+            return {ses, file: fn, isV2: Array.isArray(ses.inputNames) && ses.inputNames.includes('anh_rong')};
+          } catch (e) { console.warn('Thử nạp', fn, 'thất bại:', e?.message || e); }
+        }
+        return false;
       } catch (e) { console.warn('Không nạp được mô hình GSD lớn, dùng mô hình nhẹ:', e?.message || e); return false; }
     })();
   }
-  async function gsdLon(W, H, docManh){                                          // docManh(x0, y0, n) → [R, G, B] giá trị 0–255
-    const n = GSD_LON_N; if (W < n || H < n) return null;
-    const ses = await napGsdLon(); if (!ses) return null;
-    const ds = [];
-    for (const [x0, y0] of gsdToaDo(W, H, n)) {
-      const c = await docManh(x0, y0, n), g = new Float64Array(n * n);
-      for (let i = 0; i < g.length; i++) g[i] = 0.299 * c[0][i] + 0.587 * c[1][i] + 0.114 * c[2][i];
-      if (gsdStd(g).s >= 2) ds.push(c);                                          // mảnh gần như phẳng bị bỏ, đúng như lúc chuẩn bị dữ liệu
+  function gsdSobelP90(c, n){
+    let den = 0; const g = new Float64Array(n * n);
+    for (let i = 0; i < g.length; i++) { const r = c[0][i], gr = c[1][i], b = c[2][i]; if (r + gr + b === 0) den++; g[i] = 0.299 * r + 0.587 * gr + 0.114 * b; }
+    if (den / g.length > 0.05) return -1;
+    if (gsdStd(g).s < 2) return -1;
+    const sb = gsdSobel(g, n, n); sb.sort();
+    return sb[Math.floor(sb.length * 0.9)];
+  }
+  function gsdLuoi16(W, H, n = GSD_LON_N){
+    const fs = [0.16, 0.39, 0.61, 0.84], out = [], seen = new Set();
+    for (const fy of fs) for (const fx of fs) {
+      const cx = Math.max(Math.floor(n / 2), Math.min(W - Math.ceil(n / 2), Math.round(fx * W)));
+      const cy = Math.max(Math.floor(n / 2), Math.min(H - Math.ceil(n / 2), Math.round(fy * H)));
+      const k = cx + ':' + cy; if (seen.has(k)) continue; seen.add(k);
+      out.push([cx, cy]);
     }
-    if (!ds.length) return {gsd: null};
-    const x = new Float32Array(ds.length * 3 * n * n);
-    ds.forEach((c, k) => { for (let b = 0; b < 3; b++) for (let i = 0; i < n * n; i++) x[(k * 3 + b) * n * n + i] = c[b][i] / 255; });
-    const lg = Array.from((await ses.run({anh: new ort.Tensor('float32', x, [ds.length, 3, n, n])})).lg.data).sort((a, b) => a - b), m = lg.length;
-    const med = m % 2 ? lg[m >> 1] : (lg[m / 2 - 1] + lg[m / 2]) / 2;
-    return {gsd: Math.min(20, Math.max(0.1, Math.pow(10, med))), n: m, mh: 'lai', tan: Math.pow(10, lg[m - 1] - lg[0])};
+    return out;
+  }
+  const reflectIdx = (i, lim) => i < 0 ? Math.min(lim - 1, -i) : i >= lim ? Math.max(0, 2 * lim - 2 - i) : i;
+  async function gsdLon(W, H, docManh, docRong){
+    const n = GSD_LON_N; if (W < n || H < n) return null;
+    const loaded = await napGsdLon(); if (!loaded) return null;
+    const {ses, isV2} = loaded;
+    if (!isV2) {
+      const ds = [];
+      for (const [x0, y0] of gsdToaDo(W, H, n)) {
+        const c = await docManh(x0, y0, n), g = new Float64Array(n * n);
+        for (let i = 0; i < g.length; i++) g[i] = 0.299 * c[0][i] + 0.587 * c[1][i] + 0.114 * c[2][i];
+        if (gsdStd(g).s >= 2) ds.push(c);
+      }
+      if (!ds.length) return {gsd: null};
+      const x = new Float32Array(ds.length * 3 * n * n);
+      ds.forEach((c, k) => { for (let b = 0; b < 3; b++) for (let i = 0; i < n * n; i++) x[(k * 3 + b) * n * n + i] = c[b][i] / 255; });
+      const lg = Array.from((await ses.run({anh: new ort.Tensor('float32', x, [ds.length, 3, n, n])})).lg.data).sort((a, b) => a - b), m = lg.length;
+      const med = m % 2 ? lg[m >> 1] : (lg[m / 2 - 1] + lg[m / 2]) / 2;
+      return {gsd: Math.min(20, Math.max(0.1, Math.pow(10, med))), n: m, mh: 'lai', tan: Math.pow(10, lg[m - 1] - lg[0])};
+    }
+    // v2: quét lưới 16 ô -> chọn Top-8 ô giàu cạnh Sobel -> cặp đồng tâm (224 gốc + 672 hạ 3x) -> gộp nghịch đảo phương sai 1/sigma^2
+    const cands = [];
+    for (const [cx, cy] of gsdLuoi16(W, H, n)) {
+      const x0 = Math.max(0, Math.min(W - n, cx - (n >> 1))), y0 = Math.max(0, Math.min(H - n, cy - (n >> 1)));
+      const c = await docManh(x0, y0, n), sc = gsdSobelP90(c, n);
+      if (sc >= 0) cands.push({cx: x0 + (n >> 1), cy: y0 + (n >> 1), c, sc});
+    }
+    if (!cands.length) return {gsd: null};
+    cands.sort((a, b) => b.sc - a.sc);
+    const pick = cands.slice(0, 8), m0 = pick.length;
+    const xF = new Float32Array(m0 * 3 * n * n), xW = new Float32Array(m0 * 3 * n * n);
+    for (let k = 0; k < m0; k++) {
+      const {cx, cy, c} = pick[k], cw = await docRong(cx, cy, GSD_WIDE_N, n);
+      for (let b = 0; b < 3; b++) for (let i = 0; i < n * n; i++) {
+        xF[(k * 3 + b) * n * n + i] = c[b][i] / 255;
+        xW[(k * 3 + b) * n * n + i] = cw[b][i] / 255;
+      }
+    }
+    const res = await ses.run({
+      anh: new ort.Tensor('float32', xF, [m0, 3, n, n]),
+      anh_rong: new ort.Tensor('float32', xW, [m0, 3, n, n]),
+    });
+    if (res.lg_tho) {                                                              // chỉ file v3 có đầu ra này
+      const th = Array.from(res.lg_tho.data).filter(Number.isFinite).sort((a, b) => a - b), mt = th.length;
+      if (mt) {
+        const mdt = mt % 2 ? th[mt >> 1] : (th[mt / 2 - 1] + th[mt / 2]) / 2, gT = Math.min(20, Math.max(0.1, Math.pow(10, mdt)));
+        if (gT >= GSD_THO_NGUONG) return {gsd: gT, n: mt, mh: 'lai', tan: Math.pow(10, th[mt - 1] - th[0]), saiSo: gT * GSD_THO_SAI};
+      }
+    }
+    let lg = Array.from(res.lg.data), sg = Array.from(res.sigma.data).map(s => Math.min(0.8, Math.max(0.04, s)));
+    // Loại ngoại lai bằng MAD nếu có >= 4 mảnh
+    if (lg.length >= 4) {
+      const sr = lg.slice().sort((a, b) => a - b), med = sr[sr.length >> 1];
+      const mad = sr.map(v => Math.abs(v - med)).sort((a, b) => a - b)[sr.length >> 1];
+      if (mad > 1e-4) {
+        const thr = Math.max(0.22, 3 * 1.4826 * mad), nl = [], ns = [];
+        for (let i = 0; i < lg.length; i++) if (Math.abs(lg[i] - med) <= thr) { nl.push(lg[i]); ns.push(sg[i]); }
+        if (nl.length >= 2) { lg = nl; sg = ns; }
+      }
+    }
+    const w = sg.map(s => 1 / (s * s)), ws = w.reduce((a, b) => a + b, 0);
+    const mu = lg.reduce((t, v, i) => t + w[i] * v, 0) / ws;
+    const varA = 1 / ws, varE = lg.length > 1 ? lg.reduce((t, v, i) => t + w[i] * (v - mu) * (v - mu), 0) / (ws * (lg.length - 1)) : 0;
+    const sigC = Math.sqrt(varA + varE), gsd = Math.min(20, Math.max(0.1, Math.pow(10, mu)));
+    const sLg = lg.slice().sort((a, b) => a - b);
+    return {gsd, n: lg.length, mh: 'lai', tan: Math.pow(10, sLg[sLg.length - 1] - sLg[0]), saiSo: gsd * (Math.pow(10, sigC) - 1)};
   }
   function manhBitmap(bm){
     let cv, c2;
@@ -9545,24 +9646,69 @@ const DQNA = (() => {
       return c;
     };
   }
-  function manhTif(im){
+  function manhRongBitmap(bm){
+    const W = bm.width, H = bm.height; let cvS, cS, cvO, cO;
+    return (cx, cy, wideN, outN) => {
+      if (!cvS) { cvS = document.createElement('canvas'); cvS.width = cvS.height = wideN; cS = cvS.getContext('2d', {willReadFrequently: true}); cvO = document.createElement('canvas'); cvO.width = cvO.height = outN; cO = cvO.getContext('2d', {willReadFrequently: true}); cO.imageSmoothingEnabled = true; cO.imageSmoothingQuality = 'high'; }
+      const h = wideN >> 1, x0 = cx - h, y0 = cy - h;
+      // Nền xám trung bình + vẽ phần trong ảnh (hoặc co sát khi ảnh < 672 px)
+      cS.fillStyle = '#808080'; cS.fillRect(0, 0, wideN, wideN);
+      const sx0 = Math.max(0, x0), sy0 = Math.max(0, y0), sx1 = Math.min(W, x0 + wideN), sy1 = Math.min(H, y0 + wideN);
+      if (sx1 > sx0 && sy1 > sy0) cS.drawImage(bm, sx0, sy0, sx1 - sx0, sy1 - sy0, sx0 - x0, sy0 - y0, sx1 - sx0, sy1 - sy0);
+      cO.clearRect(0, 0, outN, outN); cO.drawImage(cvS, 0, 0, wideN, wideN, 0, 0, outN, outN);
+      const d = cO.getImageData(0, 0, outN, outN).data, c = [new Uint8Array(outN * outN), new Uint8Array(outN * outN), new Uint8Array(outN * outN)];
+      for (let i = 0, j = 0; i < outN * outN; i++, j += 4) { c[0][i] = d[j]; c[1][i] = d[j + 1]; c[2][i] = d[j + 2]; }
+      return c;
+    };
+  }
+  function manhTifHelpers(im, W, H){
     const spp = im.getSamplesPerPixel(), is8 = (im.getBitsPerSample ? im.getBitsPerSample(0) : 8) === 8 && (im.getSampleFormat ? im.getSampleFormat(0) : 1) === 1;
-    return async (x0, y0, n) => {
+    let ngProm = null;
+    const getNg = () => ngProm ||= (is8 ? Promise.resolve(null) : tinhNguongTifToanAnh(im, W, H, spp));
+    const docManh = async (x0, y0, n) => {
+      const ng = await getNg();
       let ch = Array.from(await im.readRasters({window: [x0, y0, x0 + n, y0 + n], samples: spp >= 3 ? [0, 1, 2] : [0], interleave: false}));
-      if (!is8) ch = ch.map(b => { const v = Float32Array.from(b), q = v.slice().sort(), m = v.length, lo = q[Math.floor(m * 0.02)], hi = q[Math.min(m - 1, Math.floor(m * 0.98))], sc = hi > lo ? 255 / (hi - lo) : 0; return v.map(t => Math.min(255, Math.max(0, (t - lo) * sc))); });
+      if (!is8) ch = ch.map(b => apNguongTif(b, ng));
       return ch.length >= 3 ? ch : [ch[0], ch[0], ch[0]];
     };
+    const docRong = async (cx, cy, wideN, outN) => {
+      const ng = await getNg(), h = wideN >> 1, x0 = cx - h, y0 = cy - h;
+      const sx0 = Math.max(0, x0), sy0 = Math.max(0, y0), sx1 = Math.min(W, x0 + wideN), sy1 = Math.min(H, y0 + wideN);
+      const sw = sx1 - sx0, sh = sy1 - sy0;
+      let ch = Array.from(await im.readRasters({window: [sx0, sy0, sx1, sy1], samples: spp >= 3 ? [0, 1, 2] : [0], interleave: false}));
+      if (!is8) ch = ch.map(b => apNguongTif(b, ng));
+      if (ch.length < 3) ch = [ch[0], ch[0], ch[0]];
+      const out = [new Uint8Array(outN * outN), new Uint8Array(outN * outN), new Uint8Array(outN * outN)];
+      const step = Math.round(wideN / outN);
+      for (let oy = 0; oy < outN; oy++) for (let ox = 0; ox < outN; ox++) {
+        let r = 0, g = 0, b = 0;
+        for (let dy = 0; dy < step; dy++) {
+          const gy = reflectIdx(y0 + oy * step + dy, H) - sy0;
+          const ry = Math.max(0, Math.min(sh - 1, gy));
+          for (let dx = 0; dx < step; dx++) {
+            const gx = reflectIdx(x0 + ox * step + dx, W) - sx0;
+            const rx = Math.max(0, Math.min(sw - 1, gx));
+            const idx = ry * sw + rx;
+            r += ch[0][idx]; g += ch[1][idx]; b += ch[2][idx];
+          }
+        }
+        const inv = 1 / (step * step), oi = oy * outN + ox;
+        out[0][oi] = Math.round(r * inv); out[1][oi] = Math.round(g * inv); out[2][oi] = Math.round(b * inv);
+      }
+      return out;
+    };
+    return {docManh, docRong};
   }
   /* Mô hình lớn nếu chạy được, không thì mô hình nhẹ. gsd null của mô hình lớn (ảnh phẳng) thì để trống. */
   async function uocGsdBitmap(bm){
-    try { const r = await gsdLon(bm.width, bm.height, manhBitmap(bm)); if (r) return r.gsd ? r : null; } catch (e) { console.warn('Mô hình GSD lớn lỗi:', e?.message || e); }
+    try { const r = await gsdLon(bm.width, bm.height, manhBitmap(bm), manhRongBitmap(bm)); if (r) return r.gsd ? r : null; } catch (e) { console.warn('Mô hình GSD lớn lỗi:', e?.message || e); }
     const r = await gsdTuBitmap(bm); return r && {...r, mh: 'nhe'};
   }
   async function uocGsdTif(im, W, H){
-    try { const r = await gsdLon(W, H, manhTif(im)); if (r) return r.gsd ? r : null; } catch (e) { console.warn('Mô hình GSD lớn lỗi:', e?.message || e); }
+    try { const {docManh, docRong} = manhTifHelpers(im, W, H); const r = await gsdLon(W, H, docManh, docRong); if (r) return r.gsd ? r : null; } catch (e) { console.warn('Mô hình GSD lớn lỗi:', e?.message || e); }
     const r = await gsdTuTif(im, W, H); return r && {...r, mh: 'nhe'};
   }
-  const GSD_MH_TEN = {lai: 'mô hình lớn (lai CLIP + DINOv2), tham khảo, sai số trung vị khoảng 13–22%', nhe: 'mô hình nhẹ, tham khảo, sai số lớn'};
+  const GSD_MH_TEN = {lai: 'mô hình lớn (lai CLIP + DINOv2), chỉ tham khảo, sai số ngoài mẫu ~15–25% ở ảnh dưới ~3 m, ~40% ở ảnh vệ tinh thô (cao hơn ở rìa dải)', nhe: 'mô hình nhẹ, tham khảo, sai số lớn'};
   /* Ước lượng lại cho ảnh đã nhận (đọc file .tif trong kho). Trả về {lai, nhe, bo} */
   async function uocLaiGsd(ids){
     await napSo();
@@ -9575,7 +9721,7 @@ const DQNA = (() => {
         if (!b) { dem.bo++; continue; }
         try {
           const im = await (await GeoTIFF.fromBlob(b)).getImage(), u = await uocGsdTif(im, im.getWidth(), im.getHeight());
-          r.gsd_uoc_luong_m = u ? so(u.gsd, 2) : ''; r.gsd_uoc_mo_hinh = u ? u.mh : ''; r.gsd_uoc_sai_so_m = u ? saiSoGsd(u.gsd, u.mh, u.tan) : ''; dem[u ? u.mh : 'bo']++;
+          r.gsd_uoc_luong_m = u ? so(u.gsd, 2) : ''; r.gsd_uoc_mo_hinh = u ? u.mh : ''; r.gsd_uoc_sai_so_m = u ? saiSoGsd(u.gsd, u.mh, u.tan, u.saiSo) : ''; dem[u ? u.mh : 'bo']++;
         } catch (e) { dem.bo++; console.warn('Không ước lượng được', r.image_id, e); }
       }
       await luuSo();
@@ -9882,7 +10028,7 @@ const DQNA = (() => {
       Object.assign(dong, {image_id: id, x_px: r.w, y_px: r.h, bands: cd === 'chuyen_sang_tif' ? 3 : r.bands, bit: cd === 'chuyen_sang_tif' ? 8 : r.bit, sha256_goc: hash,
         chuyen_doi: cd, trang_thai_metadata: tt, nguon_metadata: tt === 'thieu_toa_do' ? '' : nguon, tep_tif: id + '.tif', ghi_chu: ghi});
       await dienGeo(dong, geo, r.w, r.h);
-      if (r.gsdUoc && !dong.gsd_m) Object.assign(dong, {gsd_uoc_luong_m: so(r.gsdUoc.gsd, 2), gsd_uoc_mo_hinh: r.gsdUoc.mh, gsd_uoc_sai_so_m: saiSoGsd(r.gsdUoc.gsd, r.gsdUoc.mh, r.gsdUoc.tan)});   // chỉ khi ảnh không có GSD thật
+      if (r.gsdUoc && !dong.gsd_m) Object.assign(dong, {gsd_uoc_luong_m: so(r.gsdUoc.gsd, 2), gsd_uoc_mo_hinh: r.gsdUoc.mh, gsd_uoc_sai_so_m: saiSoGsd(r.gsdUoc.gsd, r.gsdUoc.mh, r.gsdUoc.tan, r.gsdUoc.saiSo)});   // chỉ khi ảnh không có GSD thật
       if (tt !== 'thieu_toa_do') datNguonGsd(dong, nguon, !!r.geo); else if (!r.geo) toaDoSan(dong, r.gps, it.soGia);
       if (cd === 'chuyen_sang_tif') {                                // giữ file gốc (và file tọa độ đi kèm) để đối chiếu về sau; GeoTIFF giữ nguyên thì chính nó là bản gốc
         dong._goc = await luuGoc(id, it, side);
@@ -9970,7 +10116,7 @@ const DQNA = (() => {
     await luuSo();
   }
 
-  /* Bảng số CSV: màn hình chính của tab Chuẩn bị dữ liệu, cùng thứ tự dòng với file CSV. Bấm một dòng để mở ảnh. */
+  /* Bảng số CSV: màn hình chính của tab Chuẩn bị dữ liệu, xếp theo GSD tăng dần (file CSV giữ thứ tự nhận ảnh). Bấm một dòng để mở ảnh. */
   const CHON = new Set();                                                       // mã các ảnh đang tích trong bảng
   function capNhatXoa(){
     const b = document.getElementById('vdXoa'); if (b) { b.disabled = !CHON.size; b.textContent = CHON.size ? `Xóa ảnh (${CHON.size})` : 'Xóa ảnh'; }
@@ -10290,7 +10436,7 @@ const DQNA = (() => {
   const XT_CACHE = new Map(); let XT_HANG = Promise.resolve();                   // dựng lần lượt từng ảnh để không tốn RAM cùng lúc
   async function dungXt(blob, ten, max){
     let nguon;
-    if (/\.tiff?$/i.test(ten)) nguon = (await decodeImage(blob, ten, undefined, false, true)).canvas;
+    if (/\.tiff?$/i.test(ten)) nguon = (await decodeImage(blob, ten, undefined, false, true, true)).canvas;           // yen: dựng ngầm, không bật khung "Đang đọc ảnh lớn" (trước đây khung này kẹt lại trên màn hình)
     else nguon = await createImageBitmap(blob);
     const s = Math.min(1, max / Math.max(nguon.width, nguon.height)), cv = document.createElement('canvas');
     cv.width = Math.max(1, Math.round(nguon.width * s)); cv.height = Math.max(1, Math.round(nguon.height * s));
@@ -10310,7 +10456,7 @@ const DQNA = (() => {
     const cu = ANH_GOC[khung];
     const moi = ANH_GOC[khung] = XT_HANG = XT_HANG.then(async () => {
       const b = await layBlob(); if (!b) return '';
-      const nguon = /\.tiff?$/i.test(ten) ? (await decodeImage(b, ten, undefined, false, true)).canvas : await createImageBitmap(b);
+      const nguon = /\.tiff?$/i.test(ten) ? (await decodeImage(b, ten, undefined, false, true, true)).canvas : await createImageBitmap(b);
       const s = Math.min(1, 8192 / Math.max(nguon.width, nguon.height)), cv = document.createElement('canvas');
       cv.width = Math.max(1, Math.round(nguon.width * s)); cv.height = Math.max(1, Math.round(nguon.height * s));
       const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(nguon, 0, 0, cv.width, cv.height);
@@ -10348,7 +10494,9 @@ const DQNA = (() => {
   let LOC = '';
   const DQNA_NHOM = [['to', '', 'Ảnh trong sổ', () => true], ['ok', 'day_du', 'Đủ metadata', r => r.trang_thai_metadata === 'day_du'], ['acc', 'da_bo_sung', 'Đã bổ sung', r => r.trang_thai_metadata === 'da_bo_sung'],
     ['warn', 'thieu_toa_do', 'Thiếu tọa độ', r => r.trang_thai_metadata === 'thieu_toa_do'], ['bad', 'khong_doc_duoc', 'Không đọc được', r => r.trang_thai_metadata === 'khong_doc_duoc']];
-  const dsWs = () => REG.rows.filter((DQNA_NHOM.find(n => n[1] === LOC) || DQNA_NHOM[0])[3]);
+  /* Bảng xếp theo GSD tăng dần nên cũng là theo hạng: siêu nét, nét, trung bình, ngoài phạm vi, cuối cùng là ảnh chưa có GSD (GSD thật, không có thì GSD ước lượng; bằng nhau thì theo thứ tự nhận). File CSV vẫn giữ thứ tự nhận ảnh. */
+  const gsdXep = r => { const g = +r.gsd_m || +r.gsd_uoc_luong_m || 0; return g > 0 ? g : Infinity; };
+  const dsWs = () => REG.rows.map((r, i) => [r, i]).filter(x => (DQNA_NHOM.find(n => n[1] === LOC) || DQNA_NHOM[0])[3](x[0])).sort((a, b) => { const x = gsdXep(a[0]), y = gsdXep(b[0]); return x === y ? a[1] - b[1] : x < y ? -1 : 1; }).map(x => x[0]);
   function apZ(){ const i = document.getElementById('wsImg'); if (i) i.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.k})`; const t = document.getElementById('wsPt'); if (t) t.textContent = Math.round(Z.k * 100) + '%'; }
   /* ---------- bỏ ảnh: xóa luôn metadata (dòng sổ), file gốc đi kèm và ảnh xem trước; hoàn tác xóa thì khôi phục dòng sổ ---------- */
   const CHO_XOA = new Set();                                                    // ảnh đã bỏ, chờ xóa thư mục trên đĩa
