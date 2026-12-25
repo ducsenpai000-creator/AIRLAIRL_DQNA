@@ -1,12 +1,12 @@
 {
- "phien_ban": "1.31.4",
+ "phien_ban": "1.31.5",
  "ghi_chu": [
-  "AirLabel DQNA 1.31.4: ước lượng GSD nhận ra ảnh vệ tinh thô (từ 2,5 m trở lên) bằng một đầu riêng gắn trong file mô hình v3 (dùng chung backbone với v2, thêm ~23 KB); ảnh dưới ngưỡng vẫn do v2 ước lượng như cũ. Sai số hiển thị ở ảnh thô là ±42%. Không có file v3 thì tự dùng v2, rồi v1, rồi mô hình nhẹ.",
+  "AirLabel DQNA 1.31.5: mô hình ước lượng GSD tải về là bản v3 (khoảng 350 MB, nhẹ hơn bản v1 515 MB). Máy đã có v1 vẫn dùng được; bản v3 tải thêm một lần khi bấm tải trong tab ước lượng GSD, cần Internet và WebGPU. Trọng số CLIP (MIT), DINOv2 (Apache 2.0); đầu ước lượng ảnh thô học thêm từ ảnh hàng không LINZ (CC BY 4.0) và SpaceNet 7 (CC BY-SA 4.0), Sentinel-2 và Landsat.",
+  "(Từ bản 1.31.4) AirLabel DQNA 1.31.4: ước lượng GSD nhận ra ảnh vệ tinh thô (từ 2,5 m trở lên) bằng một đầu riêng gắn trong file mô hình v3 (dùng chung backbone với v2, thêm ~23 KB); ảnh dưới ngưỡng vẫn do v2 ước lượng như cũ. Sai số hiển thị ở ảnh thô là ±42%. Không có file v3 thì tự dùng v2, rồi v1, rồi mô hình nhẹ.",
   "(Từ bản 1.31.3) AirLabel DQNA 1.31.3: ước lượng GSD ưu tiên mô hình v2 (CLIP hai thang đồng tâm + DINOv2-reg, kèm sai số dự kiến từng ảnh); không có file v2 thì tự dùng v1, thiếu GPU thì dùng mô hình nhẹ.",
-  "(Từ bản 1.31.2) AirLabel DQNA 1.31.2: sửa khung \"Đang đọc ảnh lớn\" kẹt trên màn hình sau khi thêm ảnh lớn (dựng ảnh xem trước giờ chạy ngầm, không bật khung chờ).",
-  "(Từ bản 1.31.1) AirLabel DQNA 1.31.1: bảng ở tab Chuẩn bị dữ liệu xếp theo GSD tăng dần (siêu nét, nét, trung bình, ngoài phạm vi, cuối cùng là ảnh chưa có GSD)."
+  "(Từ bản 1.31.2) AirLabel DQNA 1.31.2: sửa khung \"Đang đọc ảnh lớn\" kẹt trên màn hình sau khi thêm ảnh lớn (dựng ảnh xem trước giờ chạy ngầm, không bật khung chờ)."
  ],
- "tep": "phat_hanh/AirLabel_DQNA_app_1.31.4.zip",
- "sha256": "3a0c51de5e4e13173a81ae6c9dfd88d9e78b10fa81600f78c536a5bc372aa32e",
- "kich_thuoc": 11118720
+ "tep": "phat_hanh/AirLabel_DQNA_app_1.31.5.zip",
+ "sha256": "3e6eeac1f638a559addc25f98a0eb38fad94e00dffb3f7672829c53fbf068a39",
+ "kich_thuoc": 11118643
 }

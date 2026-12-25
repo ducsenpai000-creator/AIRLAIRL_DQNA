@@ -5,6 +5,10 @@ File `gsd_lai_fp16_v1.onnx` (chia thành các phần .phanNN) gộp trọng số
 - DINOv2-base và DINOv2-base-registers (https://github.com/facebookresearch/dinov2), giấy phép Apache 2.0
 Trọng số giữ nguyên, chỉ chuyển sang ONNX fp16 và ghép thêm một đầu hồi quy tuyến tính của AirLabel DQNA.
 
+File `gsd_lai_fp16_v3.onnx` (bản mới, chia thành các phần .phanNN) dùng cùng trọng số CLIP và DINOv2 như trên, thêm hai đầu hồi quy của AirLabel DQNA.
+Đầu ước lượng ảnh thô được huấn luyện thêm trên: ảnh hàng không LINZ New Zealand (CC BY 4.0, © LINZ), ảnh Planet trong SpaceNet 7 (CC BY-SA 4.0),
+ảnh Sentinel-2 (Copernicus, miễn phí theo điều khoản Copernicus) và Landsat (USGS, phạm vi công cộng). Đây chỉ là dữ liệu huấn luyện; file mô hình không chứa ảnh gốc.
+
 Bộ cài kèm SAM 2.1 (https://github.com/facebookresearch/sam2), giấy phép Apache 2.0.
 
 ## MIT License (CLIP)
