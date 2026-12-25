@@ -1,4 +1,7 @@
 {
+ "1.31.5": [
+  "AirLabel DQNA 1.31.5: mô hình ước lượng GSD tải về là bản v3 (khoảng 350 MB, nhẹ hơn bản v1 515 MB). Máy đã có v1 vẫn dùng được; bản v3 tải thêm một lần khi bấm tải trong tab ước lượng GSD, cần Internet và WebGPU. Trọng số CLIP (MIT), DINOv2 (Apache 2.0); đầu ước lượng ảnh thô học thêm từ ảnh hàng không LINZ (CC BY 4.0) và SpaceNet 7 (CC BY-SA 4.0), Sentinel-2 và Landsat."
+ ],
  "1.31.4": [
   "AirLabel DQNA 1.31.4: ước lượng GSD nhận ra ảnh vệ tinh thô (từ 2,5 m trở lên) bằng một đầu riêng gắn trong file mô hình v3 (dùng chung backbone với v2, thêm ~23 KB); ảnh dưới ngưỡng vẫn do v2 ước lượng như cũ. Sai số hiển thị ở ảnh thô là ±42%. Không có file v3 thì tự dùng v2, rồi v1, rồi mô hình nhẹ."
  ],

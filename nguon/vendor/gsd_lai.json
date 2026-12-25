@@ -1,40 +1,30 @@
 {
- "ten": "Mô hình ước lượng GSD (lai CLIP + DINOv2)",
- "file": "gsd_lai_fp16_v1.onnx",
- "kich_thuoc": 515220013,
- "sha256": "9c7f55ec638479b6a91450e80880dbb998a1333ea445ff5679b91f2e15d3b1a5",
+ "ten": "Mô hình ước lượng GSD (lai CLIP + DINOv2, bản v3)",
+ "file": "gsd_lai_fp16_v3.onnx",
+ "kich_thuoc": 349961532,
+ "sha256": "605433329bc7cd3a9bb62344fd00c293a154f61599b430729723c880c0981cbe",
  "repo": "ducsenpai000-creator/AIRLAIRL_DQNA",
  "nhanh": "tai-ve",
  "phan": [
   {
-   "ten": "gsd_lai_fp16_v1.onnx.phan00",
+   "ten": "gsd_lai_fp16_v3.onnx.phan00",
    "kich_thuoc": 94371840,
-   "sha256": "543ca511017f657c859287953d593e935ea51e7f136847cbc2608ed5f4739779"
+   "sha256": "867ba65788826fbe36400ec67c74cd250488aaddf54b8b0f4a21453777ff8657"
   },
   {
-   "ten": "gsd_lai_fp16_v1.onnx.phan01",
+   "ten": "gsd_lai_fp16_v3.onnx.phan01",
    "kich_thuoc": 94371840,
-   "sha256": "7787c357137a38e3d9f7599a5799976a9df3b7a609b86114235caf86223b738b"
+   "sha256": "94f976785b0ab2e1401a5e72042026de057865a4e2a231e07f2604a731146b1c"
   },
   {
-   "ten": "gsd_lai_fp16_v1.onnx.phan02",
+   "ten": "gsd_lai_fp16_v3.onnx.phan02",
    "kich_thuoc": 94371840,
-   "sha256": "3e17b49e31ef62e4476515aa764f1390076e42789add409e70b1ed2e2584fb06"
+   "sha256": "59a0de4de45bd3c5bbaed96e50a9423d7087987b9c92ec3bcfdf9a4abf08d99e"
   },
   {
-   "ten": "gsd_lai_fp16_v1.onnx.phan03",
-   "kich_thuoc": 94371840,
-   "sha256": "b840868031446443ff153f642daee353d8a147b3e2ffe9c59bf7ca398fc56a6a"
-  },
-  {
-   "ten": "gsd_lai_fp16_v1.onnx.phan04",
-   "kich_thuoc": 94371840,
-   "sha256": "6596d285feb223c6ceb2f3134bc606bc1e10ed211316a1f6d1eeed7700227a08"
-  },
-  {
-   "ten": "gsd_lai_fp16_v1.onnx.phan05",
-   "kich_thuoc": 43360813,
-   "sha256": "f6bd9ad1194bd9001d6d58842b0b913bff72b591d9f8a157b151731ebc7ce70c"
+   "ten": "gsd_lai_fp16_v3.onnx.phan03",
+   "kich_thuoc": 66846012,
+   "sha256": "00ff8ce889cc4e2da4f2d2a8376ef50c3134bd16705af211f2e2f920cde5904b"
   }
  ]
 }
