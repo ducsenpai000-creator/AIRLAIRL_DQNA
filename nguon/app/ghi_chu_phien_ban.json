@@ -1,4 +1,7 @@
 {
+ "1.31.6": [
+  "AirLabel DQNA 1.31.6: chọn nhiều nhãn bằng khung (như Roboflow): ở công cụ Chọn, giữ Shift + nhấn chuột trái rồi kéo, khối tô màu hiện ra và mọi nhãn chạm vào khối được thêm vào vùng chọn (Esc để hủy); Shift + bấm trái không kéo vẫn thêm hoặc bỏ chọn một nhãn. Thao tác này thay cho Shift + kéo để phóng to."
+ ],
  "1.31.5": [
   "AirLabel DQNA 1.31.5: mô hình ước lượng GSD tải về là bản v3 (khoảng 350 MB, nhẹ hơn bản v1 515 MB). Máy đã có v1 vẫn dùng được; bản v3 tải thêm một lần khi bấm tải trong tab ước lượng GSD, cần Internet và WebGPU. Trọng số CLIP (MIT), DINOv2 (Apache 2.0); đầu ước lượng ảnh thô học thêm từ ảnh hàng không LINZ (CC BY 4.0) và SpaceNet 7 (CC BY-SA 4.0), Sentinel-2 và Landsat."
  ],

@@ -2897,7 +2897,7 @@ const CRS_VN = {
 
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.31.5';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.31.6';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -3907,7 +3907,6 @@ const batDauXoa = e => {
 };
 map.getContainer().addEventListener('mousedown', e => {
   if (e.button !== 2 || editingId == null || tool !== 'select') return;
-// Shift + chuột phải = chọn nhiều, không xóa nút
   batDauXoa(e);
 }, true);
 document.addEventListener('mousemove', e => {
@@ -3929,6 +3928,101 @@ document.addEventListener('mouseup', e => {
   erase = null; eraseRing.hidden = true; map.getContainer().classList.remove('erasing'); updateCursorMode();
 }, true);
 map.getContainer().addEventListener('contextmenu', e => { if (editingId != null || erase) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+/* ============================== Chọn nhiều nhãn bằng khung ==============================
+   Công cụ V: giữ Shift + nhấn trái rồi kéo = khung chọn (khối tô màu), nhãn chạm khung được thêm vào vùng chọn; Esc hủy.
+   Shift + bấm trái không kéo = thêm / bỏ chọn một nhãn. Giữ Shift cũng chặn kéo bản đồ và hộp phóng to. */
+function nhanDangRe(){                                // nhãn mà Leaflet đang coi là con trỏ rê trúng (chính cái làm con trỏ thành bàn tay)
+  for (const rd of [map.options.renderer, map._renderer, drawRenderer]) {
+    const h = rd && rd._hoveredLayer;
+    if (h && h._fid != null && feats.has(h._fid) && feats.get(h._fid).cls !== ZONE_CLS && group.hasLayer(h)) return h._fid;
+  }
+  return null;
+}
+function nhanDuoiChuot(e, dungRe){                    // nhãn nhỏ nhất đang hiện dưới con trỏ (không tính ranh giới sân bay); không dò ra thì (dungRe) lấy nhãn Leaflet đang rê trúng
+  const lp = map.mouseEventToLayerPoint(e);
+  let best = null, ba = Infinity;
+  feats.forEach((r, fid) => {
+    if (!r.layer || !group.hasLayer(r.layer) || r.cls === ZONE_CLS) return;
+    let hit = false;
+    try { hit = r.layer._containsPoint(lp); } catch {}
+    if (!hit) return;
+    const b = r.layer.getBounds(), a = Math.abs((b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth()));
+    if (a < ba) { ba = a; best = fid; }
+  });
+  return best != null || !dungRe ? best : nhanDangRe();
+}
+(function(){
+const mc = map.getContainer();
+/* Công cụ V: giữ Shift + nhấn trái rồi kéo = khung chọn (như Roboflow): vẽ khối tô màu, thả chuột thì mọi nhãn chạm vào khối được thêm vào vùng chọn.
+   Shift + bấm trái không kéo = thêm / bỏ chọn nhãn dưới con trỏ. Giữ Shift cũng chặn kéo bản đồ và hộp zoom. */
+const choShift = e => tool === 'select' && e.button === 0 && e.shiftKey && !erase && !(e.target.closest && e.target.closest('.leaflet-marker-pane, .leaflet-popup-pane, .leaflet-control, .leaflet-tooltip-pane'));
+const chamKhung = (r, kb) => {                            // nhãn r có chạm khung kb (L.LatLngBounds) không: đỉnh trong khung, góc khung trong nhãn, hoặc cạnh cắt nhau
+  const L_ = r.layer; if (!L_ || !L_.getLatLngs || !L_.getBounds().intersects(kb)) return false;
+  const rings = []; (function gom(a){ if (!a.length) return; if (a[0] && a[0].lat !== undefined) rings.push(a); else a.forEach(gom); })(L_.getLatLngs());
+  const x0 = kb.getWest(), x1 = kb.getEast(), y0 = kb.getSouth(), y1 = kb.getNorth();
+  for (const ring of rings) for (const q of ring) if (q.lng >= x0 && q.lng <= x1 && q.lat >= y0 && q.lat <= y1) return true;
+  const trong = (px, py) => { let in_ = false; for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a.lat > py) !== (b.lat > py) && px < (b.lng - a.lng) * (py - a.lat) / (b.lat - a.lat) + a.lng) in_ = !in_; } return in_; };
+  if (trong(x0, y0) || trong(x1, y0) || trong(x0, y1) || trong(x1, y1)) return true;
+  const ct = (ax, ay, bx, by, cx, cy, dx, dy) => { const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (!d) return false;
+    const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d; return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+  const canh = [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]];
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    for (const c of canh) if (ct(a.lng, a.lat, b.lng, b.lat, c[0], c[1], c[2], c[3])) return true; }
+  return false;
+};
+let khung = null, vuaKeo = false;
+const dongKhung = () => { if (khung) { khung.el.remove(); khung = null; document.removeEventListener('mousemove', khungDi, true); document.removeEventListener('mouseup', khungTha, true); document.removeEventListener('keydown', khungEsc, true); } };
+const khungDi = e => {
+  if (!khung) return;
+  const r = mc.getBoundingClientRect(), x = Math.min(Math.max(e.clientX - r.left, 0), r.width), y = Math.min(Math.max(e.clientY - r.top, 0), r.height);
+  khung.x = x; khung.y = y;
+  if (!khung.keo && Math.hypot(x - khung.x0, y - khung.y0) < 5) return;         // dưới 5 px vẫn là một cú bấm
+  khung.keo = true; khung.el.style.display = 'block';
+  Object.assign(khung.el.style, {left: Math.min(x, khung.x0) + 'px', top: Math.min(y, khung.y0) + 'px', width: Math.abs(x - khung.x0) + 'px', height: Math.abs(y - khung.y0) + 'px'});
+};
+const khungTha = e => {
+  if (!khung) return;
+  khungDi(e);
+  const k = khung; dongKhung();
+  if (!k.keo) return;                                                           // không kéo: để cú click xử lý (bấm chọn / bỏ chọn một nhãn)
+  vuaKeo = true; setTimeout(() => { vuaKeo = false; }, 0);
+  const kb = L.latLngBounds(map.containerPointToLatLng([k.x0, k.y0]), map.containerPointToLatLng([k.x, k.y]));
+  const ds = new Set(selected); let them = 0;
+  feats.forEach((r, fid) => {
+    if (r.cls === ZONE_CLS || !r.layer || !group.hasLayer(r.layer) || hiddenCls.has(r.cls) || ds.has(fid)) return;
+    let ok = false; try { ok = chamKhung(r, kb); } catch {}
+    if (ok) { ds.add(fid); them++; }
+  });
+  select([...ds]);
+  if (selected.size > 1 && prefs.tab !== 'obj') showTab('obj');
+  toast(them ? `Đã chọn thêm ${them} nhãn trong khung, đang chọn ${selected.size}.` : 'Không có nhãn nào chạm vào khung.', them ? 'ok' : 'warn', 2500);
+};
+const khungEsc = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dongKhung(); vuaKeo = true; setTimeout(() => { vuaKeo = false; }, 0); } };
+mc.addEventListener('mousedown', e => {
+  if (!choShift(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  const r = mc.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top, el = document.createElement('div');
+  el.style.cssText = 'position:absolute;display:none;z-index:900;pointer-events:none;box-sizing:border-box;border:1.5px dashed var(--accent,#3b82f6);background:color-mix(in srgb, var(--accent,#3b82f6) 28%, transparent)';
+  mc.appendChild(el);
+  dongKhung(); khung = {x0, y0, x: x0, y: y0, el, keo: false};
+  document.addEventListener('mousemove', khungDi, true); document.addEventListener('mouseup', khungTha, true); document.addEventListener('keydown', khungEsc, true);
+}, true);
+mc.addEventListener('click', e => {
+  if (vuaKeo) { e.preventDefault(); e.stopPropagation(); return; }                // cú click sinh ra sau khi thả khung kéo
+  if (!choShift(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  const best = nhanDuoiChuot(e, true);
+  if (best == null) return;
+  const ds = new Set(selected); if (ds.has(best)) ds.delete(best); else ds.add(best);
+  select([...ds]);
+  if (selected.size > 1 && prefs.tab !== 'obj') showTab('obj');
+}, true);
+  map.boxZoom.disable();
+})();
 
 
 /* ============================== Công cụ vẽ ============================== */
