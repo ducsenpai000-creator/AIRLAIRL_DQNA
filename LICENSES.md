@@ -11,6 +11,12 @@ File `gsd_lai_fp16_v3.onnx` (bản mới, chia thành các phần .phanNN) dùng
 
 Bộ cài kèm SAM 2.1 (https://github.com/facebookresearch/sam2), giấy phép Apache 2.0.
 
+## Model ROI v3.1 (phat_hanh/roi/roi_v31_*)
+
+- Phần trích đặc trưng Pha 1 dựa trên SatlasPretrain Aerial Swin-B (Allen Institute for AI, https://github.com/allenai/satlaspretrain_models); trọng số SatlasPretrain theo giấy phép ODC-BY.
+- Pha 2 dựa trên HRNet-W32 (qua thư viện timm, Apache 2.0).
+- Gói thư viện đi kèm: SciPy và Shapely (BSD 3 điều khoản), GEOS (LGPL 2.1, https://libgeos.org).
+
 ## MIT License (CLIP)
 
 ```
