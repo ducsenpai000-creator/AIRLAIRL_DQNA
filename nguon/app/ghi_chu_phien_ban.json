@@ -1,4 +1,7 @@
 {
+ "1.32.0": [
+  "AirLabel DQNA 1.32.0: model ROI (ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông) đổi sang bản v3.1 (SatlasPretrain Swin-B và HRNet-W32, ONNX). Cần tải thêm một lần khoảng 285 MB, cần Internet. Mỗi ảnh mất khoảng 20–50 giây trên GPU RTX 3050, lâu hơn bản trước; chạy bằng CPU sẽ lâu hơn nhiều."
+ ],
  "1.31.6": [
   "AirLabel DQNA 1.31.6: chọn nhiều nhãn bằng khung (như Roboflow): ở công cụ Chọn, giữ Shift + nhấn chuột trái rồi kéo, khối tô màu hiện ra và mọi nhãn chạm vào khối được thêm vào vùng chọn (Esc để hủy); Shift + bấm trái không kéo vẫn thêm hoặc bỏ chọn một nhãn. Thao tác này thay cho Shift + kéo để phóng to."
  ],

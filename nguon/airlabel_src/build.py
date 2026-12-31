@@ -1,6 +1,6 @@
 """Ghép mã nguồn AirLabel thành một file airlabel.html (dạng trang Artifact: không có <!doctype>/<html>/<head>/<body>).
 Máy chủ may_chu.py tự bọc khung HTML và đổi đường dẫn thư viện sang thư mục vendor/ để chạy không cần Internet.
-Chạy: D:\\LABEL\\bin\\python-qgis-ltr.bat D:\\LABEL\\BanGanNhan\\airlabel_src\\build.py
+Chạy: <thu_muc_du_lieu> <thu_muc_du_lieu>
 """
 from pathlib import Path
 

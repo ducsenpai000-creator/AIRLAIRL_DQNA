@@ -18,7 +18,7 @@ if 'ipykernel' not in sys.modules:
 import matplotlib.pyplot as plt
 
 CSV = Path(os.environ.get('DQNA_CSV', 'dqna_anh.csv'))
-ANH_MO = Path(os.environ.get('DQNA_ANH_MO', r'D:\LABEL\DuLieu\AnhMo\anh_gsd_duoi_1m.csv'))
+ANH_MO = Path(os.environ.get('DQNA_ANH_MO', r'<thu_muc_du_lieu>'))
 RA = Path(os.environ.get('DQNA_RA', 'bieu_do')); RA.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'figure.dpi': 110, 'axes.grid': True, 'grid.alpha': .25, 'axes.spines.top': False, 'axes.spines.right': False})
 

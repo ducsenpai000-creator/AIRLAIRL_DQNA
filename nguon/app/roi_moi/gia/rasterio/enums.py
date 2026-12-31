@@ -1,0 +1,2 @@
+class Resampling:
+    pass

@@ -14,7 +14,7 @@ import numpy as np
 AQUI = Path(__file__).resolve().parent
 RUNWAYS = Path(sys.argv[1]) if len(sys.argv) > 1 else AQUI / 'runways.csv'
 SAN_BAY = Path(sys.argv[2]) if len(sys.argv) > 2 else AQUI.parents[1] / 'nguon' / 'vendor' / 'dia_ly' / 'san_bay.json'
-ANH_MO = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(r'D:\LABEL\DuLieu\AnhMo\anh_gsd_duoi_1m.csv')
+ANH_MO = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(r'<thu_muc_du_lieu>')
 R = 6371008.8
 
 

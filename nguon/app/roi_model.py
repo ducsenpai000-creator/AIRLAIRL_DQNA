@@ -1,5 +1,5 @@
-"""Model ROI sân bay hai pha (airport_onnx): khoanh ranh giới sân bay, rồi vẽ đường băng, đường lăn, sân đỗ, đường giao thông trong ranh giới đó. Cần biết m/px của ảnh.
-- Hai model ONNX (phase1_roi.onnx, phase2_classes.onnx, ~226 MB mỗi cái) chia nhiều mảnh dưới 100 MB ở phat_hanh/roi/ trong kho (GitHub giới hạn 100 MB/tệp); bấm "Tải model ROI" thì tải, ghép, kiểm mã băm.
+"""Model ROI sân bay hai pha bản v3.1: khoanh ranh giới sân bay, rồi vẽ đường băng, đường lăn, sân đỗ, đường giao thông trong ranh giới đó. Cần biết m/px của ảnh.
+- Hai model ONNX (phase1_v3_1.onnx ~186 MB, phase2_v3_1.onnx ~65 MB) và gói thư viện scipy, shapely chia mảnh dưới 100 MB ở phat_hanh/roi/ trong kho (GitHub giới hạn 100 MB/tệp); bấm "Tải model ROI" thì tải, ghép, kiểm mã băm.
   Mô tả ở vendor/roi.json. Đặt tại <gốc>\\roi\\, dùng chung mọi phiên bản app. Model bench_v1 cũ (roi\\model.onnx) không dùng nữa nhưng không bị xóa.
 - Chạy bằng Python có onnxruntime: <gốc>\\roi\\runtime (gói tải kèm model, onnxruntime-directml) hoặc <gốc>\\roi\\py. Thử GPU trước, lỗi thì chạy lại bằng CPU.
 Các hàm nhận g = globals() của app_server (tránh import vòng khi app_server chạy với -I)."""
@@ -47,6 +47,44 @@ def _co_model(S, m):
     return not _thieu(S, m)
 
 
+def _co_thu_vien(S, m):
+    """Gói thư viện cho bước xử lý (roi\\thu_vien), đánh dấu bằng mã băm của gói đã giải nén."""
+    t = m.get("thu_vien")
+    if not t:
+        return True
+    try:
+        return (S.ROOT / "roi" / "thu_vien" / ".sha").read_text(encoding="ascii") == t["sha256"]
+    except OSError:
+        return False
+
+
+def _tai_thu_vien(S, t, tien):
+    import zipfile
+    goc = S.ROOT / "roi"; tam = goc / "thu_vien.zip.tai"; mp = goc / "thu_vien.manh"
+    goc.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(tam, "wb") as out:
+            for p in t["parts"]:
+                _tai_tep(S, p["file"], p["sha256"], p["kich_thuoc"], mp, tien)
+                out.write(mp.read_bytes())
+        if hashlib.sha256(tam.read_bytes()).hexdigest() != t["sha256"]:
+            raise RuntimeError("gói thư viện ghép xong có mã băm không khớp")
+        gt = goc / "thu_vien.tai"
+        if gt.exists():
+            shutil.rmtree(gt)
+        with zipfile.ZipFile(tam) as z:
+            z.extractall(gt)
+        (gt / ".sha").write_text(t["sha256"], encoding="ascii")
+        dich = goc / "thu_vien"
+        if dich.exists():                                           # không xóa bản cũ: đổi tên sang một bên
+            os.replace(dich, goc / ("thu_vien.cu_" + time.strftime("%Y%m%d_%H%M%S")))
+        os.replace(gt, dich)
+    finally:
+        for x in (tam, mp):
+            try: x.unlink()
+            except Exception: pass
+
+
 def _runtime(m):
     r = m.get("runtime")
     return r if r and r.get("may") == sys.platform else None
@@ -54,12 +92,13 @@ def _runtime(m):
 
 def info(g):
     S = _M(g); m = _meta(S)
-    if not m:
+    if not m or (m.get("thu_vien") and m["thu_vien"].get("may") != sys.platform):
         return {"co": False, "trang_thai": "khong_ho_tro"}
-    co_model, py = _co_model(S, m), _py(S); rt = _runtime(m)
+    tv = _co_thu_vien(S, m)
+    co_model, py = _co_model(S, m) and tv, _py(S); rt = _runtime(m)
     du = bool(co_model and py)
     tt = "co" if du else (TT["trang_thai"] if TT["trang_thai"] in ("dang_tai", "loi") else "chua_tai")
-    con = sum(mo["kich_thuoc"] for mo in _thieu(S, m)) + (rt["kich_thuoc"] if rt and not py else 0)
+    con = sum(mo["kich_thuoc"] for mo in _thieu(S, m)) + (rt["kich_thuoc"] if rt and not py else 0) + (0 if tv else m["thu_vien"]["kich_thuoc"])
     return {"co": du, "co_model": bool(co_model), "co_python": bool(py), "co_the_tai": bool(py or rt), "trang_thai": tt, "phan_tram": TT["phan_tram"],
             "loi": TT["loi"] if tt == "loi" else None, "dung_luong_mb": round(con / 1048576)}
 
@@ -165,9 +204,12 @@ def tai(g):
             _model_co_san(S, m)
         thieu = _thieu(S, m)
         rt = _runtime(m); can_py = bool(rt) and not _py(S)
-        tien = [0, max(1, (rt["kich_thuoc"] if can_py else 0) + sum(p["kich_thuoc"] for mo in thieu for p in mo["parts"]))]
+        tvm = None if _co_thu_vien(S, m) else m["thu_vien"]
+        tien = [0, max(1, (rt["kich_thuoc"] if can_py else 0) + sum(p["kich_thuoc"] for mo in thieu + ([tvm] if tvm else []) for p in mo["parts"]))]
         if can_py:
             _tai_runtime(S, rt, tien)
+        if tvm:
+            _tai_thu_vien(S, tvm, tien)
         for mo in thieu:
             dst = _thu_muc(S) / mo["file"]; dst.parent.mkdir(parents=True, exist_ok=True)
             tmp = dst.with_name(mo["file"] + ".tai"); mp = dst.with_name(mo["file"] + ".manh"); hh = hashlib.sha256()

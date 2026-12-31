@@ -1,6 +1,6 @@
 """Sinh bảng hệ tọa độ Việt Nam cho AirLabel (0_crs_vn.js) từ cơ sở dữ liệu PROJ của QGIS/GDAL:
 .prj dạng ESRI WKT (đúng như QGIS/ArcGIS xuất), tham số phép chiếu Transverse Mercator, ellipsoid và 7 tham số về WGS 84.
-    D:\\LABEL\\bin\\python-qgis-ltr.bat tao_crs_vn.py
+    <thu_muc_du_lieu> tao_crs_vn.py
 VN-2000 dùng 7 tham số chính thức (QĐ 05/2007/QĐ-BTNMT), giống VN2000_TOWGS84 trong 9_geo.js."""
 import json
 from pathlib import Path

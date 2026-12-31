@@ -125,12 +125,15 @@ function writeDbf(rows, fields){
 }
 
 /* ============================== GeoTIFF (uint8, không nén) ============================== */
-function writeGeoTiff({w, h, spp, data, geo, nodata}){
+function writeGeoTiff({w, h, spp, data, geo, nodata, canhO}){          // canhO: cạnh ô; có canhO thì data rỗng, chỉ trả phần đầu file, các ô (đủ canhO×canhO) nối phía sau
   const tags = [];
   const T = (tag, type, vals) => tags.push({tag, type, vals});
   const epsg = geo?.epsg || null;
   T(256, 4, [w]); T(257, 4, [h]); T(258, 3, Array(spp).fill(8)); T(259, 3, [1]); T(262, 3, [spp >= 3 ? 2 : 1]);
-  T(273, 4, [0]); T(277, 3, [spp]); T(278, 4, [h]); T(279, 4, [w * h * spp]); T(284, 3, [1]); T(339, 3, Array(spp).fill(1));
+  const soO = canhO ? Math.ceil(w / canhO) * Math.ceil(h / canhO) : 0;
+  T(277, 3, [spp]); T(284, 3, [1]); T(339, 3, Array(spp).fill(1));
+  if (canhO) { T(322, 4, [canhO]); T(323, 4, [canhO]); T(324, 4, Array(soO).fill(0)); T(325, 4, Array(soO).fill(canhO * canhO * spp)); }
+  else { T(273, 4, [0]); T(278, 4, [h]); T(279, 4, [w * h * spp]); }
   if (geo) {
     const g = gtOf(geo);
     if (g[2] || g[4]) T(34264, 12, [g[1], g[2], 0, g[0], g[4], g[5], 0, g[3], 0, 0, 0, 0, 0, 0, 0, 1]);   // có xoay: ModelTransformation
@@ -157,7 +160,7 @@ function writeGeoTiff({w, h, spp, data, geo, nodata}){
   dv.setUint16(8, tags.length, true);
   const put = (off, type, v) => { if (type === 3) dv.setUint16(off, v, true); else if (type === 4) dv.setUint32(off, v, true); else if (type === 12) dv.setFloat64(off, v, true); else dv.setUint8(off, v); };
   tags.forEach((t, i) => {
-    const o = 10 + i * 12, vals = t.tag === 273 ? [dataOff] : t.vals;
+    const o = 10 + i * 12, vals = t.tag === 273 ? [dataOff] : t.tag === 324 ? t.vals.map((_, k) => dataOff + k * canhO * canhO * spp) : t.vals;
     dv.setUint16(o, t.tag, true); dv.setUint16(o + 2, t.type, true); dv.setUint32(o + 4, vals.length, true);
     const base = extOff[i] || o + 8;
     if (extOff[i]) dv.setUint32(o + 8, extOff[i], true);

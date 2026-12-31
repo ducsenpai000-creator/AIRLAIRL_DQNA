@@ -101,6 +101,7 @@ def app_files(dst, ver):
     shutil.copy2(HERE / "AirLabel.pyw", dst / "AirLabel.pyw")          # bản cập nhật mang theo trình khởi động mới
     for f in ("roi_model.py", "roi_chay.py", "airport_hai_pha.py"):     # model ROI sân bay hai pha: mã chạy + mã xử lý trước/sau model (model tải riêng từ phat_hanh/roi/)
         shutil.copy2(HERE / f, dst / f)
+    shutil.copytree(HERE / "roi_moi", dst / "roi_moi", ignore=shutil.ignore_patterns("__pycache__"))    # xử lý trước/sau model ROI v3.1
     shutil.copytree(TOOL / "vendor", dst / "vendor", ignore=shutil.ignore_patterns("*.onnx"))   # model AI đi riêng (thư mục ai\\)
     shutil.copytree(TOOL / "mau", dst / "mau")
     (dst / "phien_ban.json").write_text(json.dumps({"phien_ban": ver}), encoding="utf-8")
