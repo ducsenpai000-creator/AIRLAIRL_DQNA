@@ -1,4 +1,7 @@
 {
+ "1.33.0": [
+  "AirLabel DQNA 1.33.0: model ROI nhận thêm máy bay, trực thăng, xe con, xe tải (ô \"Gắn cả máy bay, xe\", bỏ tích thì chạy nhanh hơn); máy đã có 1.32.0 cần tải thêm một lần khoảng 85 MB. Ảnh phủ rộng ít bị rỗ đường băng hơn. Hộp hỏi khoét nhãn giữ nguyên mức phóng, vẫn kéo và thu phóng được bản đồ."
+ ],
  "1.32.0": [
   "AirLabel DQNA 1.32.0: model ROI (ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông) đổi sang bản v3.1 (SatlasPretrain Swin-B và HRNet-W32, ONNX). Cần tải thêm một lần khoảng 285 MB, cần Internet. Mỗi ảnh mất khoảng 20–50 giây trên GPU RTX 3050, lâu hơn bản trước; chạy bằng CPU sẽ lâu hơn nhiều."
  ],

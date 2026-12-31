@@ -1,11 +1,14 @@
 """Chạy model ROI hai pha (bản v3.1, ONNX) cho một ảnh (gọi bởi roi_model.py bằng Python có onnxruntime). Ghi kết quả JSON ra tệp.
-Dùng: roi_chay.py <thư mục app> <thư mục chứa model, kèm thu_vien> <ảnh> <kết quả.json> <m/px> <gpu|cpu> [sigma của m/px]"""
+Dùng: roi_chay.py <thư mục app> <thư mục chứa model, kèm thu_vien> <ảnh> <kết quả.json> <m/px> <gpu|cpu> [sigma của m/px] [vat]
+Có tham số "vat" thì phát hiện thêm máy bay, xe (khung xoay)."""
 import json, os, sys, time
 from pathlib import Path
 
 app, mo, anh, ra = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
 gsd = float(sys.argv[5]) if len(sys.argv) > 5 else 0.0
 gpu = len(sys.argv) > 6 and sys.argv[6] == "gpu"
+sigma = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
+co_vat = len(sys.argv) > 8 and sys.argv[8] == "vat"
 if not gsd > 0:
     raise SystemExit("model ROI cần biết m/px của ảnh")
 goi = app / "roi_moi"
@@ -19,6 +22,7 @@ import onnxruntime as ort
 from airport_seg.data.gsd_augment import to_float_rgb
 from airport_seg.pipeline import TwoPhaseAirportPipeline
 from gis_obb.cross_refine import cross_refine_gis_and_obb
+from gis_obb.tiny_obb import BoNhan, obb_to_corners, run_tiny_obb_inference
 
 t = time.time()
 ort.set_default_logger_severity(3)
@@ -55,13 +59,34 @@ class Rong:                                                     # pipeline đòi
         return self
 
 
-def phien(ten):
+def cau_hinh():
     so = ort.SessionOptions()
     ep = ["CPUExecutionProvider"]
     if gpu and "DmlExecutionProvider" in ort.get_available_providers():
         so.enable_mem_pattern = False
         ep = [("DmlExecutionProvider", {"performance_preference": "high_performance", "device_filter": "gpu"}), "CPUExecutionProvider"]
+    return so, ep
+
+
+def phien(ten):
+    so, ep = cau_hinh()
     return ort.InferenceSession(str(mo / ten), sess_options=so, providers=ep)
+
+
+def cong_an_toan(roi_mask, infra, margin_m=100.0):
+    """Như mã gốc: chỉ quét vật thể quanh đường băng, đường lăn, sân đỗ."""
+    air = ((infra == 1) | (infra == 2) | (infra == 4)).astype(np.uint8)
+    if not air.any():
+        return (roi_mask > 0).astype(np.uint8)
+    f = 8
+    h, w = air.shape
+    hs, ws = (h + f - 1) // f, (w + f - 1) // f
+    pad = np.zeros((hs * f, ws * f), dtype=np.uint8)
+    pad[:h, :w] = air
+    small = pad.reshape(hs, f, ws, f).max(axis=(1, 3))
+    rs = max(1, int(round(max(4, int(round(margin_m / max(gsd, 0.05)))) / float(f))))
+    dil = cv2.dilate(small, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * rs + 1, 2 * rs + 1)))
+    return np.repeat(np.repeat(dil, f, axis=0), f, axis=1)[:h, :w]
 
 
 c = json.loads((goi / "config.json").read_text(encoding="utf-8"))
@@ -87,6 +112,7 @@ net = Ong(
 )
 net.use_onnx = True
 net.p1_sess, net.p2_sess = phien("phase1_v3_1.onnx"), phien("phase2_v3_1.onnx")
+dung_gpu = net.p1_sess.get_providers()[0] == "DmlExecutionProvider"
 net.p1_input_name, net.p2_input_name = net.p1_sess.get_inputs()[0].name, net.p2_sess.get_inputs()[0].name
 
 img = cv2.imdecode(np.fromfile(anh, np.uint8), cv2.IMREAD_COLOR)
@@ -96,11 +122,48 @@ img = np.ascontiguousarray(img[:, :, ::-1])
 r = net.run(img, assumed_gsd=gsd)
 roi = (r.roi_mask > 0).astype(np.uint8)
 lop = r.infra_mask.astype(np.uint8)
+
+
+def lap_ho_duong_bang(roi, lop, ban_kinh_m=25.0):
+    """Ảnh phủ rộng bị thu xuống 1,5 m/px và đường băng hay bị rỗ. Chạy thêm một lượt ở 2 m/px, chỉ lấy nó để lấp chỗ còn TRỐNG
+    nằm sát đường băng đã nhận: không đổi đường lăn, sân đỗ, đường giao thông."""
+    cu = net.p2_adaptive_large_roi_gsd, net.p2_target_gsd
+    net.p2_adaptive_large_roi_gsd, net.p2_target_gsd = False, 2.0
+    lop2 = net.predict_phase2(img, roi, gsd)[0]
+    net.p2_adaptive_large_roi_gsd, net.p2_target_gsd = cu
+    f = 8
+    h, w = lop.shape
+    hs, ws = (h + f - 1) // f, (w + f - 1) // f
+    nho = np.zeros((hs * f, ws * f), np.uint8)
+    nho[:h, :w] = lop == 1
+    nho = nho.reshape(hs, f, ws, f).max(axis=(1, 3))
+    k = max(1, int(round(ban_kinh_m / gsd / f)))
+    gan = cv2.dilate(nho, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * k + 1, 2 * k + 1)))
+    gan = np.repeat(np.repeat(gan, f, axis=0), f, axis=1)[:h, :w]
+    lop[(lop == 0) & (lop2 == 1) & (gan > 0) & (roi > 0)] = 1
+
+
+rong_m = 0.0                                                   # bề ngang lớn nhất của vùng sân bay
 if roi.any():
-    roi, lop, _, _ = cross_refine_gis_and_obb(roi_mask=roi, infra_mask=lop, dets=[], gsd_m_per_px=gsd, is_fake_gsd=False)
+    _, _, bw, bh = cv2.boundingRect(roi)
+    rong_m = max(bw, bh) * gsd
+if rong_m > net.p2_large_roi_span_m:
+    lap_ho_duong_bang(roi, lop)
+# nhãn được tính ở khoảng 1–1,5 m/px rồi phóng lên: làm mượt viền bậc thang đúng bằng một điểm ảnh lúc tính
+MUOT = max(2.0, min(net.p2_max_work_gsd, max(net.p2_target_gsd, rong_m / net.p2_large_roi_span_m)) / gsd)
+
+vat = []
+if roi.any():
+    if co_vat:
+        del net.p1_sess, net.p2_sess                            # trả bộ nhớ GPU trước khi nạp mô hình vật thể
+        so, ep = cau_hinh()
+        vat, _ = run_tiny_obb_inference(BoNhan(mo, ep, so), None, None, img, img.shape[0], img.shape[1], gsd,
+                                        gate_mask=roi, sigma_g=sigma, is_fake_gsd=False)
+    roi, lop, vat, _ = cross_refine_gis_and_obb(roi_mask=roi, infra_mask=lop, dets=vat, gsd_m_per_px=gsd, is_fake_gsd=False)
 
 
-def vung(m, eps=2.0):
+def vung(m, eps=None):
+    eps = MUOT if eps is None else eps
     cs, cay = cv2.findContours(m.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     if cay is None:
         return []
@@ -112,9 +175,11 @@ def vung(m, eps=2.0):
     return list(out.values())
 
 
-dung_gpu = net.p1_sess.get_providers()[0] == "DmlExecutionProvider"
 kq = {"model": "ROI hai pha v3.1", "width": img.shape[1], "height": img.shape[0], "gsd_m": gsd,
       "polygons": [p["outer"] for p in vung(roi > 0)],
       "runway": vung(lop == 1), "taxiway": vung(lop == 2), "road": vung(lop == 3), "apron": vung(lop == 4),
+      "co_vat": co_vat,
+      "vat": [{"lop": d["class"], "diem": round(float(d.get("score", 0)), 3),
+               "goc": [[round(float(x), 1), round(float(y), 1)] for x, y in obb_to_corners(d)]} for d in vat],
       "giay": round(time.time() - t, 1), "bo_xu_ly": "GPU (DirectML)" if dung_gpu else "CPU"}
 ra.write_text(json.dumps(kq), encoding="utf-8")

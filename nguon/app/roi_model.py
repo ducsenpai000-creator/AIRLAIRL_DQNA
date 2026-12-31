@@ -99,7 +99,8 @@ def info(g):
     du = bool(co_model and py)
     tt = "co" if du else (TT["trang_thai"] if TT["trang_thai"] in ("dang_tai", "loi") else "chua_tai")
     con = sum(mo["kich_thuoc"] for mo in _thieu(S, m)) + (rt["kich_thuoc"] if rt and not py else 0) + (0 if tv else m["thu_vien"]["kich_thuoc"])
-    return {"co": du, "co_model": bool(co_model), "co_python": bool(py), "co_the_tai": bool(py or rt), "trang_thai": tt, "phan_tram": TT["phan_tram"],
+    co_vat = any(mo["file"].startswith("obb_") for mo in m["models"])
+    return {"co_vat": co_vat, "co": du, "co_model": bool(co_model), "co_python": bool(py), "co_the_tai": bool(py or rt), "trang_thai": tt, "phan_tram": TT["phan_tram"],
             "loi": TT["loi"] if tt == "loi" else None, "dung_luong_mb": round(con / 1048576)}
 
 
@@ -309,8 +310,10 @@ def xu_ly(h, q, g):
         loi = ""
         global DA_HUY
         DA_HUY = False
+        sigma = "0.18" if q.get("uoc", ["0"])[0] == "1" else "0"          # độ bất định của m/px: 0 khi là GSD thật
+        vat = ["vat"] if q.get("vat", ["0"])[0] == "1" else []
         for che in ("gpu", "cpu"):
-            r = _chay([py, str(S.APP_DIR / "roi_chay.py"), str(S.APP_DIR), str(_thu_muc(S)), str(tmp / "anh.tif"), str(tmp / "kq.json"), str(gsd), che], 3600, kw)
+            r = _chay([py, str(S.APP_DIR / "roi_chay.py"), str(S.APP_DIR), str(_thu_muc(S)), str(tmp / "anh.tif"), str(tmp / "kq.json"), str(gsd), che, sigma] + vat, 3600, kw)
             if DA_HUY:
                 return h.send_json(499, {"loi": "Đã dừng model ROI (tắt app hoặc tải lại trang)"})
             if not r.returncode and (tmp / "kq.json").is_file():

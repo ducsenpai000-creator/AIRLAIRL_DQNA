@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.32.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.33.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -1384,6 +1384,14 @@ function hienHoiKhoet(){
   if (!h) return;
   const vien = chong.map(p => layerFromPix({type: 'Polygon', coordinates: p})).filter(Boolean);
   vien.forEach(l => { l.options.pmIgnore = true; l.options.interactive = false; l.setStyle({color: '#facc15', weight: 3, dashArray: '6 4', fillColor: '#facc15', fillOpacity: 0.45}); l.addTo(map); });
+  const khungChong = L.latLngBounds([]); vien.forEach(l => khungChong.extend(L.latLngBounds(l.getLatLngs().flat(2))));
+  if (khungChong.isValid()) {                              // đang nhìn xa, chỗ chồng chỉ vài điểm trên màn hình: khoanh vòng vàng để tìm thấy mà không phải phóng to
+    const p = map.latLngToContainerPoint(khungChong.getNorthWest()), q = map.latLngToContainerPoint(khungChong.getSouthEast());
+    if (Math.max(q.x - p.x, q.y - p.y) < 30) {
+      const v = L.circleMarker(khungChong.getCenter(), {radius: 22, color: '#facc15', weight: 3, fill: false, interactive: false, pmIgnore: true}).addTo(map);
+      vien.push(v);
+    }
+  }
   const cungKieu = hangKhoet.filter(x => cungCapLop(x, a.cls, b.cls));   // các cặp còn chờ thuộc đúng hai lớp này
   $('#khoetHet').checked = false;
   $('#khoetHetDong').hidden = !cungKieu.length;
@@ -1399,7 +1407,9 @@ function hienHoiKhoet(){
   $('#khoetT').textContent = clsByNum(a.cls).tier === clsByNum(b.cls).tier ? 'Hai nhãn cùng tầng đang đè nhau' : 'Hai nhãn khác tầng đang đè nhau';
   $('#khoetMsg').textContent = `${ten(a)} (vẽ trước) và ${ten(b)} (vẽ sau) đang chồng nhau ở phần viền vàng.`;
   dlg.returnValue = '';
-  dlg.showModal();
+  dlg.show();                                             // không dùng showModal: bản đồ phía sau vẫn kéo và thu phóng được
+  document.body.classList.add('hoi-khoet');               // phần còn lại bị khóa tới khi chọn xong
+  setTimeout(toiChoChong, 0);                             // đưa tới chỗ chồng, giữ mức thu phóng
   const thapTruoc = clsByNum(a.cls).tier < clsByNum(b.cls).tier;           // khác tầng: chọn sẵn nhãn tầng thấp; cùng tầng: nhãn vẽ sau
   const chonSan = b.khoa || (thapTruoc && !a.khoa) ? $('#khoetTruoc') : $('#khoetSau');
   [$('#khoetTruoc'), $('#khoetSau')].forEach(n => n.classList.toggle('pri', n === chonSan));
@@ -1470,18 +1480,23 @@ function hienXemTruoc(chon){
     else polys.forEach(p => them(p, {color: mau, weight: 2.5, fillColor: mau, fillOpacity: 0.45}));
   });
 }
-/* Rê chuột vào hộp hỏi: tự đưa bản đồ tới chỗ đang chồng (mỗi cặp một lần), chừa phần đáy bị hộp che. */
+/* Tự đưa tới chỗ chồng khi hộp hỏi mở (mỗi cặp một lần): GIỮ mức thu phóng người dùng đang xem. Chỗ chồng đã nằm trong khung nhìn (không bị hộp che)
+   thì đứng yên; nằm ngoài thì chỉ dịch tới, và chỉ thu nhỏ nếu nó không vừa khung. Không bao giờ tự phóng to. */
 function toiChoChong(){
   const h = khoetDangHoi; if (!h || h.daToi || !h.vien.length) return;
   h.daToi = true;
-  const b = L.latLngBounds([]); h.vien.forEach(l => b.extend(L.latLngBounds(l.getLatLngs().flat(2))));
-  if (b.isValid()) map.fitBounds(b.pad(0.6), {paddingTopLeft: [40, 40], paddingBottomRight: [40, $('#dlgKhoet').offsetHeight + 60], animate: true});
+  const b = L.latLngBounds([]); h.vien.forEach(l => b.extend(l.getLatLngs ? L.latLngBounds(l.getLatLngs().flat(2)) : l.getLatLng()));
+  if (!b.isValid()) return;
+  const day = $('#dlgKhoet').offsetHeight + 60, co = map.getSize();
+  const p = map.latLngToContainerPoint(b.getNorthWest()), q = map.latLngToContainerPoint(b.getSouthEast());
+  if (p.x >= 40 && p.y >= 40 && q.x <= co.x - 40 && q.y <= co.y - day) return;
+  map.fitBounds(b, {paddingTopLeft: [40, 40], paddingBottomRight: [40, day], maxZoom: map.getZoom(), animate: true});
 }
-$('#dlgKhoet').addEventListener('mousemove', toiChoChong);
-$$('#dlgKhoet button').forEach(n => { n.addEventListener('mouseenter', () => { toiChoChong(); hienXemTruoc(n.value); }); n.addEventListener('mouseleave', boXemTruoc); });
+$$('#dlgKhoet button').forEach(n => { n.addEventListener('mouseenter', () => hienXemTruoc(n.value)); n.addEventListener('mouseleave', boXemTruoc); });
 $('#khoetHet').addEventListener('change', boXemTruoc);
 $('#dlgKhoet').addEventListener('close', () => {
   boXemTruoc();
+  document.body.classList.remove('hoi-khoet');
   const h = khoetDangHoi, chon = $('#dlgKhoet').returnValue;
   if (!h) return;
   h.vien.forEach(l => l.remove());
@@ -1507,7 +1522,19 @@ $('#dlgKhoet').addEventListener('close', () => {
   setTimeout(hienHoiKhoet, 0);
 });
 let khoetEsc = false;
-$('#dlgKhoet').addEventListener('cancel', e => { khoetEsc = true; });   // Esc: không khoét, trả cặp nhãn về vị trí cũ (hoàn tác bước gây chồng)
+/* Trong lúc hỏi: bản đồ chỉ cho kéo và thu phóng; không chọn, vẽ, sửa hay dùng phím tắt. Esc: không khoét, trả cặp nhãn về vị trí cũ (hoàn tác bước gây chồng). */
+['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'pointerdown', 'pointerup'].forEach(ten => window.addEventListener(ten, e => {
+  if (!khoetDangHoi || !map.getContainer().contains(e.target) || e.target.closest('.leaflet-control-zoom')) return;
+  if (e.button === 0 && /down|up/.test(ten)) return;       // giữ chuột trái: kéo bản đồ
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true));
+window.addEventListener('keydown', e => {
+  if (!khoetDangHoi) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); khoetEsc = true; $('#dlgKhoet').close(); return; }
+  if (e.key === 'Tab' || /^Arrow|^[-+=]$/.test(e.key)) return;
+  if ((e.key === 'Enter' || e.key === ' ') && $('#dlgKhoet').contains(e.target)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
 function mergeSelected(ids = [...selected]){
   if (ids.length < 2) { toast('Chọn ít nhất 2 vùng (Shift + bấm) để gộp.'); return; }
   if (ids.some(id => isBox(feats.get(id)))) { toast('Khung bbox (máy bay, xe…) mỗi khung là một đối tượng, không gộp được.', 'warn'); return; }

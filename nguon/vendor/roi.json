@@ -1,7 +1,7 @@
 {
  "ten": "Ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông (ROI hai pha)",
  "phien_ban": "hai_pha_v3_1",
- "kien_truc": "SatlasPretrain Swin-B + HRNet-W32, ONNX FP16",
+ "kien_truc": "SatlasPretrain Swin-B + HRNet-W32 (FP16), bộ phát hiện khung xoay (FP32), ONNX",
  "models": [
   {
    "file": "phase1_v3_1.onnx",
@@ -29,6 +29,30 @@
      "file": "roi_v31_p2.p1",
      "sha256": "0fd65d9989346491b0b0dc2b7a81c8c03864a467dcc888b5298c37ceca2c08d3",
      "kich_thuoc": 65132956
+    }
+   ]
+  },
+  {
+   "file": "obb_than_v31.onnx",
+   "sha256": "8931e680b92bd88967773ec05430b7b292306ae5581cd7e0c6085d66c662b598",
+   "kich_thuoc": 74026698,
+   "parts": [
+    {
+     "file": "roi_v31_obb_than.p1",
+     "sha256": "8931e680b92bd88967773ec05430b7b292306ae5581cd7e0c6085d66c662b598",
+     "kich_thuoc": 74026698
+    }
+   ]
+  },
+  {
+   "file": "obb_dau_v31.onnx",
+   "sha256": "a6a350fc589943ee87ef7053fd5497ec474abdfb9bda35389693a18df0576d1e",
+   "kich_thuoc": 7352857,
+   "parts": [
+    {
+     "file": "roi_v31_obb_dau.p1",
+     "sha256": "a6a350fc589943ee87ef7053fd5497ec474abdfb9bda35389693a18df0576d1e",
+     "kich_thuoc": 7352857
     }
    ]
   }

@@ -423,8 +423,10 @@ body.anim .meter i { transition: width 300ms ease; }
 
 /* hộp hỏi khoét nhãn: nằm sát đáy, không làm tối bản đồ để còn thấy chỗ chồng */
 .xem-truoc .marker-icon{display:none!important}
-dialog.khoet-dlg{margin-bottom:24px;max-width:min(720px,94vw)}
-dialog.khoet-dlg::backdrop{background:transparent;backdrop-filter:none}
+dialog.khoet-dlg{position:fixed;top:auto;bottom:24px;left:0;right:0;margin:0 auto;z-index:3000;max-width:min(720px,94vw);box-shadow:0 8px 32px rgba(0,0,0,.45)}
+body.hoi-khoet{pointer-events:none}
+body.hoi-khoet #map,body.hoi-khoet dialog{pointer-events:auto}
+body.hoi-khoet #map .leaflet-interactive,body.hoi-khoet #map .leaflet-marker-icon{pointer-events:none!important}
 
 /* Giao diện 1.9: ẩn/hiện hai thanh bên, lọc ảnh theo trạng thái, cây thư mục xuất */
 .body.an-trai { grid-template-columns: 42px minmax(0, 1fr) 340px; }

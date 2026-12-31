@@ -30,6 +30,27 @@ function renderRoi(){
   else if (i.trang_thai === 'loi') { msg.textContent = i.loi || 'Chưa tải được model ROI.'; tai.textContent = 'Thử lại'; }
   else if (!co) { msg.textContent = `Cần tải model ROI một lần (~${i.dung_luong_mb || 560} MB, gồm cả Python chạy model).`; tai.textContent = 'Tải model ROI'; }
   else msg.textContent = 'Khoanh ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông. Cần biết m/px của ảnh. Chạy GPU nếu có, không thì CPU.';
+  let o = document.getElementById('roiVatO');
+  if (i.co_vat && !o) {                                                   // model phát hiện thêm máy bay, xe: các lớp này nằm ngoài bộ 16 lớp
+    o = document.createElement('label'); o.id = 'roiVatO'; o.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:6px';
+    o.innerHTML = '<input type="checkbox" id="roiVat"> Gắn cả máy bay, xe (thêm lớp ngoài bộ 16)';
+    msg.after(o);
+    const c = o.querySelector('input'); c.checked = store.get('airlabel.roiVat') !== '0';
+    c.addEventListener('change', () => store.set('airlabel.roiVat', c.checked ? '1' : '0'));
+  }
+}
+const ROI_VAT = {MayBay: ['Máy bay', 17, '#00e5ff'], MayBayTrucThang: ['Máy bay trực thăng', 20, '#ffea00'], XeCon: ['Xe con', 22, '#ff4081'], XeTai: ['Xe tải', 23, '#76ff03']};
+/* Lớp vật thể chỉ được thêm khi model thật sự phát hiện ra loại đó */
+function roiLopVat(code){
+  let c = cfg.classes.find(k => k.code === code);
+  if (c) return c;
+  const [name, muon, color] = ROI_VAT[code];
+  let num = muon; while (cfg.classes.some(k => k.num === num) || num === cfg.nen) num++;
+  c = Cl(num, code, name, 'B', 'polygon', 'khong', 3, color, 1, 0);
+  cfg.classes.push(c); cfg.classes.sort((a, b) => a.num - b.num);
+  if (cfg.preset !== 'custom') { cfg.base = cfg.preset; cfg.preset = 'custom'; }
+  saveCfg();
+  return c;
 }
 async function roiBatDauTai(){
   try { await fetch('/api/app/roi/tai', {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1'}}); } catch {}
@@ -47,7 +68,7 @@ async function runRoi(){
   const t0 = performance.now();
   try {
     busy('Model ROI đang chạy', 0.1, img.id);
-    const r = await fetch('/api/al/roi?gsd=' + gsd + '&id=' + encodeURIComponent(img.id), {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1'}, body: blob});
+    const r = await fetch('/api/al/roi?gsd=' + gsd + '&uoc=' + (gsdUoc ? 1 : 0) + '&vat=' + (document.getElementById('roiVat')?.checked ? 1 : 0) + '&id=' + encodeURIComponent(img.id), {method: 'POST', headers: {'X-Ban-Gan-Nhan': '1'}, body: blob});
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.loi || `máy chủ trả lỗi ${r.status}`);
     if (cur !== img) { toast('Đã chuyển sang ảnh khác khi model ROI chạy xong, kết quả không được áp dụng.', 'warn', 7000); return; }
@@ -72,13 +93,19 @@ async function runRoi(){
         if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(p.outer), ...(p.holes || []).filter(hh => hh.length >= 3).map(ring)]}, src: 'ai', note: NOTE})) { n++; dem[key] = (dem[key] || 0) + 1; }
       }
     }
+    let nVat = 0;
+    if (document.getElementById('roiVat')?.checked) for (const v of (j.vat || [])) {
+      if (!ROI_VAT[v.lop]) continue;
+      const c = roiLopVat(v.lop), fid = nextFid(); before.push({fid, rec: null});
+      if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(v.goc)]}, src: 'ai', note: NOTE})) nVat++;
+    }
     if (before.length) pushUndo('Model ROI', before);
     img.prelabel = {model: 'ROI hai pha', luc: nowISO(), lop: LOP.map(x => x[1]), gsd_m: gsd};
-    img.history.push({t: nowISO(), su_kien: 'ai_ve_san', model: 'ROI hai pha', so_vung: n + (zoneMade ? 1 : 0), gsd_m: gsd, bo_xu_ly: j.bo_xu_ly || null});
+    img.history.push({t: nowISO(), su_kien: 'ai_ve_san', model: 'ROI hai pha', so_vung: n + nVat + (zoneMade ? 1 : 0), gsd_m: gsd, bo_xu_ly: j.bo_xu_ly || null});
     changedByAI(); renderAll();
     toast(`Model ROI: ${zoneMade ? 'có ranh giới sân bay, ' : (zp.length ? 'ảnh đã có ranh giới nên không vẽ thêm, ' : 'không tìm thấy sân bay, ')}`
-      + `${dem.runway || 0} đường băng, ${dem.taxiway || 0} đường lăn, ${dem.apron || 0} sân đỗ, ${dem.road || 0} đường giao thông, `
-      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsdUoc ? ' (m/px là GSD ước lượng, có thể lệch)' : ''}. Rà và sửa trước khi xuất.`, n || zoneMade ? 'ok' : 'warn', 10000);
+      + `${dem.runway || 0} đường băng, ${dem.taxiway || 0} đường lăn, ${dem.apron || 0} sân đỗ, ${dem.road || 0} đường giao thông, ${nVat ? nVat + ' máy bay/xe, ' : ''}`
+      + `${Math.round((performance.now() - t0) / 1000)} giây bằng ${j.bo_xu_ly || 'CPU'}${gsdUoc ? ' (m/px là GSD ước lượng, có thể lệch)' : ''}. Rà và sửa trước khi xuất.`, n || nVat || zoneMade ? 'ok' : 'warn', 10000);
   } catch (err) {
     toast('Model ROI lỗi: ' + (err.message || err), 'bad', 10000);
   } finally { busy(null); ROI.busy = false; renderRoi(); }

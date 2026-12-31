@@ -16,7 +16,7 @@ Mã băm SHA-256 của các file tải về: [SHA256.txt](https://github.com/duc
 ## Hai tab
 
 - **Chuẩn bị dữ liệu:** nhận tif, jpg, png, bmp, gif, webp, avif (kèm .tfw, .prj) và chuyển về `.tif`; mã ảnh là số thứ tự; mọi ảnh thêm vào đều sang ngay tab Gán nhãn. Màn hình chính là bảng số CSV: bấm thẻ số liệu trên cùng để lọc, tích chọn nhiều ảnh để xóa, bấm một dòng để mở ảnh (xem đúng pixel) và bổ sung thông tin. Trong thư mục bạn chọn (mặc định `Documents\AirLabel DQNA`) có `dqna_anh.csv` và mỗi ảnh một thư mục gồm ảnh `.tif` cùng metadata; xóa ảnh thì xóa luôn thư mục của ảnh. Ảnh chưa rõ ngày chụp, cảm biến, nhà cung cấp, EPSG, ICAO ghi `NaN`. GSD ước lượng hiện kèm sai số dự kiến (±).
-- **Gán nhãn:** 16 lớp (và Ignore, ranh giới sân bay), vẽ vùng và khung xoay, hỗ trợ bằng SAM 2.1; tab Kiểm tra QC để kiểm tra chồng lấn, QC và xuất gói V2. Khoanh ranh giới, đường băng, đường lăn, sân đỗ, đường giao thông bằng model ROI hai pha v3.1 (SatlasPretrain Swin-B và HRNet-W32, ONNX) chạy GPU (DirectML) hoặc CPU; model, thư viện (SciPy, Shapely, GEOS) và Python chạy model tải một lần (khoảng 400 MB) từ kho này khi mở app.
+- **Gán nhãn:** 16 lớp (và Ignore, ranh giới sân bay), vẽ vùng và khung xoay, hỗ trợ bằng SAM 2.1; tab Kiểm tra QC để kiểm tra chồng lấn, QC và xuất gói V2. Khoanh ranh giới, đường băng, đường lăn, sân đỗ, đường giao thông (và tùy chọn máy bay, xe) bằng model ROI hai pha v3.1 (SatlasPretrain Swin-B và HRNet-W32, ONNX) chạy GPU (DirectML) hoặc CPU; model, thư viện (SciPy, Shapely, GEOS) và Python chạy model tải một lần (khoảng 480 MB) từ kho này khi mở app.
 
 ## Lưu ý: tọa độ giả
 
@@ -34,6 +34,7 @@ Chỉ chạy khi ảnh không có GSD thật, hiển thị là **GSD (ước lư
 ## Giấy phép thành phần
 
 - Mô hình ước lượng GSD dùng trọng số CLIP (OpenAI, MIT) và DINOv2 (Meta, Apache 2.0): xem `LICENSES.md` ở nhánh `tai-ve`.
+- Phần nhận máy bay, xe là bộ phát hiện khung xoay theo bộ lớp của DOTA; bộ ảnh DOTA chỉ cho dùng vào mục đích học thuật.
 - SAM 2.1 (Meta, Apache 2.0); font Manrope, Space Grotesk, IBM Plex (SIL OFL 1.1); bảng sân bay OurAirports (phạm vi công cộng).
 - Ảnh bạn đưa vào theo giấy phép của nguồn ảnh: xem `tai_lieu/DAO_DUC_DU_LIEU.md`.
 
