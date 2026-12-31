@@ -16,6 +16,7 @@ Bộ cài kèm SAM 2.1 (https://github.com/facebookresearch/sam2), giấy phép 
 - Phần trích đặc trưng Pha 1 dựa trên SatlasPretrain Aerial Swin-B (Allen Institute for AI, https://github.com/allenai/satlaspretrain_models); trọng số SatlasPretrain theo giấy phép ODC-BY.
 - Pha 2 dựa trên HRNet-W32 (qua thư viện timm, Apache 2.0).
 - Gói thư viện đi kèm: SciPy và Shapely (BSD 3 điều khoản), GEOS (LGPL 2.1, https://libgeos.org).
+- Bộ phát hiện máy bay, xe (roi_v31_obb_*): mạng khung xoay Tiny-RCNN++ xuất sang ONNX, theo bộ lớp của DOTA (https://captain-whu.github.io/DOTA/). Bộ ảnh DOTA chỉ cho dùng vào mục đích học thuật.
 
 ## MIT License (CLIP)
 
