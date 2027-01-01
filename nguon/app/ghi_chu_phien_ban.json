@@ -1,4 +1,7 @@
 {
+ "1.33.2": [
+  "AirLabel DQNA 1.33.2: khung máy bay, xe luôn nằm trên các vùng polygon. Chỉ máy bay và xe là khung xoay; các lớp khác luôn là polygon (vẽ bằng R hoặc B cũng vậy) và không đổi sang khung được."
+ ],
  "1.33.1": [
   "AirLabel DQNA 1.33.1: sửa lỗi máy bay, trực thăng, xe do model ROI thêm bị hiểu là polygon; nay là khung xoay (đổi cỡ, xoay, không bị khoét). Nhãn đã lưu từ 1.33.0 tự chuyển thành khung; khung đã bị khoét thì bấm Ép khung xoay."
  ],

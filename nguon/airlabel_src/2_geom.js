@@ -473,7 +473,7 @@ function gotChongMongRecs(recs){
 }
 function capNormalRecs(recs){
   // từ 1.6.3 normal không còn bị khoét theo ranh giới sân bay; khi xuất chỉ dọn nét thừa (đỉnh nhọn, sliver) của polygon, khung bbox giữ nguyên
-  recs = recs.map(r => { if (!r.geom || (r.shape === 'box' || r.shape === 'rbox')) return r; const g = coNetThua(r.geom) ? lamSachGeom(r.geom) : r.geom; return g ? (g === r.geom ? r : {...r, geom: g}) : r; });
+  recs = recs.map(r => { if (!r.geom || isBox(r)) return r; const g = coNetThua(r.geom) ? lamSachGeom(r.geom) : r.geom; return g ? (g === r.geom ? r : {...r, geom: g}) : r; });
   return gotChongMongRecs(recs);
   if (cfg.ignore == null || !window.polygonClipping) return recs;
   const zones = zoneRecs(recs).flatMap(r => polysOf(r.geom));

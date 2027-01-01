@@ -694,16 +694,19 @@ function openClsDialog(num){
   $('#cSubmit').textContent = c ? 'Lưu lớp' : 'Thêm lớp';
   $('#cName').value = c?.name || ''; $('#cCode').value = c?.code || '';
   $('#cNum').value = c?.num ?? (Math.max(0, ...cfg.classes.map(k => k.num)) + 1);
-  $('#cColor').value = c?.color || '#0d9488'; $('#cGeom').value = c?.geom || 'polygon'; $('#cEv').value = c?.ev || 'khong';
+  $('#cColor').value = c?.color || '#0d9488'; $('#cGeom').value = laPhuongTien(c?.code) ? 'bbox' : 'polygon'; $('#cEv').value = c?.ev || 'khong';
   $('#cTier').value = String(c?.tier && c.tier !== 9 ? c.tier : 2); $('#cMin').value = c?.min ?? 20; $('#cAir').checked = !!c?.air;
   $('#cErr').textContent = '';
   $('#cDelete').hidden = !c; $('#cStd').textContent = c && stdColor(c) ? `Màu chuẩn: ${stdColor(c)}` : '';
   $('#dlgCls').showModal(); $('#cName').focus();
 }
+const hinhTheoMa = () => { $('#cGeom').value = laPhuongTien($('#cCode').value.trim()) ? 'bbox' : 'polygon'; };
+$('#cCode').addEventListener('input', hinhTheoMa);
 $('#cName').addEventListener('input', () => {
   if (editingCls != null) return;
   const s = $('#cName').value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
   $('#cCode').value = s.split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join('').replace(/^\d+/, '');
+  hinhTheoMa();
 });
 $('#formCls').addEventListener('submit', e => {
   e.preventDefault();
@@ -714,8 +717,9 @@ $('#formCls').addEventListener('submit', e => {
   if (clash) { $('#cErr').textContent = `Trùng với lớp ${clash.num} ${clash.code}.`; return; }
   if (['VungNen', 'SanBay', 'BOX'].includes(code) || num === cfg.nen) { $('#cErr').textContent = 'Mã hoặc số này dành cho lớp tự tính (vùng nền, ranh giới, khung ảnh).'; return; }
   const old = editingCls != null ? clsByNum(editingCls) : null;
-  const c = {num, code, name, group: old?.group || 'B', geom: $('#cGeom').value, ev: $('#cEv').value, tier: old?.tier === 9 ? 9 : +$('#cTier').value,
+  const c = {num, code, name, group: old?.group || 'B', geom: 'polygon', ev: $('#cEv').value, tier: old?.tier === 9 ? 9 : +$('#cTier').value,
     color: $('#cColor').value, air: $('#cAir').checked, min: +$('#cMin').value || 0};
+  chuanHinh(c);
   if (old) {
     if (old.tier !== c.tier) delete old.ord;                       // đổi tầng: thứ tự vẽ chuẩn không còn đúng
     Object.assign(old, c);

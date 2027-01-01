@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.33.1';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.33.2';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -128,6 +128,9 @@ const PRESETS = {
     Cl(1, 'Lop1', 'Lớp 1', 'A', 'polygon', 'khong', 2, '#0d9488', 0, 20),
   ]},
 };
+/* Chỉ máy bay và xe là khung bbox (tầng đối tượng); mọi lớp khác là polygon, không đổi sang khung được. Nhận theo mã lớp. */
+const laPhuongTien = code => /^(MayBay|TrucThang|UAV|Xe)/.test(code || '');
+function chuanHinh(c){ if (laPhuongTien(c.code)) { c.geom = 'bbox'; c.tier = 4; } else c.geom = 'polygon'; return c; }
 const ZONE_CLS = -1;                                   // mã nội bộ của polygon ranh giới sân bay (lớp SanBay)
 let cfg = (() => {
   try {
@@ -140,8 +143,7 @@ let cfg = (() => {
 })();
 cfg.classes.forEach(c => {                              // cấu hình đã lưu từ bản cũ: lớp 27 về mã Ignore như Quy trình V2.1.1
   if (c.num === 27 && (c.code === 'normal' || c.code === 'VungChuaXacDinh')) { c.code = 'Ignore'; c.name = 'Vùng chưa xác định (ignore)'; }
-  // lớp máy bay, xe do model ROI thêm ở 1.33.0 bị khai là polygon: đổi về khung xoay, tầng đối tượng (nhãn đã lưu tự thành khung theo lớp)
-  if (c.geom === 'polygon' && ['MayBay', 'MayBayTrucThang', 'XeCon', 'XeTai'].includes(c.code)) { c.geom = 'bbox'; c.tier = 4; }
+  chuanHinh(c);
 });
 const saveCfg = () => store.set('airlabel.cfg', JSON.stringify(cfg));
 const clsByNum = n => cfg.classes.find(c => c.num === n) || null;
@@ -461,16 +463,23 @@ function styleOf(r){
 }
 function restyle(r){
   r.layer.setStyle(styleOf(r));
-  if (selected.has(r.fid) && r.layer.bringToFront) r.layer.bringToFront();
+  if (selected.has(r.fid) && r.layer.bringToFront) { r.layer.bringToFront(); if (!isBox(r)) noiKhung(); }
 }
 const restyleAll = () => feats.forEach(restyle);
+/* Khung bbox (máy bay, xe) luôn nằm trên polygon: sau khi có lớp mới hay vùng được đưa lên trên, đưa lại các khung lên trên cùng (gộp một lần). */
+let henNoiKhung = 0;
+function noiKhung(){
+  if (henNoiKhung) return;
+  henNoiKhung = setTimeout(() => { henNoiKhung = 0; feats.forEach(r => { if (isBox(r) && r.layer._map) r.layer.bringToFront(); }); }, 0);
+}
+group.on('layeradd', noiKhung);
 /* ===== Khóa ranh giới sân bay: khóa thì ranh giới vẫn hiện nhưng không bắt chuột (không chọn, không sửa nút, không che nhãn bên dưới)
    và nằm dưới cùng; mở khóa thì nổi lên trên để chọn và sửa. Mặc định khóa. ===== */
 const zoneKhoa = () => prefs.zoneLock !== false;
 function ganKhoaZone(r){
   if (!r || r.cls !== ZONE_CLS) return;
   r.layer.options.interactive = !zoneKhoa();
-  try { if (r.layer._map) zoneKhoa() ? r.layer.bringToBack() : r.layer.bringToFront(); } catch {}
+  try { if (r.layer._map) zoneKhoa() ? r.layer.bringToBack() : r.layer.bringToFront(); noiKhung(); } catch {}
 }
 function datKhoaZone(on, im){
   prefs.zoneLock = !!on; savePrefs();
@@ -511,7 +520,7 @@ function moVungSanBay(){
 function register(rec){
   const layer = layerFromPix(rec.geom);
   if (!layer) return null;
-  const r = {fid: rec.fid, cls: rec.cls ?? 0, layer, xacminh: rec.xacminh || '', note: rec.note || '', src: rec.src || 'tay', shape: rec.shape || null, khoa: !!rec.khoa, an: !!rec.an};
+  const r = {fid: rec.fid, cls: rec.cls ?? 0, layer, xacminh: rec.xacminh || '', note: rec.note || '', src: rec.src || 'tay', shape: clsByNum(rec.cls ?? 0)?.geom === 'polygon' ? null : rec.shape || null, khoa: !!rec.khoa, an: !!rec.an};
   layer._fid = r.fid;
   layer.on('click', onLayerClick);
   feats.set(r.fid, r);
@@ -714,7 +723,7 @@ function onEditLive(){
 }
 /* ===== Khung bbox (các lớp hình khung, ví dụ máy bay, xe): luôn là hình chữ nhật/vuông.
    Kéo góc hoặc cạnh để đổi cỡ (Shift + góc: hình vuông), kéo thân để di chuyển, kéo núm tròn phía trên để xoay (Shift: nấc 15°). ===== */
-const isBox = r => !!r && (r.shape === 'box' || r.shape === 'rbox' || clsByNum(r.cls)?.geom === 'bbox');
+const isBox = r => !!r && clsByNum(r.cls)?.geom === 'bbox';
 /* Vùng đang sửa chuyển sang lớp vẽ SVG riêng: kéo nút/khung chỉ vẽ lại đúng vùng đó, không bắt canvas vẽ lại mọi nhãn mỗi lần rê chuột. */
 function liftLayer(r, on){
   if (!r || !drawRenderer) return;
@@ -725,6 +734,7 @@ function liftLayer(r, on){
   r.layer.options.renderer = want;
   if (vis) group.addLayer(r.layer);
   restyle(r);
+  if (!isBox(r)) { const vung = r.layer.getBounds(); feats.forEach(k => { if (isBox(k) && (!on || vung.intersects(k.layer.getBounds()))) liftLayer(k, on); }); }
 }
 let boxEd = null;
 /* shape 'box' = bbox thường (vẽ bằng R): luôn thẳng hàng, không xoay. 'rbox' (vẽ bằng B, lớp khung V2, SAM) = bbox xoay.
@@ -1188,7 +1198,7 @@ map.on('pm:create', e => {
   } else {
     const c = clsByNum(activeCls);
     // vẽ bằng R: bbox thường (thẳng, không xoay); polygon của lớp khung: đổi thành bbox xoay ôm sát
-    const shape = e.shape === 'Rectangle' ? 'box' : c && c.geom === 'bbox' ? 'rbox' : null;
+    const shape = c?.geom !== 'bbox' ? null : e.shape === 'Rectangle' ? 'box' : 'rbox';
     const b = shape ? boxOf(geom, shape === 'box') : null;
     register({fid, cls: c ? c.num : 0, geom: b ? boxGeom(b) : geom, src: 'tay', ...(b ? {shape} : {})});
     if (b && e.shape === 'Polygon') toast(`${c.name} là lớp khung: đã đổi vùng vừa vẽ thành khung chữ nhật ôm sát. Lần sau dùng R (thẳng) hoặc B (xoay).`);
@@ -1250,7 +1260,9 @@ map.on('click', e => {
     rboxReset();
     const c = clsByNum(activeCls), fid = nextFid();
     pushUndo('vẽ khung xoay', [{fid, rec: null}]);
-    register({fid, cls: c ? c.num : 0, geom: {type: 'Polygon', coordinates: [[...corners, corners[0]]]}, src: 'tay', shape: 'rbox'});
+    register({fid, cls: c ? c.num : 0, geom: {type: 'Polygon', coordinates: [[...corners, corners[0]]]}, src: 'tay', ...(c?.geom === 'bbox' ? {shape: 'rbox'} : {})});
+    if (c && c.geom !== 'bbox') toast(`${c.name} không phải máy bay, xe nên vùng vừa vẽ là polygon.`);
+    capCungTang(fid);
     changed(); renderObj();
   } else drawRbox();
 });
@@ -1603,7 +1615,7 @@ function fillHoles(){
 function toRotatedBox(){
   const before = [];
   [...selected].forEach(fid => {
-    const r = feats.get(fid); if (r.khoa) return; const s = serialize(r);
+    const r = feats.get(fid); if (r.khoa || !isBox(r)) return; const s = serialize(r);
     const pts = polysOf(s.geom).flatMap(p => p[0]);
     const m = minAreaRect(pts); if (!m) return;
     before.push({fid, rec: s});
@@ -1667,6 +1679,7 @@ function assignClass(num, choPhepZone){
       ids.forEach(id => {
         const r = feats.get(id); const laZone = r.cls === ZONE_CLS; r.cls = num;
         if (laZone) { r.layer.options.interactive = true; group.removeLayer(r.layer); if (!hiddenCls.has(num)) group.addLayer(r.layer); }
+        if (c.geom !== 'bbox') r.shape = null;           // khung đổi sang lớp vùng: thành polygon thường
         if (c.geom === 'bbox') {                         // lớp khung: đổi vùng thành hình chữ nhật nhỏ nhất ôm nó
           if (r.shape !== 'box') r.shape = 'rbox';      // bbox thường giữ thẳng; vùng khác thành bbox xoay ôm sát
           const g = serialize(r).geom, b = boxOf(g, r.shape === 'box');

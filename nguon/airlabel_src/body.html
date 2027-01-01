@@ -337,7 +337,7 @@
         <label class="f"><span><b>Mã lớp</b></span><input type="text" id="cCode" required maxlength="30" pattern="[A-Za-z][A-Za-z0-9_]*" placeholder="BaiCat"></label>
         <label class="f"><span><b>Số lớp</b></span><input type="number" id="cNum" required min="1" max="254"></label>
         <label class="f"><span><b>Màu</b></span><input type="color" id="cColor" value="#0d9488"></label>
-        <label class="f"><span><b>Hình học</b></span><select id="cGeom"><option value="polygon">Vùng</option><option value="bbox">Khung xoay</option></select></label>
+        <label class="f"><span><b>Hình học</b></span><select id="cGeom" disabled title="Chỉ máy bay và xe (mã lớp bắt đầu bằng MayBay, TrucThang, UAV, Xe) là khung xoay"><option value="polygon">Vùng</option><option value="bbox">Khung xoay</option></select></label>
         <label class="f"><span><b>XACMINH</b></span><select id="cEv"><option value="khong">Không</option><option value="neu_co">Nếu có</option><option value="bat_buoc">Bắt buộc</option></select></label>
         <label class="f"><span><b>Tầng vẽ</b></span><select id="cTier"><option value="1">1 – Lớp phủ</option><option value="2">2 – Bề mặt</option><option value="3">3 – Công trình</option><option value="4">4 – Đối tượng</option></select></label>
         <label class="f"><span><b>Diện tích tối thiểu (m²)</b></span><input type="number" id="cMin" min="0" value="20"></label>
