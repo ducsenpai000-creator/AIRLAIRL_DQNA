@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.33.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.33.1';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -140,6 +140,8 @@ let cfg = (() => {
 })();
 cfg.classes.forEach(c => {                              // cấu hình đã lưu từ bản cũ: lớp 27 về mã Ignore như Quy trình V2.1.1
   if (c.num === 27 && (c.code === 'normal' || c.code === 'VungChuaXacDinh')) { c.code = 'Ignore'; c.name = 'Vùng chưa xác định (ignore)'; }
+  // lớp máy bay, xe do model ROI thêm ở 1.33.0 bị khai là polygon: đổi về khung xoay, tầng đối tượng (nhãn đã lưu tự thành khung theo lớp)
+  if (c.geom === 'polygon' && ['MayBay', 'MayBayTrucThang', 'XeCon', 'XeTai'].includes(c.code)) { c.geom = 'bbox'; c.tier = 4; }
 });
 const saveCfg = () => store.set('airlabel.cfg', JSON.stringify(cfg));
 const clsByNum = n => cfg.classes.find(c => c.num === n) || null;

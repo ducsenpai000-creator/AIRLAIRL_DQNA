@@ -141,7 +141,7 @@ async function importV2Package(zip0, file){
       shp.forEach((rings, i) => {
         const a = rows[i] || {}, code = a.CLASS_NAME || '';
         if (!rings.length || /^VungNen$/i.test(code)) return;
-        let c = cfg.classes.find(x => x.code === (code === 'VungChuaXacDinh' || code === 'normal' ? 'Ignore' : code)) || (code ? null : clsByNum(a.CLASS_NUM));   // mã lớp 27 theo V2.1.1 là Ignore; VungChuaXacDinh (V2.1) và normal là tên cũ
+        let c = cfg.classes.find(x => x.code === (code === 'VungChuaXacDinh' || code === 'normal' ? 'Ignore' : code)) || (ROI_VAT[code] ? roiLopVat(code) : code ? null : clsByNum(a.CLASS_NUM));   // mã lớp 27 theo V2.1.1 là Ignore; VungChuaXacDinh (V2.1) và normal là tên cũ
         let note = '';
         if (!c) { unknown.add(code || a.CLASS_NUM); note = `[lớp gốc: ${code || a.CLASS_NUM}]`; }
         ringsToPolys(rings.map(r => r.map(toPix))).forEach(p => feats.push({fid: feats.length + 1, cls: c ? c.num : 0, geom: {type: 'Polygon', coordinates: p},

@@ -2899,7 +2899,7 @@ const CRS_VN = {
 
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.33.0';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.33.1';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -3039,6 +3039,8 @@ let cfg = (() => {
 })();
 cfg.classes.forEach(c => {                              // cấu hình đã lưu từ bản cũ: lớp 27 về mã Ignore như Quy trình V2.1.1
   if (c.num === 27 && (c.code === 'normal' || c.code === 'VungChuaXacDinh')) { c.code = 'Ignore'; c.name = 'Vùng chưa xác định (ignore)'; }
+  // lớp máy bay, xe do model ROI thêm ở 1.33.0 bị khai là polygon: đổi về khung xoay, tầng đối tượng (nhãn đã lưu tự thành khung theo lớp)
+  if (c.geom === 'polygon' && ['MayBay', 'MayBayTrucThang', 'XeCon', 'XeTai'].includes(c.code)) { c.geom = 'bbox'; c.tier = 4; }
 });
 const saveCfg = () => store.set('airlabel.cfg', JSON.stringify(cfg));
 const clsByNum = n => cfg.classes.find(c => c.num === n) || null;
@@ -7569,7 +7571,7 @@ async function importV2Package(zip0, file){
       shp.forEach((rings, i) => {
         const a = rows[i] || {}, code = a.CLASS_NAME || '';
         if (!rings.length || /^VungNen$/i.test(code)) return;
-        let c = cfg.classes.find(x => x.code === (code === 'VungChuaXacDinh' || code === 'normal' ? 'Ignore' : code)) || (code ? null : clsByNum(a.CLASS_NUM));   // mã lớp 27 theo V2.1.1 là Ignore; VungChuaXacDinh (V2.1) và normal là tên cũ
+        let c = cfg.classes.find(x => x.code === (code === 'VungChuaXacDinh' || code === 'normal' ? 'Ignore' : code)) || (ROI_VAT[code] ? roiLopVat(code) : code ? null : clsByNum(a.CLASS_NUM));   // mã lớp 27 theo V2.1.1 là Ignore; VungChuaXacDinh (V2.1) và normal là tên cũ
         let note = '';
         if (!c) { unknown.add(code || a.CLASS_NUM); note = `[lớp gốc: ${code || a.CLASS_NUM}]`; }
         ringsToPolys(rings.map(r => r.map(toPix))).forEach(p => feats.push({fid: feats.length + 1, cls: c ? c.num : 0, geom: {type: 'Polygon', coordinates: p},
@@ -9017,7 +9019,7 @@ function roiLopVat(code){
   if (c) return c;
   const [name, muon, color] = ROI_VAT[code];
   let num = muon; while (cfg.classes.some(k => k.num === num) || num === cfg.nen) num++;
-  c = Cl(num, code, name, 'B', 'polygon', 'khong', 3, color, 1, 0);
+  c = Cl(num, code, name, 'B', 'bbox', 'khong', 4, color, 1, 0);
   cfg.classes.push(c); cfg.classes.sort((a, b) => a.num - b.num);
   if (cfg.preset !== 'custom') { cfg.base = cfg.preset; cfg.preset = 'custom'; }
   saveCfg();
@@ -9068,7 +9070,7 @@ async function runRoi(){
     if (document.getElementById('roiVat')?.checked) for (const v of (j.vat || [])) {
       if (!ROI_VAT[v.lop]) continue;
       const c = roiLopVat(v.lop), fid = nextFid(); before.push({fid, rec: null});
-      if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(v.goc)]}, src: 'ai', note: NOTE})) nVat++;
+      if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(v.goc)]}, src: 'ai', note: NOTE, shape: 'rbox'})) nVat++;
     }
     if (before.length) pushUndo('Model ROI', before);
     img.prelabel = {model: 'ROI hai pha', luc: nowISO(), lop: LOP.map(x => x[1]), gsd_m: gsd};

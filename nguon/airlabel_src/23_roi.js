@@ -46,7 +46,7 @@ function roiLopVat(code){
   if (c) return c;
   const [name, muon, color] = ROI_VAT[code];
   let num = muon; while (cfg.classes.some(k => k.num === num) || num === cfg.nen) num++;
-  c = Cl(num, code, name, 'B', 'polygon', 'khong', 3, color, 1, 0);
+  c = Cl(num, code, name, 'B', 'bbox', 'khong', 4, color, 1, 0);
   cfg.classes.push(c); cfg.classes.sort((a, b) => a.num - b.num);
   if (cfg.preset !== 'custom') { cfg.base = cfg.preset; cfg.preset = 'custom'; }
   saveCfg();
@@ -97,7 +97,7 @@ async function runRoi(){
     if (document.getElementById('roiVat')?.checked) for (const v of (j.vat || [])) {
       if (!ROI_VAT[v.lop]) continue;
       const c = roiLopVat(v.lop), fid = nextFid(); before.push({fid, rec: null});
-      if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(v.goc)]}, src: 'ai', note: NOTE})) nVat++;
+      if (register({fid, cls: c.num, geom: {type: 'Polygon', coordinates: [ring(v.goc)]}, src: 'ai', note: NOTE, shape: 'rbox'})) nVat++;
     }
     if (before.length) pushUndo('Model ROI', before);
     img.prelabel = {model: 'ROI hai pha', luc: nowISO(), lop: LOP.map(x => x[1]), gsd_m: gsd};
