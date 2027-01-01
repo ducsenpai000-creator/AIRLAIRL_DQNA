@@ -1,12 +1,12 @@
 {
- "phien_ban": "1.33.3",
+ "phien_ban": "2.1",
  "ghi_chu": [
-  "AirLabel DQNA 1.33.3: khung máy bay, xe cố định, không đổi sang lớp vùng được ở bất kỳ tab nào (kể cả phím số, sửa hoặc xóa lớp, đổi bộ lớp); vẫn đổi được giữa các lớp máy bay, xe.",
+  "AirLabel DQNA 2.1: đổi số phiên bản từ 1.33.3 sang 2.1, tính năng giữ nguyên.",
+  "(Từ bản 1.33.3) AirLabel DQNA 1.33.3: khung máy bay, xe cố định, không đổi sang lớp vùng được ở bất kỳ tab nào (kể cả phím số, sửa hoặc xóa lớp, đổi bộ lớp); vẫn đổi được giữa các lớp máy bay, xe.",
   "(Từ bản 1.33.2) AirLabel DQNA 1.33.2: khung máy bay, xe luôn nằm trên các vùng polygon. Chỉ máy bay và xe là khung xoay; các lớp khác luôn là polygon (vẽ bằng R hoặc B cũng vậy) và không đổi sang khung được.",
-  "(Từ bản 1.33.1) AirLabel DQNA 1.33.1: sửa lỗi máy bay, trực thăng, xe do model ROI thêm bị hiểu là polygon; nay là khung xoay (đổi cỡ, xoay, không bị khoét). Nhãn đã lưu từ 1.33.0 tự chuyển thành khung; khung đã bị khoét thì bấm Ép khung xoay.",
-  "(Từ bản 1.33.0) AirLabel DQNA 1.33.0: model ROI nhận thêm máy bay, trực thăng, xe con, xe tải (ô \"Gắn cả máy bay, xe\", bỏ tích thì chạy nhanh hơn); máy đã có 1.32.0 cần tải thêm một lần khoảng 85 MB. Ảnh phủ rộng ít bị rỗ đường băng hơn. Hộp hỏi khoét nhãn giữ nguyên mức phóng, vẫn kéo và thu phóng được bản đồ."
+  "(Từ bản 1.33.1) AirLabel DQNA 1.33.1: sửa lỗi máy bay, trực thăng, xe do model ROI thêm bị hiểu là polygon; nay là khung xoay (đổi cỡ, xoay, không bị khoét). Nhãn đã lưu từ 1.33.0 tự chuyển thành khung; khung đã bị khoét thì bấm Ép khung xoay."
  ],
- "tep": "phat_hanh/AirLabel_DQNA_app_1.33.3.zip",
- "sha256": "fa6d88982c51d4472322ad9a7fa7a429a87e5e3cf8a68ccca6ef10c15bc17c52",
- "kich_thuoc": 11171391
+ "tep": "phat_hanh/AirLabel_DQNA_app_2.1.zip",
+ "sha256": "ae9428b7cb419c6327011ee46cc12550842954f2eabed86d8d98bfc7fa7746c0",
+ "kich_thuoc": 11171377
 }
