@@ -1,12 +1,12 @@
 {
- "phien_ban": "1.33.0",
+ "phien_ban": "1.33.1",
  "ghi_chu": [
-  "AirLabel DQNA 1.33.0: model ROI nhận thêm máy bay, trực thăng, xe con, xe tải (ô \"Gắn cả máy bay, xe\", bỏ tích thì chạy nhanh hơn); máy đã có 1.32.0 cần tải thêm một lần khoảng 85 MB. Ảnh phủ rộng ít bị rỗ đường băng hơn. Hộp hỏi khoét nhãn giữ nguyên mức phóng, vẫn kéo và thu phóng được bản đồ.",
+  "AirLabel DQNA 1.33.1: sửa lỗi máy bay, trực thăng, xe do model ROI thêm bị hiểu là polygon; nay là khung xoay (đổi cỡ, xoay, không bị khoét). Nhãn đã lưu từ 1.33.0 tự chuyển thành khung; khung đã bị khoét thì bấm Ép khung xoay.",
+  "(Từ bản 1.33.0) AirLabel DQNA 1.33.0: model ROI nhận thêm máy bay, trực thăng, xe con, xe tải (ô \"Gắn cả máy bay, xe\", bỏ tích thì chạy nhanh hơn); máy đã có 1.32.0 cần tải thêm một lần khoảng 85 MB. Ảnh phủ rộng ít bị rỗ đường băng hơn. Hộp hỏi khoét nhãn giữ nguyên mức phóng, vẫn kéo và thu phóng được bản đồ.",
   "(Từ bản 1.32.0) AirLabel DQNA 1.32.0: model ROI (ranh giới sân bay, đường băng, đường lăn, sân đỗ, đường giao thông) đổi sang bản v3.1 (SatlasPretrain Swin-B và HRNet-W32, ONNX). Cần tải thêm một lần khoảng 285 MB, cần Internet. Mỗi ảnh mất khoảng 20–50 giây trên GPU RTX 3050, lâu hơn bản trước; chạy bằng CPU sẽ lâu hơn nhiều.",
-  "(Từ bản 1.31.6) AirLabel DQNA 1.31.6: chọn nhiều nhãn bằng khung (như Roboflow): ở công cụ Chọn, giữ Shift + nhấn chuột trái rồi kéo, khối tô màu hiện ra và mọi nhãn chạm vào khối được thêm vào vùng chọn (Esc để hủy); Shift + bấm trái không kéo vẫn thêm hoặc bỏ chọn một nhãn. Thao tác này thay cho Shift + kéo để phóng to.",
-  "(Từ bản 1.31.5) AirLabel DQNA 1.31.5: mô hình ước lượng GSD tải về là bản v3 (khoảng 350 MB, nhẹ hơn bản v1 515 MB). Máy đã có v1 vẫn dùng được; bản v3 tải thêm một lần khi bấm tải trong tab ước lượng GSD, cần Internet và WebGPU. Trọng số CLIP (MIT), DINOv2 (Apache 2.0); đầu ước lượng ảnh thô học thêm từ ảnh hàng không LINZ (CC BY 4.0) và SpaceNet 7 (CC BY-SA 4.0), Sentinel-2 và Landsat."
+  "(Từ bản 1.31.6) AirLabel DQNA 1.31.6: chọn nhiều nhãn bằng khung (như Roboflow): ở công cụ Chọn, giữ Shift + nhấn chuột trái rồi kéo, khối tô màu hiện ra và mọi nhãn chạm vào khối được thêm vào vùng chọn (Esc để hủy); Shift + bấm trái không kéo vẫn thêm hoặc bỏ chọn một nhãn. Thao tác này thay cho Shift + kéo để phóng to."
  ],
- "tep": "phat_hanh/AirLabel_DQNA_app_1.33.0.zip",
- "sha256": "8dc4125c3e7bc0f86db8ab2f11dbbd7de68b822ea4cc4a5115bacae9313c7b83",
- "kich_thuoc": 11170459
+ "tep": "phat_hanh/AirLabel_DQNA_app_1.33.1.zip",
+ "sha256": "3b78f3d9d781c7d29fa5f12f6cf7bdd7cde7674cfba07be10b5a00fd82f0ce60",
+ "kich_thuoc": 11170581
 }
