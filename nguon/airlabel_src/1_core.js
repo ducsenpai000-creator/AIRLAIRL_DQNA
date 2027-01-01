@@ -1,6 +1,6 @@
 'use strict';
 /* Phiên bản AirLabel: tăng số này mỗi lần phát hành (1.0 -> 1.1 -> ...). Hiện cạnh tên và ghi vào meta của gói xuất. */
-const APP_VERSION = '1.33.2';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
+const APP_VERSION = '1.33.3';      // AirLabel DQNA (nhánh riêng từ AirLabel 2.0.3)
 const IN_APP = !!window.AIRLABEL_APP;                   // đang chạy trong app desktop (máy chủ app_server.py)
 /* ============================== Tiện ích ============================== */
 const $ = s => document.querySelector(s);
@@ -520,7 +520,7 @@ function moVungSanBay(){
 function register(rec){
   const layer = layerFromPix(rec.geom);
   if (!layer) return null;
-  const r = {fid: rec.fid, cls: rec.cls ?? 0, layer, xacminh: rec.xacminh || '', note: rec.note || '', src: rec.src || 'tay', shape: clsByNum(rec.cls ?? 0)?.geom === 'polygon' ? null : rec.shape || null, khoa: !!rec.khoa, an: !!rec.an};
+  const r = {fid: rec.fid, cls: rec.cls ?? 0, layer, xacminh: rec.xacminh || '', note: rec.note || '', src: rec.src || 'tay', shape: {polygon: null, bbox: rec.shape || 'rbox'}[clsByNum(rec.cls ?? 0)?.geom] ?? (rec.shape || null), khoa: !!rec.khoa, an: !!rec.an};
   layer._fid = r.fid;
   layer.on('click', onLayerClick);
   feats.set(r.fid, r);
@@ -723,7 +723,8 @@ function onEditLive(){
 }
 /* ===== Khung bbox (các lớp hình khung, ví dụ máy bay, xe): luôn là hình chữ nhật/vuông.
    Kéo góc hoặc cạnh để đổi cỡ (Shift + góc: hình vuông), kéo thân để di chuyển, kéo núm tròn phía trên để xoay (Shift: nấc 15°). ===== */
-const isBox = r => !!r && clsByNum(r.cls)?.geom === 'bbox';
+// Khung đã là bbox thì cố định: lớp không còn trong bộ (đổi bộ lớp) vẫn coi là khung theo shape đã lưu
+const isBox = r => { if (!r) return false; const c = clsByNum(r.cls); return c ? c.geom === 'bbox' : r.shape === 'box' || r.shape === 'rbox'; };
 /* Vùng đang sửa chuyển sang lớp vẽ SVG riêng: kéo nút/khung chỉ vẽ lại đúng vùng đó, không bắt canvas vẽ lại mọi nhãn mỗi lần rê chuột. */
 function liftLayer(r, on){
   if (!r || !drawRenderer) return;
@@ -1670,7 +1671,9 @@ function assignClass(num, choPhepZone){
   if (selected.size) {
     const kd = [...selected].filter(id => feats.get(id).khoa).length;
     if (kd) toast(`${kd} nhãn đang khóa nên giữ nguyên lớp.`, 'warn');
-    const ids = [...selected].filter(id => (choPhepZone || feats.get(id).cls !== ZONE_CLS) && feats.get(id).cls !== num && !feats.get(id).khoa);
+    const giuKhung = c.geom === 'bbox' ? [] : [...selected].filter(id => isBox(feats.get(id)));
+    if (giuKhung.length) toast(`${giuKhung.length === 1 ? 'Khung bbox' : giuKhung.length + ' khung bbox'} giữ nguyên lớp: chỉ đổi được sang lớp máy bay, xe.`, 'warn', 5000);
+    const ids = [...selected].filter(id => (choPhepZone || feats.get(id).cls !== ZONE_CLS) && feats.get(id).cls !== num && !feats.get(id).khoa && !giuKhung.includes(id));
     const tuZone = ids.filter(id => feats.get(id).cls === ZONE_CLS);
     if (ids.length) {
       pushUndo('đổi lớp', snap(ids));
@@ -1679,7 +1682,6 @@ function assignClass(num, choPhepZone){
       ids.forEach(id => {
         const r = feats.get(id); const laZone = r.cls === ZONE_CLS; r.cls = num;
         if (laZone) { r.layer.options.interactive = true; group.removeLayer(r.layer); if (!hiddenCls.has(num)) group.addLayer(r.layer); }
-        if (c.geom !== 'bbox') r.shape = null;           // khung đổi sang lớp vùng: thành polygon thường
         if (c.geom === 'bbox') {                         // lớp khung: đổi vùng thành hình chữ nhật nhỏ nhất ôm nó
           if (r.shape !== 'box') r.shape = 'rbox';      // bbox thường giữ thẳng; vùng khác thành bbox xoay ôm sát
           const g = serialize(r).geom, b = boxOf(g, r.shape === 'box');

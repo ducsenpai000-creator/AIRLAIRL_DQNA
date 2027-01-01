@@ -1,4 +1,7 @@
 {
+ "1.33.3": [
+  "AirLabel DQNA 1.33.3: khung máy bay, xe cố định, không đổi sang lớp vùng được ở bất kỳ tab nào (kể cả phím số, sửa hoặc xóa lớp, đổi bộ lớp); vẫn đổi được giữa các lớp máy bay, xe."
+ ],
  "1.33.2": [
   "AirLabel DQNA 1.33.2: khung máy bay, xe luôn nằm trên các vùng polygon. Chỉ máy bay và xe là khung xoay; các lớp khác luôn là polygon (vẽ bằng R hoặc B cũng vậy) và không đổi sang khung được."
  ],

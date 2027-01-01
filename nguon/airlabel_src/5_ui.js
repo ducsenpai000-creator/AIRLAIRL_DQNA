@@ -436,6 +436,7 @@ function renderObj(){
   const duoi = $('#pTrangThai'); if (duoi) duoi.innerHTML = '';
   if (!cur) { el.innerHTML = ''; return; }
   const clsOpts = sel => (cfg.zone ? `<option value="${ZONE_CLS}" ${sel === ZONE_CLS ? 'selected' : ''}>Ranh giới sân bay</option>` : '') + cfg.classes.map(c => `<option value="${c.num}" ${c.num === sel ? 'selected' : ''}>${c.num} · ${esc(c.name)}</option>`).join('');
+  const khungOpts = sel => cfg.classes.filter(c => c.geom === 'bbox').map(c => `<option value="${c.num}" ${c.num === sel ? 'selected' : ''}>${c.num} · ${esc(c.name)}</option>`).join('');
   if (!ids.length) {
     const c = clsByNum(activeCls), counts = classCounts();
     el.innerHTML = `<div class="sec">
@@ -450,7 +451,7 @@ function renderObj(){
   }
   if (ids.length > 1) {
     el.innerHTML = `<div class="sec"><h3>Đang chọn ${ids.length} vùng</h3>
-      <label class="f"><span>Gán lớp cho tất cả</span><select id="objCls">${'<option value="">— giữ nguyên —</option>' + clsOpts(null)}</select></label>
+      <label class="f"><span>Gán lớp cho tất cả</span><select id="objCls">${'<option value="">— giữ nguyên —</option>' + (ids.every(i => isBox(feats.get(i))) ? khungOpts(null) : clsOpts(null))}</select></label>
       <div class="row"><button class="btn pri" type="button" data-do="merge">Gộp <kbd>J</kbd></button><button class="btn" type="button" data-do="split">Tách <kbd>T</kbd></button><button class="btn" type="button" data-do="sach" >Dọn nét thừa</button><button class="btn danger" type="button" data-do="del">Xóa <kbd>Del</kbd></button></div></div>`;
     return;
   }
@@ -468,7 +469,7 @@ function renderObj(){
   const zp = zonePolysOf([...feats.values()].filter(x => x.cls === ZONE_CLS).map(serialize));
   const z = zoneFor(cur, s.geom, zp);
   el.innerHTML = `<div class="sec"><div class="row"><h3 class="grow">Vùng #${r.fid}</h3>${r.src !== 'tay' ? `<span class="chip warn">${r.src === 'ai' ? 'AI vẽ sẵn' : 'SAM'}</span>` : ''}</div>
-    <label class="f"><span>Lớp</span><select id="objCls">${c ? '' : '<option value="0" selected>— chưa gán —</option>'}${clsOpts(r.cls)}</select></label>
+    <label class="f"><span>Lớp</span><select id="objCls">${c ? '' : '<option value="0" selected>— chưa gán —</option>'}${isBox(r) ? khungOpts(r.cls) : clsOpts(r.cls)}</select></label>
     ${c ? classCardHTML(c, {small: true}) : ''}
     <label class="f"><span>XACMINH ${c?.ev === 'bat_buoc' ? '<span class="req">bắt buộc</span>' : ''}</span>
       <textarea id="objXm" >${esc(r.xacminh)}</textarea></label>
@@ -720,6 +721,7 @@ $('#formCls').addEventListener('submit', e => {
   const c = {num, code, name, group: old?.group || 'B', geom: 'polygon', ev: $('#cEv').value, tier: old?.tier === 9 ? 9 : +$('#cTier').value,
     color: $('#cColor').value, air: $('#cAir').checked, min: +$('#cMin').value || 0};
   chuanHinh(c);
+  if (old?.geom === 'bbox' && c.geom !== 'bbox') { $('#cErr').textContent = 'Lớp khung không đổi thành vùng được: mã lớp phải vẫn bắt đầu bằng MayBay, TrucThang, UAV hoặc Xe.'; return; }
   if (old) {
     if (old.tier !== c.tier) delete old.ord;                       // đổi tầng: thứ tự vẽ chuẩn không còn đúng
     Object.assign(old, c);
@@ -735,6 +737,7 @@ let pendingDel = null;
 function deleteClass(num){
   const c = clsByNum(num); if (!c) return;
   const used = [...images.values()].reduce((s, i) => s + (i === cur ? [...feats.values()] : i.feats || []).filter(r => r.cls === num).length, 0);
+  if (used && c.geom === 'bbox') { toast(`Lớp ${c.code} đang có ${used} khung nên không xóa được. Đổi các khung sang lớp máy bay, xe khác hoặc xóa khung trước.`, 'warn', 7000); return; }
   if (used && pendingDel !== num) { pendingDel = num; toast(`Lớp ${c.code} đang có ${used} vùng. Bấm Xóa lần nữa để xóa lớp (các vùng thành “chưa gán”).`, 'warn', 6000); return; }
   pendingDel = null;
   cfg.classes = cfg.classes.filter(k => k.num !== num);
@@ -745,7 +748,10 @@ function deleteClass(num){
 }
 function setPreset(p){
   if (!PRESETS[p] || p === cfg.preset) return;
+  const khungCu = cfg.classes.filter(c => c.geom === 'bbox');
   cfg = {preset: p, ...structuredClone(PRESETS[p])};
+  cfg.classes.push(...khungCu.filter(k => !cfg.classes.some(c => c.code === k.code || c.num === k.num)));   // giữ lớp máy bay, xe để khung đã gán không mất lớp
+  cfg.classes.sort((a, b) => a.num - b.num);
   saveCfg();
   activeCls = cfg.classes[0]?.num ?? 0;
   restyleAll(); renderAll();
