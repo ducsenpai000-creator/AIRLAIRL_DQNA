@@ -1,4 +1,7 @@
 {
+ "2.1": [
+  "AirLabel DQNA 2.1: đổi số phiên bản từ 1.33.3 sang 2.1, tính năng giữ nguyên."
+ ],
  "1.33.3": [
   "AirLabel DQNA 1.33.3: khung máy bay, xe cố định, không đổi sang lớp vùng được ở bất kỳ tab nào (kể cả phím số, sửa hoặc xóa lớp, đổi bộ lớp); vẫn đổi được giữa các lớp máy bay, xe."
  ],
